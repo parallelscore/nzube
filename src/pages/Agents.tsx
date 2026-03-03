@@ -9,20 +9,22 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Progress } from "@/components/ui/progress";
 import { StatusBadge } from "@/components/StatusBadge";
+import { TrustScoreGauge } from "@/components/TrustScoreGauge";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Bot, Search, Plus, Users, Activity, ShieldAlert, TrendingUp,
-  Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ChevronDown,
+  Bot, Search, Plus, Users, Activity, ShieldAlert, TrendingUp, TrendingDown,
+  Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ArrowUp, ArrowDown,
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, subDays } from "date-fns";
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 const RESOURCE_TYPES = [
   "ec2_instance", "s3_bucket", "rds_instance", "security_group",
@@ -30,15 +32,9 @@ const RESOURCE_TYPES = [
 ];
 
 const RESOURCE_LABELS: Record<string, string> = {
-  ec2_instance: "EC2 Instance",
-  s3_bucket: "S3 Bucket",
-  rds_instance: "RDS Instance",
-  security_group: "Security Group",
-  iam_role: "IAM Role",
-  vpc: "VPC",
-  lambda_function: "Lambda Function",
-  ecs_service: "ECS Service",
-  load_balancer: "Load Balancer",
+  ec2_instance: "EC2 Instance", s3_bucket: "S3 Bucket", rds_instance: "RDS Instance",
+  security_group: "Security Group", iam_role: "IAM Role", vpc: "VPC",
+  lambda_function: "Lambda Function", ecs_service: "ECS Service", load_balancer: "Load Balancer",
 };
 
 interface Agent {
@@ -58,6 +54,9 @@ interface Agent {
   last_active_at: string | null;
   created_at: string;
   updated_at: string;
+  trust_score: number;
+  trust_score_history: any[];
+  auto_trust_enabled: boolean;
 }
 
 function TrustBadge({ level }: { level: string }) {
@@ -73,29 +72,35 @@ function TrustBadge({ level }: { level: string }) {
   );
 }
 
-function ApprovalBar({ rate }: { rate: number }) {
-  const color = rate >= 80 ? "bg-success" : rate >= 50 ? "bg-warning" : "bg-destructive";
+function TrustScoreBar({ score }: { score: number }) {
+  const color = score >= 80 ? "bg-success" : score >= 40 ? "bg-warning" : "bg-destructive";
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-foreground font-medium w-10">{rate}%</span>
+      <span className="text-sm text-foreground font-medium w-8">{score}</span>
       <div className="flex-1 h-2 rounded-full bg-secondary overflow-hidden max-w-[60px]">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${rate}%` }} />
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${score}%` }} />
       </div>
     </div>
   );
 }
 
+function getTrend(history: any[]): "up" | "down" | "flat" {
+  if (!history || history.length < 2) return "flat";
+  const sevenDaysAgo = subDays(new Date(), 7).toISOString();
+  const recentEntries = history.filter((h: any) => h.timestamp > sevenDaysAgo);
+  if (recentEntries.length < 2) return "flat";
+  const first = recentEntries[0].score;
+  const last = recentEntries[recentEntries.length - 1].score;
+  if (last > first) return "up";
+  if (last < first) return "down";
+  return "flat";
+}
+
 // ─── Register Agent Modal ───────────────────────────────────────
 function RegisterAgentModal({
-  open,
-  onOpenChange,
-  onSaved,
-  isAdmin,
+  open, onOpenChange, onSaved, isAdmin,
 }: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  onSaved: () => void;
-  isAdmin: boolean;
+  open: boolean; onOpenChange: (o: boolean) => void; onSaved: () => void; isAdmin: boolean;
 }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -117,7 +122,6 @@ function RegisterAgentModal({
     if (!name) return;
     setSaving(true);
     const apiKey = crypto.randomUUID();
-    // Simple hash (for demo — in production use server-side bcrypt)
     const encoder = new TextEncoder();
     const data = encoder.encode(apiKey);
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -125,14 +129,9 @@ function RegisterAgentModal({
     const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
     const { error } = await supabase.from("agents").insert({
-      name,
-      description,
-      owner,
-      owner_email: ownerEmail,
-      authorized_resources: resources,
-      authorized_environments: authorizedEnvs,
-      trust_level: trustLevel,
-      api_key_hash: hashHex,
+      name, description, owner, owner_email: ownerEmail,
+      authorized_resources: resources, authorized_environments: authorizedEnvs,
+      trust_level: trustLevel, api_key_hash: hashHex,
     } as any);
 
     if (error) {
@@ -178,9 +177,7 @@ function RegisterAgentModal({
             </div>
             <div className="flex items-center gap-2">
               <Input value={generatedKey} readOnly className="bg-secondary font-mono text-xs" />
-              <Button variant="outline" size="icon" onClick={copyKey}>
-                <Copy className="h-4 w-4" />
-              </Button>
+              <Button variant="outline" size="icon" onClick={copyKey}><Copy className="h-4 w-4" /></Button>
             </div>
             <Button className="w-full" onClick={() => handleClose(false)}>Done</Button>
           </div>
@@ -192,9 +189,7 @@ function RegisterAgentModal({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-lg bg-card border-border">
-        <DialogHeader>
-          <DialogTitle>Register Agent</DialogTitle>
-        </DialogHeader>
+        <DialogHeader><DialogTitle>Register Agent</DialogTitle></DialogHeader>
         <div className="space-y-4 max-h-[70vh] overflow-auto pr-2">
           <div className="space-y-2">
             <Label>Name</Label>
@@ -270,19 +265,14 @@ function RegisterAgentModal({
 
 // ─── Agent Detail Panel ─────────────────────────────────────────
 function AgentDetailPanel({
-  agent,
-  open,
-  onOpenChange,
-  isAdmin,
-  onRefresh,
+  agent, open, onOpenChange, isAdmin, onRefresh,
 }: {
-  agent: Agent | null;
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  isAdmin: boolean;
-  onRefresh: () => void;
+  agent: Agent | null; open: boolean; onOpenChange: (o: boolean) => void; isAdmin: boolean; onRefresh: () => void;
 }) {
   const [recentCRs, setRecentCRs] = useState<any[]>([]);
+  const [overrideOpen, setOverrideOpen] = useState(false);
+  const [overrideLevel, setOverrideLevel] = useState<string>("new");
+  const [overrideReason, setOverrideReason] = useState("");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -303,6 +293,15 @@ function AgentDetailPanel({
     ? Math.round((agent.total_approved / agent.total_requests) * 100)
     : 0;
 
+  const history = agent.trust_score_history || [];
+  const historyChartData = history.slice(-30).map((h: any, i: number) => ({
+    idx: i,
+    score: h.score,
+    date: new Date(h.timestamp).toLocaleDateString(),
+  }));
+
+  const lastEvents = history.slice(-10).reverse();
+
   const handleSuspend = async () => {
     const newStatus = agent.status === "suspended" ? "active" : "suspended";
     const { error } = await supabase.from("agents").update({ status: newStatus } as any).eq("id", agent.id);
@@ -312,11 +311,24 @@ function AgentDetailPanel({
     onRefresh();
   };
 
-  const handleTrustChange = async (level: string) => {
-    const { error } = await supabase.from("agents").update({ trust_level: level } as any).eq("id", agent.id);
+  const handleAutoTrustToggle = async (enabled: boolean) => {
+    await supabase.from("agents").update({ auto_trust_enabled: enabled } as any).eq("id", agent.id);
+    toast({ title: `Auto trust management ${enabled ? "enabled" : "disabled"}` });
+    onRefresh();
+  };
+
+  const handleManualOverride = async () => {
+    const { error } = await supabase.from("agents").update({ trust_level: overrideLevel, auto_trust_enabled: false } as any).eq("id", agent.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-    await logAuditEvent({ action: "agent_trust_changed", resourceType: "agent", resourceId: agent.id, details: { name: agent.name, from: agent.trust_level, to: level }, previousState: { trust_level: agent.trust_level }, newState: { trust_level: level } });
-    toast({ title: `Trust level set to ${level}` });
+    await logAuditEvent({
+      action: "agent_trust_changed", resourceType: "agent", resourceId: agent.id,
+      details: { name: agent.name, from: agent.trust_level, to: overrideLevel, reason: overrideReason, manual: true },
+      previousState: { trust_level: agent.trust_level },
+      newState: { trust_level: overrideLevel },
+    });
+    toast({ title: `Trust level manually set to ${overrideLevel}` });
+    setOverrideOpen(false);
+    setOverrideReason("");
     onRefresh();
   };
 
@@ -325,7 +337,6 @@ function AgentDetailPanel({
     const encoder = new TextEncoder();
     const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(apiKey));
     const hashHex = Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
-
     const { error } = await supabase.from("agents").update({ api_key_hash: hashHex } as any).eq("id", agent.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     await logAuditEvent({ action: "agent_key_regenerated", resourceType: "agent", resourceId: agent.id, details: { name: agent.name } });
@@ -336,7 +347,7 @@ function AgentDetailPanel({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-lg overflow-auto bg-card border-border">
+      <SheetContent className="w-full sm:max-w-xl overflow-auto bg-card border-border">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Bot className="h-5 w-5" />
@@ -347,6 +358,108 @@ function AgentDetailPanel({
         </SheetHeader>
 
         <div className="space-y-6 mt-6">
+          {/* Trust Score Section */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-medium text-foreground">Trust Score</h3>
+            <div className="flex items-start gap-6">
+              <div className="relative">
+                <TrustScoreGauge score={agent.trust_score ?? 50} size={110} />
+              </div>
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center gap-2">
+                  <TrustBadge level={agent.trust_level} />
+                  {agent.auto_trust_enabled && (
+                    <span className="text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">AUTO</span>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground space-y-1">
+                  <p>≥80 → Trusted · 40-79 → Standard · &lt;40 → Restricted</p>
+                </div>
+                {isAdmin && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <Switch
+                      checked={agent.auto_trust_enabled}
+                      onCheckedChange={handleAutoTrustToggle}
+                    />
+                    <Label className="text-xs">Auto Trust Management</Label>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Trust Score History Chart */}
+            {historyChartData.length > 1 && (
+              <div className="h-32">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={historyChartData}>
+                    <XAxis dataKey="date" hide />
+                    <YAxis domain={[0, 100]} hide />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "hsl(224, 71%, 6%)",
+                        border: "1px solid hsl(217, 33%, 16%)",
+                        borderRadius: 8,
+                        color: "hsl(213, 31%, 91%)",
+                        fontSize: 12,
+                      }}
+                    />
+                    <Line type="monotone" dataKey="score" stroke="hsl(239, 84%, 67%)" strokeWidth={2} dot={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+
+            {/* Trust Factors */}
+            {lastEvents.length > 0 && (
+              <div className="space-y-1">
+                <h4 className="text-xs font-medium text-muted-foreground">Recent Trust Factors</h4>
+                <div className="space-y-1 max-h-40 overflow-auto">
+                  {lastEvents.map((ev: any, i: number) => (
+                    <div key={i} className="flex items-center gap-2 text-xs py-1 px-2 rounded bg-secondary">
+                      <span className={`font-mono font-bold ${ev.delta > 0 ? "text-success" : "text-destructive"}`}>
+                        {ev.delta > 0 ? "+" : ""}{ev.delta}
+                      </span>
+                      <span className="text-muted-foreground truncate flex-1">{ev.reason}</span>
+                      <span className="text-muted-foreground/60 text-[10px] shrink-0">
+                        {formatDistanceToNow(new Date(ev.timestamp), { addSuffix: true })}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Manual Override */}
+            {isAdmin && !overrideOpen && (
+              <Button variant="outline" size="sm" onClick={() => setOverrideOpen(true)} className="text-xs">
+                Manual Override
+              </Button>
+            )}
+            {isAdmin && overrideOpen && (
+              <div className="space-y-2 p-3 rounded-lg border border-border bg-secondary">
+                <Label className="text-xs">Override Trust Level</Label>
+                <Select value={overrideLevel} onValueChange={setOverrideLevel}>
+                  <SelectTrigger className="h-8 text-xs bg-background"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="new">New</SelectItem>
+                    <SelectItem value="trusted">Trusted</SelectItem>
+                    <SelectItem value="restricted">Restricted</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  value={overrideReason}
+                  onChange={(e) => setOverrideReason(e.target.value)}
+                  placeholder="Reason for override..."
+                  className="text-xs h-8 bg-background"
+                />
+                <div className="flex gap-2">
+                  <Button size="sm" className="text-xs h-7" onClick={handleManualOverride} disabled={!overrideReason}>Apply</Button>
+                  <Button size="sm" variant="ghost" className="text-xs h-7" onClick={() => setOverrideOpen(false)}>Cancel</Button>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Profile */}
           <div className="space-y-3">
             <h3 className="text-sm font-medium text-foreground">Agent Profile</h3>
@@ -390,8 +503,8 @@ function AgentDetailPanel({
               </Card>
               <Card className="bg-secondary border-border">
                 <CardContent className="p-3">
-                  <p className="text-xs text-muted-foreground">Trust Level</p>
-                  <TrustBadge level={agent.trust_level} />
+                  <p className="text-xs text-muted-foreground">Blocked</p>
+                  <p className="text-xl font-bold text-foreground">{agent.total_blocked}</p>
                 </CardContent>
               </Card>
             </div>
@@ -436,16 +549,6 @@ function AgentDetailPanel({
                   <Ban className="h-3 w-3" />
                   {agent.status === "suspended" ? "Reactivate" : "Suspend Agent"}
                 </Button>
-                <Select onValueChange={handleTrustChange} value={agent.trust_level}>
-                  <SelectTrigger className="w-auto h-9 bg-secondary text-sm gap-1">
-                    <span>Trust: </span><SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="new">New</SelectItem>
-                    <SelectItem value="trusted">Trusted</SelectItem>
-                    <SelectItem value="restricted">Restricted</SelectItem>
-                  </SelectContent>
-                </Select>
                 <Button variant="outline" size="sm" onClick={handleRegenKey} className="gap-1">
                   <RefreshCw className="h-3 w-3" /> Regenerate Key
                 </Button>
@@ -465,6 +568,7 @@ export default function Agents() {
   const [search, setSearch] = useState("");
   const [filterTrust, setFilterTrust] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
+  const [sortBy, setSortBy] = useState<"name" | "trust_score">("name");
   const [registerOpen, setRegisterOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -479,20 +583,24 @@ export default function Agents() {
   useEffect(() => { fetchAgents(); }, []);
 
   const filtered = useMemo(() => {
-    return agents.filter((a) => {
+    let result = agents.filter((a) => {
       const matchSearch = !search || a.name.toLowerCase().includes(search.toLowerCase()) || (a.owner || "").toLowerCase().includes(search.toLowerCase());
       const matchTrust = filterTrust === "all" || a.trust_level === filterTrust;
       const matchStatus = filterStatus === "all" || a.status === filterStatus;
       return matchSearch && matchTrust && matchStatus;
     });
-  }, [agents, search, filterTrust, filterStatus]);
+    if (sortBy === "trust_score") {
+      result = [...result].sort((a, b) => (b.trust_score ?? 50) - (a.trust_score ?? 50));
+    }
+    return result;
+  }, [agents, search, filterTrust, filterStatus, sortBy]);
 
   const totalAgents = agents.length;
   const activeAgents = agents.filter((a) => a.status === "active").length;
   const totalReqs = agents.reduce((s, a) => s + a.total_requests, 0);
   const totalApproved = agents.reduce((s, a) => s + a.total_approved, 0);
   const avgApproval = totalReqs > 0 ? Math.round((totalApproved / totalReqs) * 100) : 0;
-  const attentionCount = agents.filter((a) => a.trust_level === "restricted" || a.total_violations > 5).length;
+  const attentionCount = agents.filter((a) => (a.trust_score ?? 50) < 40 || a.total_violations > 5).length;
 
   return (
     <div className="space-y-6">
@@ -572,6 +680,13 @@ export default function Agents() {
             <SelectItem value="suspended">Suspended</SelectItem>
           </SelectContent>
         </Select>
+        <Select value={sortBy} onValueChange={(v) => setSortBy(v as any)}>
+          <SelectTrigger className="w-36 bg-secondary"><SelectValue placeholder="Sort By" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name">Sort: Name</SelectItem>
+            <SelectItem value="trust_score">Sort: Trust Score</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
@@ -581,21 +696,20 @@ export default function Agents() {
             <TableRow className="border-border">
               <TableHead>Name</TableHead>
               <TableHead>Owner</TableHead>
-              <TableHead>Trust Level</TableHead>
+              <TableHead>Trust Score</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Resources</TableHead>
-              <TableHead>Approval Rate</TableHead>
               <TableHead>Last Active</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No agents found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No agents found</TableCell></TableRow>
             ) : (
               filtered.map((a) => {
-                const rate = a.total_requests > 0 ? Math.round((a.total_approved / a.total_requests) * 100) : 0;
+                const trend = getTrend(a.trust_score_history);
                 const resources = a.authorized_resources || [];
                 return (
                   <TableRow
@@ -605,7 +719,13 @@ export default function Agents() {
                   >
                     <TableCell className="font-medium text-foreground">{a.name}</TableCell>
                     <TableCell className="text-muted-foreground">{a.owner || "—"}</TableCell>
-                    <TableCell><TrustBadge level={a.trust_level} /></TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        <TrustScoreBar score={a.trust_score ?? 50} />
+                        {trend === "up" && <ArrowUp className="h-3 w-3 text-success" />}
+                        {trend === "down" && <ArrowDown className="h-3 w-3 text-destructive" />}
+                      </div>
+                    </TableCell>
                     <TableCell><StatusBadge value={a.status} /></TableCell>
                     <TableCell>
                       <div className="flex gap-1 flex-wrap">
@@ -617,7 +737,6 @@ export default function Agents() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell><ApprovalBar rate={rate} /></TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {a.last_active_at ? formatDistanceToNow(new Date(a.last_active_at), { addSuffix: true }) : "Never"}
                     </TableCell>

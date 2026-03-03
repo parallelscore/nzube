@@ -7,10 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EnvironmentBadge } from "@/components/EnvironmentBadge";
-import { GitPullRequest, CheckCircle, AlertTriangle, Clock, ShieldAlert, ShieldCheck } from "lucide-react";
+import { TrustScoreGauge } from "@/components/TrustScoreGauge";
+import { GitPullRequest, CheckCircle, AlertTriangle, Clock, ShieldAlert, ShieldCheck, Bot, ArrowDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import type { Database } from "@/integrations/supabase/types";
-import { formatDistanceToNow, differenceInDays } from "date-fns";
+import { formatDistanceToNow, differenceInDays, subDays } from "date-fns";
 
 type ChangeRequest = Database["public"]["Tables"]["change_requests"]["Row"];
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
@@ -58,6 +59,7 @@ export default function Dashboard() {
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [evaluations, setEvaluations] = useState<PolicyEvaluation[]>([]);
+  const [agents, setAgents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
@@ -65,14 +67,16 @@ export default function Dashboard() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const [crRes, polRes, evalRes] = await Promise.all([
+      const [crRes, polRes, evalRes, agentRes] = await Promise.all([
         supabase.from("change_requests").select("*").order("created_at", { ascending: false }),
         supabase.from("policies").select("*"),
         supabase.from("policy_evaluations").select("*, policies(tier)"),
+        supabase.from("agents").select("*"),
       ]);
       setChangeRequests(crRes.data || []);
       setPolicies(polRes.data || []);
       setEvaluations((evalRes.data as PolicyEvaluation[]) || []);
+      setAgents(agentRes.data || []);
       setLoading(false);
     };
     fetchData();
@@ -253,6 +257,58 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Agent Trust Alerts */}
+      {(() => {
+        const sevenDaysAgo = subDays(new Date(), 7).toISOString();
+        const lowTrustAgents = agents.filter((a: any) => (a.trust_score ?? 50) < 40);
+        const recentTrustChanges = agents.filter((a: any) => {
+          const hist = a.trust_score_history || [];
+          return hist.some((h: any) => h.timestamp > sevenDaysAgo && h.reason?.includes("trust"));
+        });
+        const highViolationAgents = agents.filter((a: any) => {
+          // Check if agent has 3+ violations (rough proxy via total_violations and recent activity)
+          return a.total_violations >= 3 && a.last_active_at && a.last_active_at > subDays(new Date(), 1).toISOString();
+        });
+        const alertAgents = [...new Map([...lowTrustAgents, ...highViolationAgents].map(a => [a.id, a])).values()];
+
+        return alertAgents.length > 0 ? (
+          <Card className="bg-card border-border">
+            <CardHeader>
+              <CardTitle className="text-foreground text-base flex items-center gap-2">
+                <Bot className="h-4 w-4 text-warning" />
+                Agent Alerts — {alertAgents.length} agent{alertAgents.length > 1 ? "s" : ""} need attention
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {alertAgents.map((a: any) => (
+                <div
+                  key={a.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-secondary cursor-pointer hover:bg-accent/50 transition-colors"
+                  onClick={() => navigate("/agents")}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-10 h-10">
+                      <TrustScoreGauge score={a.trust_score ?? 50} size={40} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{a.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {(a.trust_score ?? 50) < 40 && "Trust score below threshold"}
+                        {a.total_violations >= 3 && a.last_active_at > subDays(new Date(), 1).toISOString() && " · High recent violations"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <ArrowDown className="h-3 w-3 text-destructive" />
+                    <span className="text-sm font-mono text-destructive">{a.trust_score ?? 50}</span>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        ) : null;
+      })()}
 
       {/* Compliance Summary */}
       <Card className="bg-card border-border">

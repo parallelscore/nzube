@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
-import { GitPullRequest, CheckCircle, AlertTriangle, Clock } from "lucide-react";
+import { GitPullRequest, CheckCircle, AlertTriangle, Clock, ShieldAlert } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import type { Database } from "@/integrations/supabase/types";
 import { formatDistanceToNow } from "date-fns";
@@ -14,6 +17,8 @@ export default function Dashboard() {
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [loading, setLoading] = useState(true);
+  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -42,6 +47,12 @@ export default function Dashboard() {
   const safetyCount = activePolicies.filter(p => p.tier === "safety").length;
   const complianceCount = activePolicies.filter(p => p.tier === "compliance").length;
 
+  const highRiskPending = changeRequests.filter(
+    cr => cr.risk_level === "high" && cr.status === "pending_review"
+  );
+
+  const pendingReview = changeRequests.filter(cr => cr.status === "pending_review");
+
   const chartData = [
     { name: "Safety", count: safetyCount, color: "hsl(0, 84%, 60%)" },
     { name: "Compliance", count: complianceCount, color: "hsl(217, 91%, 60%)" },
@@ -65,6 +76,26 @@ export default function Dashboard() {
         <p className="text-sm text-muted-foreground">Platform governance overview</p>
       </div>
 
+      {/* High-risk pending banner */}
+      {highRiskPending.length > 0 && isAdmin && (
+        <div className="flex items-center gap-3 p-4 rounded-lg bg-destructive/15 border border-destructive/30">
+          <ShieldAlert className="h-5 w-5 text-destructive shrink-0" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-foreground">
+              {highRiskPending.length} high-risk change request{highRiskPending.length > 1 ? "s" : ""} require{highRiskPending.length === 1 ? "s" : ""} your review
+            </p>
+            <p className="text-xs text-muted-foreground">These requests have critical or high severity policy failures.</p>
+          </div>
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={() => navigate("/changes?status=pending_review&risk=high")}
+          >
+            Review Now
+          </Button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s) => (
           <Card key={s.title} className="bg-card border-border">
@@ -83,6 +114,35 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* My Reviews / Pending Items */}
+        {isAdmin && pendingReview.length > 0 && (
+          <Card className="bg-card border-border lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-foreground text-base flex items-center gap-2">
+                <Clock className="h-4 w-4 text-warning" />
+                My Reviews — {pendingReview.length} Pending
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 max-h-60 overflow-auto">
+              {pendingReview.slice(0, 8).map((cr) => (
+                <div
+                  key={cr.id}
+                  className="flex items-center justify-between py-2 px-3 rounded-lg bg-secondary cursor-pointer hover:bg-accent/50 transition-colors"
+                  onClick={() => navigate("/changes")}
+                >
+                  <div className="min-w-0 flex-1 mr-3">
+                    <p className="text-sm font-medium text-foreground truncate">{cr.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {cr.source === "agent" ? cr.agent_name : "Manual"} · {cr.resource_type} · {formatDistanceToNow(new Date(cr.created_at), { addSuffix: true })}
+                    </p>
+                  </div>
+                  <StatusBadge value={cr.risk_level} />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
         {/* Recent Activity */}
         <Card className="bg-card border-border">
           <CardHeader>

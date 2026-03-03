@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { EnvironmentProvider } from "@/hooks/useEnvironment";
 import { AppLayout } from "@/components/AppLayout";
 import Auth from "./pages/Auth";
+import Landing from "./pages/Landing";
 import Setup from "./pages/Setup";
 import Dashboard from "./pages/Dashboard";
 import Policies from "./pages/Policies";
@@ -29,7 +30,7 @@ const queryClient = new QueryClient();
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { session, loading } = useAuth();
   if (loading) return <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">Loading...</div>;
-  if (!session) return <Navigate to="/auth" replace />;
+  if (!session) return <Navigate to="/" replace />;
   return <AppLayout>{children}</AppLayout>;
 }
 
@@ -40,8 +41,8 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/" element={session ? <Navigate to="/dashboard" replace /> : <Landing />} />
       <Route path="/auth" element={session ? <Navigate to="/dashboard" replace /> : <Auth />} />
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/policies" element={<ProtectedRoute><Policies /></ProtectedRoute>} />

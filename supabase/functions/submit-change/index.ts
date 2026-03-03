@@ -1,0 +1,332 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+const VALID_RESOURCE_TYPES = [
+  "ec2_instance", "s3_bucket", "rds_instance", "security_group",
+  "iam_role", "vpc", "lambda_function", "ecs_service", "load_balancer",
+];
+
+const EVAL_SYSTEM = `You are a cloud infrastructure governance evaluator. You will receive a proposed infrastructure change and a governance policy. Evaluate whether the proposed change complies with the policy.
+
+Respond with ONLY valid JSON, no markdown, no preamble:
+{
+  "result": "pass" or "fail" or "warning",
+  "reasoning": "2-3 sentence explanation of why this passed, failed, or triggered a warning.",
+  "remediation": "If fail or warning, provide a 1-sentence suggestion. If pass, set to null."
+}`;
+
+const DECISION_SYSTEM = `You are a governance decision engine. Based on policy evaluation results, make a final routing decision.
+
+Respond with ONLY valid JSON:
+{
+  "risk_level": "low" or "medium" or "high",
+  "decision": "auto_approve" or "flag_for_review" or "block",
+  "reasoning": "3-4 sentence summary explaining the overall assessment."
+}
+
+Decision rules:
+- If any critical severity policy fails → block, risk: high
+- If any high severity policy fails → flag_for_review, risk: high
+- If only medium severity policies fail → flag_for_review, risk: medium
+- If only warnings exist → auto_approve with notes, risk: low
+- If everything passes → auto_approve, risk: low`;
+
+async function callAI(apiKey: string, systemPrompt: string, userMessage: string) {
+  const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userMessage },
+      ],
+    }),
+  });
+  if (!resp.ok) throw new Error(`AI gateway ${resp.status}`);
+  const data = await resp.json();
+  const raw = data.choices?.[0]?.message?.content || "";
+  return JSON.parse(raw.replace(/```json?\s*/g, "").replace(/```/g, "").trim());
+}
+
+async function hashKey(key: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(key);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "method_not_allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+  try {
+    // ── 1. AUTHENTICATE ──
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "unauthorized", message: "Missing or invalid Authorization header" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const apiKey = authHeader.replace("Bearer ", "").trim();
+    const keyHash = await hashKey(apiKey);
+
+    const { data: agent } = await supabase
+      .from("agents")
+      .select("*")
+      .eq("api_key_hash", keyHash)
+      .single();
+
+    if (!agent) {
+      return new Response(JSON.stringify({ error: "unauthorized", message: "Invalid API key" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (agent.status === "suspended" || agent.status === "inactive") {
+      return new Response(JSON.stringify({ error: "unauthorized", message: `Agent '${agent.name}' is ${agent.status}` }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── 2. VALIDATE ──
+    const body = await req.json();
+    const errors: string[] = [];
+
+    if (!body.title || typeof body.title !== "string") errors.push("title is required");
+    if (!body.resource_type) {
+      errors.push("resource_type is required");
+    } else if (!VALID_RESOURCE_TYPES.includes(body.resource_type)) {
+      errors.push(`resource_type must be one of: ${VALID_RESOURCE_TYPES.join(", ")}`);
+    }
+    if (!body.proposed_config || typeof body.proposed_config !== "object") {
+      errors.push("proposed_config is required and must be an object");
+    }
+
+    if (errors.length > 0) {
+      return new Response(JSON.stringify({ error: "validation_failed", details: errors }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── 3. AUTHORIZE ──
+    const authorizedResources: string[] = agent.authorized_resources || [];
+    if (!authorizedResources.includes(body.resource_type)) {
+      return new Response(JSON.stringify({
+        error: "unauthorized_resource",
+        message: `Agent '${agent.name}' is not authorized to modify ${body.resource_type} resources`,
+      }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ── 4. CREATE CHANGE REQUEST ──
+    const { data: cr, error: crError } = await supabase.from("change_requests").insert({
+      title: body.title,
+      description: body.description || null,
+      source: "agent",
+      agent_name: agent.name,
+      resource_type: body.resource_type,
+      proposed_config: body.proposed_config,
+      risk_level: "low",
+      status: "pending_review",
+    }).select().single();
+
+    if (crError || !cr) {
+      throw new Error(crError?.message || "Failed to create change request");
+    }
+
+    // ── 5. EVALUATE POLICIES ──
+    const { data: policies } = await supabase
+      .from("policies")
+      .select("*")
+      .eq("status", "active");
+
+    const activePolicies = policies || [];
+    let evaluations: any[] = [];
+    let aiDecision: any = null;
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
+    if (LOVABLE_API_KEY && activePolicies.length > 0) {
+      try {
+        // Evaluate each policy concurrently
+        const evalPromises = activePolicies.map(async (policy: any) => {
+          const rl = policy.rule_logic || {};
+          const userMsg = `Policy: ${policy.name} - ${policy.description || "No description"}. Rule: ${rl.resource_type || "any"} ${rl.condition || ""} ${rl.operator || ""} ${rl.value || ""}. Proposed Change: ${body.title} - ${body.description || ""}. Resource Type: ${body.resource_type}. Proposed Configuration: ${JSON.stringify(body.proposed_config)}`;
+
+          try {
+            const result = await callAI(LOVABLE_API_KEY, EVAL_SYSTEM, userMsg);
+            return {
+              policyId: policy.id,
+              policyName: policy.name,
+              tier: policy.tier,
+              severity: policy.severity,
+              result: result.result || "warning",
+              reasoning: result.reasoning || "",
+              remediation: result.remediation || null,
+            };
+          } catch {
+            return {
+              policyId: policy.id,
+              policyName: policy.name,
+              tier: policy.tier,
+              severity: policy.severity,
+              result: "warning",
+              reasoning: "AI evaluation failed for this policy.",
+              remediation: "Manual review recommended.",
+            };
+          }
+        });
+
+        evaluations = await Promise.all(evalPromises);
+
+        // Get final decision from AI
+        const evalSummary = evaluations.map(
+          (e: any) => `- ${e.policyName} (${e.tier}/${e.severity}): ${e.result} — ${e.reasoning}`
+        ).join("\n");
+        const decisionMsg = `Change Request: ${body.title}\nResource Type: ${body.resource_type}\n\nPolicy Evaluation Results:\n${evalSummary}`;
+
+        try {
+          aiDecision = await callAI(LOVABLE_API_KEY, DECISION_SYSTEM, decisionMsg);
+        } catch {
+          // Fallback
+        }
+      } catch (e) {
+        console.error("AI evaluation failed:", e);
+      }
+    }
+
+    // Static fallback if AI didn't work
+    if (!aiDecision) {
+      const hasCritFail = evaluations.some((e: any) => e.result === "fail" && e.severity === "critical");
+      const hasHighFail = evaluations.some((e: any) => e.result === "fail" && e.severity === "high");
+      const hasAnyFail = evaluations.some((e: any) => e.result === "fail");
+      aiDecision = {
+        risk_level: hasCritFail || hasHighFail ? "high" : hasAnyFail ? "medium" : "low",
+        decision: hasCritFail ? "block" : hasAnyFail ? "flag_for_review" : "auto_approve",
+        reasoning: "Decision based on static policy evaluation.",
+      };
+    }
+
+    // ── 6. APPLY TRUST LEVEL ADJUSTMENTS ──
+    let riskLevel: "low" | "medium" | "high" = aiDecision.risk_level;
+    if (agent.trust_level === "new" && riskLevel === "low") riskLevel = "medium";
+    if (agent.trust_level === "restricted") riskLevel = "high";
+
+    // ── 7. AUTO-ROUTE ──
+    const hasCriticalFail = evaluations.some((e: any) => e.result === "fail" && e.severity === "critical");
+    let status: "auto_approved" | "pending_review" | "blocked";
+
+    if (hasCriticalFail) {
+      status = "blocked";
+    } else if (riskLevel === "low" && agent.trust_level === "trusted") {
+      status = "auto_approved";
+    } else if (riskLevel === "medium" || riskLevel === "high") {
+      status = "pending_review";
+    } else {
+      status = "pending_review";
+    }
+
+    // Update the change request with final status and risk
+    await supabase.from("change_requests")
+      .update({ status, risk_level: riskLevel })
+      .eq("id", cr.id);
+
+    // ── 8. SAVE POLICY EVALUATIONS ──
+    if (evaluations.length > 0) {
+      const evalInserts = evaluations.map((e: any) => ({
+        change_request_id: cr.id,
+        policy_id: e.policyId,
+        result: e.result,
+        reasoning: e.reasoning + (e.remediation ? ` Remediation: ${e.remediation}` : ""),
+      }));
+      await supabase.from("policy_evaluations").insert(evalInserts);
+    }
+
+    // ── 9. CREATE REASONING LEDGER ──
+    const passCount = evaluations.filter((e: any) => e.result === "pass").length;
+    const failCount = evaluations.filter((e: any) => e.result === "fail").length;
+
+    await supabase.from("reasoning_ledger").insert({
+      change_request_id: cr.id,
+      intent_summary: body.description || body.title,
+      agent_plan: `${agent.name} requested: ${body.title}`,
+      policies_evaluated: evaluations.length,
+      policies_passed: passCount,
+      policies_failed: failCount,
+      final_decision: status === "blocked" ? "rejected" : status === "auto_approved" ? "approved" : "escalated",
+      decision_reasoning: aiDecision.reasoning,
+      execution_status: status === "auto_approved" ? "pending" : "pending",
+    });
+
+    // ── 10. UPDATE AGENT STATS ──
+    const updates: Record<string, any> = {
+      total_requests: agent.total_requests + 1,
+      last_active_at: new Date().toISOString(),
+    };
+    if (status === "auto_approved") updates.total_approved = agent.total_approved + 1;
+    if (status === "blocked") {
+      updates.total_blocked = agent.total_blocked + 1;
+      updates.total_violations = agent.total_violations + failCount;
+    }
+    if (status === "pending_review" && failCount > 0) {
+      updates.total_violations = agent.total_violations + failCount;
+    }
+
+    await supabase.from("agents").update(updates).eq("id", agent.id);
+
+    // ── 11. RETURN RESPONSE ──
+    const violations = evaluations
+      .filter((e: any) => e.result === "fail" || e.result === "warning")
+      .map((e: any) => ({
+        policy: e.policyName,
+        result: e.result,
+        remediation: e.remediation,
+      }));
+
+    return new Response(JSON.stringify({
+      change_request_id: cr.id,
+      status,
+      risk_level: riskLevel,
+      policies_evaluated: evaluations.length,
+      policies_passed: passCount,
+      policies_failed: failCount,
+      reasoning_summary: aiDecision.reasoning,
+      violations,
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("submit-change error:", e);
+    return new Response(JSON.stringify({ error: "internal_error", message: e instanceof Error ? e.message : "Unknown error" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

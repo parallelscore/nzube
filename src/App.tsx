@@ -14,6 +14,7 @@ import Simulate from "./pages/Simulate";
 import Reports from "./pages/Reports";
 import Integrations from "./pages/Integrations";
 import Agents from "./pages/Agents";
+import ApiDocs from "./pages/ApiDocs";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ function AppRoutes() {
       <Route path="/simulate" element={<ProtectedRoute><Simulate /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
       <Route path="/integrations" element={<ProtectedRoute><Integrations /></ProtectedRoute>} />
+      <Route path="/docs" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

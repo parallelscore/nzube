@@ -7,6 +7,7 @@ import {
   Beaker,
   BarChart3,
   Plug,
+  FileCode2,
   LogOut,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
@@ -34,6 +35,7 @@ const navItems = [
   { title: "Simulate", url: "/simulate", icon: Beaker },
   { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Integrations", url: "/integrations", icon: Plug },
+  { title: "API Docs", url: "/docs", icon: FileCode2 },
 ];
 
 export function AppSidebar() {

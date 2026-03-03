@@ -523,8 +523,13 @@ export default function Landing() {
             <span className="text-sm font-bold">IntentOS</span>
           </div>
           <div className="flex items-center gap-6">
-            {["Privacy", "Terms", "Security", "Status"].map(item => (
-              <a key={item} href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item}</a>
+            {[
+              { label: "Privacy", path: "/privacy" },
+              { label: "Terms", path: "/terms" },
+              { label: "Security", path: "/security" },
+              { label: "Status", path: "#" },
+            ].map(item => (
+              <a key={item.label} href={item.path} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item.label}</a>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">© 2026</p>

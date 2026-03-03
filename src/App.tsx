@@ -24,6 +24,9 @@ import ApprovalChains from "./pages/ApprovalChains";
 import Webhooks from "./pages/Webhooks";
 import GettingStarted from "./pages/GettingStarted";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import Security from "./pages/Security";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +61,9 @@ function AppRoutes() {
       <Route path="/approval-chains" element={<ProtectedRoute><ApprovalChains /></ProtectedRoute>} />
       <Route path="/webhooks" element={<ProtectedRoute><Webhooks /></ProtectedRoute>} />
       <Route path="/getting-started" element={<ProtectedRoute><GettingStarted /></ProtectedRoute>} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/security" element={<Security />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

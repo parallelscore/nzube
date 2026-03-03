@@ -16,7 +16,8 @@ import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { ApprovalProgress } from "@/components/ApprovalProgress";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { CheckCircle, XCircle, AlertTriangle, Keyboard } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Keyboard, GitPullRequest } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import type { Database } from "@/integrations/supabase/types";
 
 type ChangeRequest = Database["public"]["Tables"]["change_requests"]["Row"];
@@ -213,8 +214,16 @@ export default function ChangeRequests() {
           <TableBody>
             {loading ? (
               <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+            ) : !loading && requests.length === 0 ? (
+              <TableRow><TableCell colSpan={7} className="p-0">
+                <EmptyState
+                  icon={GitPullRequest}
+                  title="No change requests yet"
+                  description="Change requests appear here when agents submit proposed infrastructure changes for review."
+                />
+              </TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No change requests found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No change requests match your filters</TableCell></TableRow>
             ) : (
               filtered.map((cr) => (
                 <TableRow

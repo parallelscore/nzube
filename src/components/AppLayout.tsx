@@ -25,23 +25,23 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <div className="min-h-screen flex w-full">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center justify-between border-b border-border px-4 bg-card/50 backdrop-blur-sm shrink-0">
+          <header className="h-14 flex items-center justify-between border-b border-border px-3 sm:px-4 bg-card/50 backdrop-blur-sm shrink-0">
             <div className="flex items-center gap-2">
               <SidebarTrigger className="text-muted-foreground" />
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
               <EnvironmentSwitcher />
               {role && (
-                <Badge variant={role === "admin" ? "default" : "secondary"} className="text-xs">
+                <Badge variant={role === "admin" ? "default" : "secondary"} className="text-xs hidden sm:inline-flex">
                   {role}
                 </Badge>
               )}
               {user && (
-                <span className="text-sm text-muted-foreground">{user.email}</span>
+                <span className="text-sm text-muted-foreground truncate max-w-[120px] sm:max-w-none hidden sm:inline">{user.email}</span>
               )}
             </div>
           </header>
-          <main className="flex-1 overflow-auto p-6">{children}</main>
+          <main className="flex-1 overflow-auto p-3 sm:p-6">{children}</main>
         </div>
       </div>
     </SidebarProvider>

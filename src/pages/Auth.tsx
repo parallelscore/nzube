@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Auth() {
   const { session, loading } = useAuth();
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -29,13 +30,27 @@ export default function Auth() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const { error } = isSignUp
+
+    if (mode === "forgot") {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) {
+        toast({ title: "Error", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: "Check your email", description: "We sent a password reset link to your email." });
+      }
+      setSubmitting(false);
+      return;
+    }
+
+    const { error } = mode === "signup"
       ? await signUp(email, password)
       : await signIn(email, password);
 
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
-    } else if (isSignUp) {
+    } else if (mode === "signup") {
       toast({ title: "Account created", description: "Check your email to confirm, or sign in if auto-confirm is enabled." });
     }
     setSubmitting(false);
@@ -53,7 +68,7 @@ export default function Auth() {
           <div>
             <h1 className="text-2xl font-bold text-foreground">IntentOS</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              AI Governance & Orchestration Platform
+              {mode === "forgot" ? "Reset your password" : "AI Governance & Orchestration Platform"}
             </p>
           </div>
         </CardHeader>
@@ -67,27 +82,49 @@ export default function Auth() {
               required
               className="bg-secondary border-border"
             />
-            <Input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              className="bg-secondary border-border"
-            />
+            {mode !== "forgot" && (
+              <Input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                className="bg-secondary border-border"
+              />
+            )}
             <Button type="submit" className="w-full" disabled={submitting}>
-              {submitting ? "Loading..." : isSignUp ? "Create Account" : "Sign In"}
+              {submitting
+                ? "Loading..."
+                : mode === "forgot"
+                ? "Send Reset Link"
+                : mode === "signup"
+                ? "Create Account"
+                : "Sign In"}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
-            {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+          {mode !== "forgot" && (
             <button
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-primary hover:underline"
+              onClick={() => setMode("forgot")}
+              className="w-full text-center text-xs text-muted-foreground hover:text-primary mt-3 transition-colors"
             >
-              {isSignUp ? "Sign in" : "Sign up"}
+              Forgot your password?
             </button>
+          )}
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            {mode === "forgot" ? (
+              <button onClick={() => setMode("signin")} className="text-primary hover:underline">
+                Back to sign in
+              </button>
+            ) : mode === "signup" ? (
+              <>Already have an account?{" "}
+                <button onClick={() => setMode("signin")} className="text-primary hover:underline">Sign in</button>
+              </>
+            ) : (
+              <>Don't have an account?{" "}
+                <button onClick={() => setMode("signup")} className="text-primary hover:underline">Sign up</button>
+              </>
+            )}
           </p>
         </CardContent>
       </Card>

@@ -9,6 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
+import { useTableControls } from "@/hooks/useTableControls";
+import { TablePagination } from "@/components/TablePagination";
+import { exportToCSV, exportToJSON } from "@/lib/export-utils";
 import {
   Download, CalendarIcon, User, Bot, Settings, Plus, Edit,
   Trash2, CheckCircle, XCircle, ShieldAlert, ChevronDown, ChevronRight,
@@ -154,6 +157,12 @@ export default function AuditLog() {
     });
   }, [entries, filterActor, filterAction, filterResource]);
 
+  const { search, setSearch, page, setPage, totalPages, totalFiltered, paged } = useTableControls({
+    data: filtered,
+    searchFields: ["actor_id", "action", "resource_type"] as (keyof AuditEntry)[],
+    pageSize: 25,
+  });
+
   // Stats
   const mostActiveActor = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -168,14 +177,15 @@ export default function AuditLog() {
     return ACTION_LABELS[top || ""]?.label || top || "—";
   }, [filtered]);
 
-  const exportJSON = () => {
-    const blob = new Blob([JSON.stringify(filtered, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `audit-log-${format(new Date(), "yyyy-MM-dd")}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleExport = (type: "json" | "csv") => {
+    if (type === "json") {
+      exportToJSON(filtered, "audit-log");
+    } else {
+      exportToCSV(
+        filtered.map((e) => ({ timestamp: e.timestamp, actor: e.actor_id, actor_type: e.actor_type, action: e.action, resource_type: e.resource_type, resource_id: e.resource_id })),
+        "audit-log"
+      );
+    }
     toast({ title: "Exported", description: `${filtered.length} audit entries exported.` });
   };
 
@@ -186,9 +196,14 @@ export default function AuditLog() {
           <h1 className="text-2xl font-bold text-foreground">Audit Log</h1>
           <p className="text-sm text-muted-foreground">Immutable record of all system activity</p>
         </div>
-        <Button variant="outline" onClick={exportJSON} className="gap-2">
-          <Download className="h-4 w-4" /> Export Audit Log
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => handleExport("csv")} className="gap-1.5">
+            <Download className="h-4 w-4" /> CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => handleExport("json")} className="gap-1.5">
+            <Download className="h-4 w-4" /> JSON
+          </Button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -272,6 +287,17 @@ export default function AuditLog() {
         </Select>
       </div>
 
+      <TablePagination
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by actor, action, resource..."
+        page={page}
+        totalPages={totalPages}
+        totalFiltered={totalFiltered}
+        totalItems={filtered.length}
+        onPageChange={setPage}
+      />
+
       {/* Table */}
       <Card className="bg-card border-border">
         <Table>
@@ -299,7 +325,7 @@ export default function AuditLog() {
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No entries match your filters</TableCell></TableRow>
             ) : (
-              filtered.map((entry) => {
+              paged.map((entry) => {
                 const meta = ACTION_LABELS[entry.action] || { label: entry.action, color: "text-muted-foreground", icon: Activity };
                 const ActorIcon = ACTOR_ICON[entry.actor_type] || User;
                 const ActionIcon = meta.icon;

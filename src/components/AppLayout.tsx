@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { Badge } from "@/components/ui/badge";
 import { EnvironmentSwitcher } from "@/components/EnvironmentSwitcher";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, role } = useAuth();
@@ -30,6 +31,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <SidebarTrigger className="text-muted-foreground" />
             </div>
             <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
+              <NotificationBell />
               <EnvironmentSwitcher />
               {role && (
                 <Badge variant={role === "admin" ? "default" : "secondary"} className="text-xs hidden sm:inline-flex">

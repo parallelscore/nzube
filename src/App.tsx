@@ -29,6 +29,7 @@ import Terms from "./pages/Terms";
 import Security from "./pages/Security";
 import Product from "./pages/Product";
 import UseCases from "./pages/UseCases";
+import Pricing from "./pages/Pricing";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +66,7 @@ function AppRoutes() {
       <Route path="/approval-chains" element={<ProtectedRoute><ApprovalChains /></ProtectedRoute>} />
       <Route path="/webhooks" element={<ProtectedRoute><Webhooks /></ProtectedRoute>} />
       <Route path="/getting-started" element={<ProtectedRoute><GettingStarted /></ProtectedRoute>} />
+      <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/security" element={<Security />} />

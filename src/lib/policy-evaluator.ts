@@ -51,13 +51,16 @@ export function evaluatePolicy(
 
   switch (condition) {
     case "must_not_be_public": {
-      const isPublic = config.public_access === true || config.public === true;
+      const isPublic =
+        config.public_access === true ||
+        config.public === true ||
+        config.publicly_accessible === true;
       const hasBadCidr = JSON.stringify(config).includes("0.0.0.0/0");
       if (isPublic || hasBadCidr) {
         result = "fail";
-        reasoning = `Resource has public access enabled or allows 0.0.0.0/0 ingress. Policy requires no public access.`;
+        reasoning = `Resource has public access enabled (public_access/publicly_accessible=true or 0.0.0.0/0 ingress detected). Policy requires no public access.`;
       } else {
-        reasoning = `Resource does not have public access. Policy passes.`;
+        reasoning = `No public access detected (public_access, publicly_accessible, and CIDR all clean). Policy passes.`;
       }
       break;
     }
@@ -105,12 +108,31 @@ export function evaluatePolicy(
       break;
     }
     case "max_instance_size": {
-      const timeout = config.timeout as number | undefined;
-      if (timeout && timeout > parseInt(value)) {
-        result = "fail";
-        reasoning = `Value ${timeout} exceeds maximum limit of ${value}.`;
+      const INSTANCE_SIZES: Record<string, number> = {
+        "t3.nano": 1, "t3.micro": 2, "t3.small": 3, "t3.medium": 4, "t3.large": 5, "t3.xlarge": 6, "t3.2xlarge": 7,
+        "m5.large": 10, "m5.xlarge": 11, "m5.2xlarge": 12, "m5.4xlarge": 13,
+        "c5.large": 10, "c5.xlarge": 11, "c5.2xlarge": 12, "c5.4xlarge": 13,
+        "r5.large": 10, "r5.xlarge": 11, "r5.2xlarge": 12,
+        "db.t3.micro": 2, "db.t3.small": 3, "db.t3.medium": 4, "db.t3.large": 5,
+        "db.r5.large": 10, "db.r5.xlarge": 11, "db.r5.2xlarge": 12,
+      };
+      const instanceType = (config.instance_type || config.instance_class) as string | undefined;
+      const maxAllowed = value;
+      const actualRank = instanceType ? INSTANCE_SIZES[instanceType] ?? null : null;
+      const maxRank = INSTANCE_SIZES[maxAllowed] ?? null;
+
+      if (!instanceType) {
+        reasoning = `No instance_type specified. Size limit policy not applicable.`;
+      } else if (actualRank !== null && maxRank !== null) {
+        if (actualRank > maxRank) {
+          result = "fail";
+          reasoning = `Instance type "${instanceType}" (rank ${actualRank}) exceeds maximum allowed "${maxAllowed}" (rank ${maxRank}).`;
+        } else {
+          reasoning = `Instance type "${instanceType}" is within the allowed limit of "${maxAllowed}".`;
+        }
       } else {
-        reasoning = `Value is within the allowed limit of ${value}.`;
+        result = "warning";
+        reasoning = `Could not rank instance type "${instanceType}" against limit "${maxAllowed}". Manual review recommended.`;
       }
       break;
     }

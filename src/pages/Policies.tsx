@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { ContextualTip } from "@/components/ContextualTip";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
@@ -296,6 +297,8 @@ export default function Policies() {
           </div>
         )}
       </div>
+
+      <ContextualTip tipId="policy_ai" message="Tip: Use 'Create with AI' to write policies in plain language — describe what you want to enforce and IntentOS generates the rule logic." />
 
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">

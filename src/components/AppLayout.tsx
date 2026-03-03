@@ -1,12 +1,24 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { useAuth } from "@/hooks/useAuth";
+import { useSetupStatus } from "@/hooks/useSetupStatus";
 import { Badge } from "@/components/ui/badge";
 import { EnvironmentSwitcher } from "@/components/EnvironmentSwitcher";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, role } = useAuth();
+  const { status, loading: setupLoading } = useSetupStatus();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // First-run detection: redirect to /setup if onboarding not completed
+  useEffect(() => {
+    if (!setupLoading && status && !status.onboarding_completed && location.pathname !== "/setup") {
+      navigate("/setup", { replace: true });
+    }
+  }, [setupLoading, status, location.pathname, navigate]);
 
   return (
     <SidebarProvider>

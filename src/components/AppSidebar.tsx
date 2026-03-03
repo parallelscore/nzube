@@ -14,10 +14,12 @@ import {
   Settings,
   GitMerge,
   Webhook,
+  HelpCircle,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { SetupProgress } from "@/components/SetupProgress";
 import {
   Sidebar,
   SidebarContent,
@@ -43,6 +45,7 @@ const navItems = [
   { title: "Simulate", url: "/simulate", icon: Beaker },
   { title: "Integrations", url: "/integrations", icon: Plug },
   { title: "API Docs", url: "/docs", icon: FileCode2 },
+  { title: "Getting Started", url: "/getting-started", icon: HelpCircle },
 ];
 
 const settingsItems = [
@@ -116,9 +119,10 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-border p-3">
+      <SidebarFooter className="border-t border-border p-3 space-y-2">
+        <SetupProgress collapsed={collapsed} />
         {!collapsed && user && (
-          <p className="text-xs text-muted-foreground truncate mb-2 px-1">
+          <p className="text-xs text-muted-foreground truncate px-1">
             {user.email}
           </p>
         )}

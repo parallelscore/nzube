@@ -13,6 +13,7 @@ import {
   Server,
   Settings,
   GitMerge,
+  Webhook,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -47,6 +48,7 @@ const navItems = [
 const settingsItems = [
   { title: "Environments", url: "/environments", icon: Server },
   { title: "Approval Chains", url: "/approval-chains", icon: GitMerge },
+  { title: "Webhooks", url: "/webhooks", icon: Webhook },
 ];
 
 export function AppSidebar() {

@@ -419,7 +419,71 @@ serve(async (req) => {
       }
     }
 
-    // ── 11. RETURN RESPONSE ──
+    // ── 11. DISPATCH WEBHOOKS ──
+    const statusEventMap: Record<string, string> = {
+      auto_approved: "change_request.auto_approved",
+      pending_review: "change_request.pending_review",
+      blocked: "change_request.blocked",
+    };
+    const webhookEventType = statusEventMap[status];
+    if (webhookEventType) {
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/dispatch-webhooks`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            event_type: webhookEventType,
+            environment_id: environmentId,
+            risk_level: riskLevel,
+            data: {
+              change_request_id: cr.id,
+              title: body.title,
+              agent_name: agent.name,
+              resource_type: body.resource_type,
+              status,
+              risk_level: riskLevel,
+              policies_evaluated: evaluations.length,
+              policies_failed: failCount,
+            },
+          }),
+        });
+      } catch (e) {
+        console.error("Webhook dispatch failed:", e);
+      }
+    }
+
+    // Also dispatch violation events
+    if (failCount > 0) {
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/dispatch-webhooks`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            event_type: "policy.violation_detected",
+            environment_id: environmentId,
+            risk_level: riskLevel,
+            data: {
+              change_request_id: cr.id,
+              title: body.title,
+              violations: evaluations.filter((e: any) => e.result === "fail").map((e: any) => ({
+                policy: e.policyName,
+                severity: e.severity,
+              })),
+            },
+          }),
+        });
+      } catch (e) {
+        console.error("Webhook dispatch failed:", e);
+      }
+    }
+
+    // ── 12. RETURN RESPONSE ──
     const violations = evaluations
       .filter((e: any) => e.result === "fail" || e.result === "warning")
       .map((e: any) => ({

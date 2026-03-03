@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.seed-approval-chains]
 verify_jwt = false
+
+[functions.dispatch-webhooks]
+verify_jwt = false

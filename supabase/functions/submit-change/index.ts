@@ -132,7 +132,7 @@ serve(async (req) => {
       });
     }
 
-    // ── 3. AUTHORIZE ──
+    // ── 3. AUTHORIZE RESOURCE ──
     const authorizedResources: string[] = agent.authorized_resources || [];
     if (!authorizedResources.includes(body.resource_type)) {
       return new Response(JSON.stringify({
@@ -142,6 +142,30 @@ serve(async (req) => {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // ── 3b. AUTHORIZE ENVIRONMENT ──
+    let environmentId: string | null = body.environment_id || null;
+    let envCriticality: string | null = null;
+    let envAutoApprove = false;
+    if (environmentId) {
+      const { data: env } = await supabase.from("environments").select("*").eq("id", environmentId).single();
+      if (!env) {
+        return new Response(JSON.stringify({ error: "invalid_environment", message: "Environment not found" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      envCriticality = env.criticality;
+      envAutoApprove = env.auto_approve_enabled;
+      const authorizedEnvs: string[] = agent.authorized_environments || [];
+      if (authorizedEnvs.length > 0 && !authorizedEnvs.includes(environmentId)) {
+        return new Response(JSON.stringify({
+          error: "unauthorized_environment",
+          message: `Agent '${agent.name}' is not authorized for the ${env.display_name || env.name} environment`,
+        }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // ── 4. CREATE CHANGE REQUEST ──
@@ -154,6 +178,7 @@ serve(async (req) => {
       proposed_config: body.proposed_config,
       risk_level: "low",
       status: "pending_review",
+      environment_id: environmentId,
     }).select().single();
 
     if (crError || !cr) {
@@ -166,7 +191,14 @@ serve(async (req) => {
       .select("*")
       .eq("status", "active");
 
-    const activePolicies = policies || [];
+    // Filter policies by environment
+    let activePolicies = policies || [];
+    if (environmentId) {
+      activePolicies = activePolicies.filter((p: any) => {
+        const envs = p.applicable_environments as string[] | null;
+        return !envs || envs.length === 0 || envs.includes(environmentId!);
+      });
+    }
     let evaluations: any[] = [];
     let aiDecision: any = null;
 
@@ -238,12 +270,25 @@ serve(async (req) => {
     if (agent.trust_level === "new" && riskLevel === "low") riskLevel = "medium";
     if (agent.trust_level === "restricted") riskLevel = "high";
 
+    // ── 6b. APPLY ENVIRONMENT CRITICALITY ADJUSTMENTS ──
+    if (envCriticality) {
+      const levels: ("low" | "medium" | "high")[] = ["low", "medium", "high"];
+      const idx = levels.indexOf(riskLevel);
+      if (envCriticality === "critical" || envCriticality === "high") {
+        riskLevel = levels[Math.min(idx + 1, 2)];
+      } else if (envCriticality === "low") {
+        riskLevel = levels[Math.max(idx - 1, 0)];
+      }
+    }
+
     // ── 7. AUTO-ROUTE ──
     const hasCriticalFail = evaluations.some((e: any) => e.result === "fail" && e.severity === "critical");
     let status: "auto_approved" | "pending_review" | "blocked";
 
     if (hasCriticalFail) {
       status = "blocked";
+    } else if (riskLevel === "low" && agent.trust_level === "trusted" && envAutoApprove) {
+      status = "auto_approved";
     } else if (riskLevel === "low" && agent.trust_level === "trusted") {
       status = "auto_approved";
     } else if (riskLevel === "medium" || riskLevel === "high") {

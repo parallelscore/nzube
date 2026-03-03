@@ -17,6 +17,7 @@ export type Database = {
       agents: {
         Row: {
           api_key_hash: string | null
+          authorized_environments: string[] | null
           authorized_resources: string[] | null
           created_at: string
           description: string | null
@@ -35,6 +36,7 @@ export type Database = {
         }
         Insert: {
           api_key_hash?: string | null
+          authorized_environments?: string[] | null
           authorized_resources?: string[] | null
           created_at?: string
           description?: string | null
@@ -53,6 +55,7 @@ export type Database = {
         }
         Update: {
           api_key_hash?: string | null
+          authorized_environments?: string[] | null
           authorized_resources?: string[] | null
           created_at?: string
           description?: string | null
@@ -122,6 +125,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          environment_id: string | null
           id: string
           proposed_config: Json | null
           resource_type: string | null
@@ -138,6 +142,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          environment_id?: string | null
           id?: string
           proposed_config?: Json | null
           resource_type?: string | null
@@ -154,6 +159,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          environment_id?: string | null
           id?: string
           proposed_config?: Json | null
           resource_type?: string | null
@@ -165,10 +171,58 @@ export type Database = {
           status?: Database["public"]["Enums"]["change_request_status"]
           title?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "change_requests_environment_id_fkey"
+            columns: ["environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      environments: {
+        Row: {
+          auto_approve_enabled: boolean
+          color: string | null
+          created_at: string
+          criticality: Database["public"]["Enums"]["environment_criticality"]
+          description: string | null
+          display_name: string | null
+          icon: string | null
+          id: string
+          name: string
+          require_approval_from: string[] | null
+        }
+        Insert: {
+          auto_approve_enabled?: boolean
+          color?: string | null
+          created_at?: string
+          criticality?: Database["public"]["Enums"]["environment_criticality"]
+          description?: string | null
+          display_name?: string | null
+          icon?: string | null
+          id?: string
+          name: string
+          require_approval_from?: string[] | null
+        }
+        Update: {
+          auto_approve_enabled?: boolean
+          color?: string | null
+          created_at?: string
+          criticality?: Database["public"]["Enums"]["environment_criticality"]
+          description?: string | null
+          display_name?: string | null
+          icon?: string | null
+          id?: string
+          name?: string
+          require_approval_from?: string[] | null
+        }
         Relationships: []
       }
       policies: {
         Row: {
+          applicable_environments: string[] | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -182,6 +236,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          applicable_environments?: string[] | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -195,6 +250,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          applicable_environments?: string[] | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -363,6 +419,7 @@ export type Database = {
         | "rejected"
         | "auto_approved"
         | "blocked"
+      environment_criticality: "critical" | "high" | "medium" | "low"
       evaluation_result: "pass" | "fail" | "warning"
       execution_status: "pending" | "executed" | "rolled_back" | "cancelled"
       final_decision: "approved" | "rejected" | "escalated"
@@ -529,6 +586,7 @@ export const Constants = {
         "auto_approved",
         "blocked",
       ],
+      environment_criticality: ["critical", "high", "medium", "low"],
       evaluation_result: ["pass", "fail", "warning"],
       execution_status: ["pending", "executed", "rolled_back", "cancelled"],
       final_decision: ["approved", "rejected", "escalated"],

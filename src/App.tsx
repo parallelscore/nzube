@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { EnvironmentProvider } from "@/hooks/useEnvironment";
 import { AppLayout } from "@/components/AppLayout";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
@@ -16,6 +17,7 @@ import Integrations from "./pages/Integrations";
 import Agents from "./pages/Agents";
 import ApiDocs from "./pages/ApiDocs";
 import AuditLog from "./pages/AuditLog";
+import Environments from "./pages/Environments";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,6 +48,7 @@ function AppRoutes() {
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
       <Route path="/integrations" element={<ProtectedRoute><Integrations /></ProtectedRoute>} />
       <Route path="/docs" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
+      <Route path="/environments" element={<ProtectedRoute><Environments /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
@@ -58,7 +61,9 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <AppRoutes />
+          <EnvironmentProvider>
+            <AppRoutes />
+          </EnvironmentProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

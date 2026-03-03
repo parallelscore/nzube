@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
+import { useEnvironment } from "@/hooks/useEnvironment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Beaker, CheckCircle, XCircle, AlertTriangle, Save, Loader2, ShieldAlert, ShieldCheck, ShieldX, Info } from "lucide-react";
-import { evaluatePolicy, classifyRisk, recommendRouting, type EvaluationResult } from "@/lib/policy-evaluator";
+import { evaluatePolicy, classifyRisk, recommendRouting, adjustRiskForEnvironment, type EvaluationResult } from "@/lib/policy-evaluator";
 import type { Database } from "@/integrations/supabase/types";
 
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
@@ -46,6 +47,7 @@ export default function Simulate() {
   const [agentName, setAgentName] = useState("");
   const [resourceType, setResourceType] = useState("ec2_instance");
   const [configJSON, setConfigJSON] = useState('{\n  "instance_type": "t3.medium",\n  "region": "us-east-1",\n  "encrypted": true,\n  "tags": {\n    "environment": "staging",\n    "cost_center": "engineering"\n  }\n}');
+  const [environmentId, setEnvironmentId] = useState<string>("");
 
   // AI results
   const [aiEvals, setAiEvals] = useState<AIEvalResult[] | null>(null);
@@ -63,12 +65,23 @@ export default function Simulate() {
   const [saving, setSaving] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
+  const { environments } = useEnvironment();
+
+  const selectedEnv = environments.find((e) => e.id === environmentId);
 
   useEffect(() => {
     supabase.from("policies").select("*").eq("status", "active").then(({ data }) => {
-      setPolicies(data || []);
+      // Filter policies by environment if selected
+      let filtered = data || [];
+      if (environmentId) {
+        filtered = filtered.filter((p: any) => {
+          const envs = p.applicable_environments as string[] | null;
+          return !envs || envs.length === 0 || envs.includes(environmentId);
+        });
+      }
+      setPolicies(filtered);
     });
-  }, []);
+  }, [environmentId]);
 
   const runSimulation = async () => {
     let config: Record<string, unknown>;
@@ -129,7 +142,11 @@ export default function Simulate() {
 
       // Fallback to static evaluation
       const evalResults = policies.map((p) => evaluatePolicy(p, resourceType, config));
-      const risk = classifyRisk(evalResults);
+      let risk = classifyRisk(evalResults);
+      // Adjust risk based on environment criticality
+      if (selectedEnv) {
+        risk = adjustRiskForEnvironment(risk, selectedEnv.criticality);
+      }
       const failCount = evalResults.filter((r) => r.result === "fail").length;
       const route = recommendRouting(risk, failCount);
 
@@ -183,7 +200,8 @@ export default function Simulate() {
       risk_level: effectiveRisk as "low" | "medium" | "high",
       status,
       created_by: user.id,
-    };
+      environment_id: environmentId || null,
+    } as any;
     const { data: cr, error } = await supabase.from("change_requests").insert(insertData).select().single();
 
     if (error || !cr) {
@@ -303,6 +321,22 @@ export default function Simulate() {
                 <Input value={agentName} onChange={(e) => setAgentName(e.target.value)} placeholder="infra-agent-prod" className="bg-secondary" />
               </div>
             )}
+            <div className="space-y-2">
+              <Label>Environment</Label>
+              <Select value={environmentId} onValueChange={setEnvironmentId}>
+                <SelectTrigger className="bg-secondary"><SelectValue placeholder="Select environment" /></SelectTrigger>
+                <SelectContent>
+                  {environments.map((env) => (
+                    <SelectItem key={env.id} value={env.id}>
+                      <span className="flex items-center gap-2">
+                        <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: env.color || "#6366F1" }} />
+                        {env.display_name || env.name}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-2">
               <Label>Resource Type</Label>
               <Select value={resourceType} onValueChange={setResourceType}>

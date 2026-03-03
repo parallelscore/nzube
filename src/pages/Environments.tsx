@@ -1,0 +1,211 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useEnvironment, type Environment } from "@/hooks/useEnvironment";
+import { useAuth } from "@/hooks/useAuth";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Pencil, Trash2, Server } from "lucide-react";
+
+export default function Environments() {
+  const { environments, refetch } = useEnvironment();
+  const { isAdmin } = useAuth();
+  const { toast } = useToast();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<Environment | null>(null);
+
+  // Form state
+  const [name, setName] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [description, setDescription] = useState("");
+  const [criticality, setCriticality] = useState<"critical" | "high" | "medium" | "low">("medium");
+  const [color, setColor] = useState("#6366F1");
+  const [icon, setIcon] = useState("🔹");
+  const [autoApprove, setAutoApprove] = useState(false);
+  const [approvers, setApprovers] = useState("");
+
+  const resetForm = () => {
+    setName(""); setDisplayName(""); setDescription("");
+    setCriticality("medium"); setColor("#6366F1"); setIcon("🔹");
+    setAutoApprove(false); setApprovers("");
+  };
+
+  const openCreate = () => {
+    resetForm();
+    setEditing(null);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (env: Environment) => {
+    setEditing(env);
+    setName(env.name);
+    setDisplayName(env.display_name || "");
+    setDescription(env.description || "");
+    setCriticality(env.criticality);
+    setColor(env.color || "#6366F1");
+    setIcon(env.icon || "🔹");
+    setAutoApprove(env.auto_approve_enabled);
+    setApprovers((env.require_approval_from || []).join(", "));
+    setDialogOpen(true);
+  };
+
+  const handleSave = async () => {
+    const payload = {
+      name: name.toLowerCase().replace(/\s+/g, "_"),
+      display_name: displayName || name,
+      description,
+      criticality,
+      color,
+      icon,
+      auto_approve_enabled: autoApprove,
+      require_approval_from: approvers.split(",").map((s) => s.trim()).filter(Boolean),
+    };
+
+    if (editing) {
+      const { error } = await supabase.from("environments").update(payload as any).eq("id", editing.id);
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      toast({ title: "Environment updated" });
+    } else {
+      const { error } = await supabase.from("environments").insert(payload as any);
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      toast({ title: "Environment created" });
+    }
+    setDialogOpen(false);
+    refetch();
+  };
+
+  const handleDelete = async (env: Environment) => {
+    if (!confirm(`Delete environment "${env.display_name || env.name}"?`)) return;
+    const { error } = await supabase.from("environments").delete().eq("id", env.id);
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    toast({ title: "Environment deleted" });
+    refetch();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Environments</h1>
+          <p className="text-sm text-muted-foreground">Configure deployment environments and their governance rules</p>
+        </div>
+        {isAdmin && (
+          <Button className="gap-2" onClick={openCreate}>
+            <Plus className="h-4 w-4" /> Add Environment
+          </Button>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {environments.map((env) => (
+          <Card key={env.id} className="bg-card border-border">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <span
+                    className="inline-block w-3 h-3 rounded-full"
+                    style={{ backgroundColor: env.color || "#6366F1" }}
+                  />
+                  {env.display_name || env.name}
+                </span>
+                {isAdmin && (
+                  <div className="flex gap-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(env)}>
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(env)}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {env.description && (
+                <p className="text-sm text-muted-foreground">{env.description}</p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="outline" className="text-xs">
+                  {env.icon} {env.criticality} criticality
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  Auto-approve: {env.auto_approve_enabled ? "On" : "Off"}
+                </Badge>
+              </div>
+              {env.require_approval_from && env.require_approval_from.length > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  Requires approval from: {env.require_approval_from.join(", ")}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-md bg-card border-border">
+          <DialogHeader>
+            <DialogTitle>{editing ? "Edit Environment" : "Create Environment"}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Name (slug)</Label>
+                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="production" className="bg-secondary" />
+              </div>
+              <div className="space-y-2">
+                <Label>Display Name</Label>
+                <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Production" className="bg-secondary" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} className="bg-secondary" />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label>Criticality</Label>
+                <Select value={criticality} onValueChange={(v) => setCriticality(v as any)}>
+                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="critical">Critical</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="low">Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Color</Label>
+                <Input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="bg-secondary h-10" />
+              </div>
+              <div className="space-y-2">
+                <Label>Icon</Label>
+                <Input value={icon} onChange={(e) => setIcon(e.target.value)} className="bg-secondary" />
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Label>Auto-Approve Low Risk</Label>
+              <Switch checked={autoApprove} onCheckedChange={setAutoApprove} />
+            </div>
+            <div className="space-y-2">
+              <Label>Required Approvers (comma-separated emails/roles)</Label>
+              <Input value={approvers} onChange={(e) => setApprovers(e.target.value)} className="bg-secondary" placeholder="admin, security@company.com" />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button onClick={handleSave} disabled={!name}>Save</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

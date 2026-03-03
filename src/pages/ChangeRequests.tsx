@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
+import { useEnvironment } from "@/hooks/useEnvironment";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StatusBadge } from "@/components/StatusBadge";
+import { EnvironmentBadge } from "@/components/EnvironmentBadge";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -31,6 +33,7 @@ export default function ChangeRequests() {
   const [reviewNotes, setReviewNotes] = useState("");
   const { isAdmin, user } = useAuth();
   const { toast } = useToast();
+  const { selectedEnvironmentId } = useEnvironment();
 
   const fetchData = async () => {
     const { data } = await supabase.from("change_requests").select("*").order("created_at", { ascending: false });
@@ -110,11 +113,13 @@ export default function ChangeRequests() {
 
   const filtered = useMemo(() => {
     return requests.filter((cr) => {
+      const matchEnv = !selectedEnvironmentId || (cr as any).environment_id === selectedEnvironmentId;
       return (filterStatus === "all" || cr.status === filterStatus)
         && (filterRisk === "all" || cr.risk_level === filterRisk)
-        && (filterSource === "all" || cr.source === filterSource);
+        && (filterSource === "all" || cr.source === filterSource)
+        && matchEnv;
     });
-  }, [requests, filterStatus, filterRisk, filterSource]);
+  }, [requests, filterStatus, filterRisk, filterSource, selectedEnvironmentId]);
 
   const resultIcon = (r: string) => {
     if (r === "pass") return <CheckCircle className="h-4 w-4 text-success" />;
@@ -166,6 +171,7 @@ export default function ChangeRequests() {
             <TableRow className="border-border">
               <TableHead>Title</TableHead>
               <TableHead>Source</TableHead>
+              <TableHead>Environment</TableHead>
               <TableHead>Resource</TableHead>
               <TableHead>Risk</TableHead>
               <TableHead>Status</TableHead>
@@ -174,9 +180,9 @@ export default function ChangeRequests() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No change requests found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No change requests found</TableCell></TableRow>
             ) : (
               filtered.map((cr) => (
                 <TableRow
@@ -186,6 +192,7 @@ export default function ChangeRequests() {
                 >
                   <TableCell className="font-medium text-foreground">{cr.title}</TableCell>
                   <TableCell><StatusBadge value={cr.source} /></TableCell>
+                  <TableCell><EnvironmentBadge environmentId={(cr as any).environment_id} size="sm" /></TableCell>
                   <TableCell className="text-muted-foreground font-mono text-xs">{cr.resource_type}</TableCell>
                   <TableCell><StatusBadge value={cr.risk_level} /></TableCell>
                   <TableCell><StatusBadge value={cr.status} /></TableCell>

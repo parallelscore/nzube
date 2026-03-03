@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import { useAuth } from "@/hooks/useAuth";
 import { Badge } from "@/components/ui/badge";
+import { EnvironmentSwitcher } from "@/components/EnvironmentSwitcher";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, role } = useAuth();
@@ -17,6 +18,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <SidebarTrigger className="text-muted-foreground" />
             </div>
             <div className="flex items-center gap-3">
+              <EnvironmentSwitcher />
               {role && (
                 <Badge variant={role === "admin" ? "default" : "secondary"} className="text-xs">
                   {role}

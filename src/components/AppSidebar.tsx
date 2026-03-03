@@ -10,6 +10,8 @@ import {
   FileCode2,
   ScrollText,
   LogOut,
+  Server,
+  Settings,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -19,6 +21,7 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -38,6 +41,10 @@ const navItems = [
   { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Integrations", url: "/integrations", icon: Plug },
   { title: "API Docs", url: "/docs", icon: FileCode2 },
+];
+
+const settingsItems = [
+  { title: "Environments", url: "/environments", icon: Server },
 ];
 
 export function AppSidebar() {
@@ -69,6 +76,28 @@ export function AppSidebar() {
                     <NavLink
                       to={item.url}
                       end={item.url === "/dashboard"}
+                      className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground hover:bg-accent"
+                      activeClassName="bg-primary/10 text-primary font-medium"
+                    >
+                      <item.icon className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span>{item.title}</span>}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel className="text-xs text-muted-foreground px-3">Settings</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {settingsItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild>
+                    <NavLink
+                      to={item.url}
                       className="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground hover:bg-accent"
                       activeClassName="bg-primary/10 text-primary font-medium"
                     >

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Loader2, ArrowLeft, Info } from "lucide-react";
+import { EnvironmentMultiSelect } from "@/components/EnvironmentMultiSelect";
 
 const EXAMPLE_PROMPTS = [
   "No public S3 buckets allowed",
@@ -64,6 +65,7 @@ export function AIPolicyDialog({
   const [ruleValue, setRuleValue] = useState("");
   const [reasoning, setReasoning] = useState("");
   const [status, setStatus] = useState<"active" | "draft">("active");
+  const [applicableEnvironments, setApplicableEnvironments] = useState<string[]>([]);
 
   const reset = () => {
     setStep("input");
@@ -88,6 +90,7 @@ export function AIPolicyDialog({
     setRuleValue(p.rule_logic?.value || "");
     setReasoning(p.reasoning || "");
     setStatus("active");
+    setApplicableEnvironments([]);
   };
 
   const handleGenerate = async () => {
@@ -134,7 +137,8 @@ export function AIPolicyDialog({
       tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
       rule_logic: { resource_type: resourceType, condition, operator, value: ruleValue },
       created_by: user?.id,
-    }).select().single();
+      applicable_environments: applicableEnvironments.length > 0 ? applicableEnvironments : null,
+    } as any).select().single();
 
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -286,6 +290,11 @@ export function AIPolicyDialog({
                 </div>
               </div>
             </div>
+
+            <EnvironmentMultiSelect
+              selected={applicableEnvironments}
+              onChange={setApplicableEnvironments}
+            />
 
             <div className="flex items-center gap-3">
               <Label>Active</Label>

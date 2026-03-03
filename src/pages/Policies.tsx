@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
+import { useEnvironment } from "@/hooks/useEnvironment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, Search, BookTemplate, Sparkles } from "lucide-react";
 import { policyTemplates } from "@/lib/seed-data";
 import { AIPolicyDialog } from "@/components/AIPolicyDialog";
+import { EnvironmentMultiSelect } from "@/components/EnvironmentMultiSelect";
+import { EnvironmentChips } from "@/components/EnvironmentBadge";
 import type { Database } from "@/integrations/supabase/types";
 import { format } from "date-fns";
 
@@ -50,6 +53,9 @@ function PolicyForm({
   const [operator, setOperator] = useState(rl?.operator || "equals");
   const [ruleValue, setRuleValue] = useState(rl?.value || "");
   const [showTemplates, setShowTemplates] = useState(false);
+  const [applicableEnvironments, setApplicableEnvironments] = useState<string[]>(
+    (initial as any)?.applicable_environments || []
+  );
 
   const applyTemplate = (idx: number) => {
     const t = policyTemplates[idx];
@@ -76,7 +82,8 @@ function PolicyForm({
       status,
       tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
       rule_logic: { resource_type: resourceType, condition, operator, value: ruleValue },
-    });
+      applicable_environments: applicableEnvironments.length > 0 ? applicableEnvironments : null,
+    } as any);
   };
 
   return (
@@ -167,6 +174,11 @@ function PolicyForm({
             </div>
           </div>
 
+          <EnvironmentMultiSelect
+            selected={applicableEnvironments}
+            onChange={setApplicableEnvironments}
+          />
+
           <div className="flex items-center gap-3">
             <Label>Active</Label>
             <Switch checked={status === "active"} onCheckedChange={(c) => setStatus(c ? "active" : "draft")} />
@@ -210,6 +222,7 @@ export default function Policies() {
   const [editingPolicy, setEditingPolicy] = useState<Policy | null>(null);
   const { isAdmin, user } = useAuth();
   const { toast } = useToast();
+  const { selectedEnvironmentId } = useEnvironment();
 
   const fetchPolicies = async () => {
     const { data } = await supabase.from("policies").select("*").order("created_at", { ascending: false });
@@ -224,9 +237,10 @@ export default function Policies() {
       const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.tags || []).some((t) => t.toLowerCase().includes(search.toLowerCase()));
       const matchTier = filterTier === "all" || p.tier === filterTier;
       const matchSeverity = filterSeverity === "all" || p.severity === filterSeverity;
-      return matchSearch && matchTier && matchSeverity;
+      const matchEnv = !selectedEnvironmentId || !(p as any).applicable_environments || ((p as any).applicable_environments as string[]).includes(selectedEnvironmentId);
+      return matchSearch && matchTier && matchSeverity && matchEnv;
     });
-  }, [policies, search, filterTier, filterSeverity]);
+  }, [policies, search, filterTier, filterSeverity, selectedEnvironmentId]);
 
   const handleSave = async (data: PolicyInsert) => {
     if (editingPolicy) {
@@ -321,15 +335,16 @@ export default function Policies() {
               <TableHead>Tier</TableHead>
               <TableHead>Severity</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Environments</TableHead>
               <TableHead>Tags</TableHead>
               <TableHead>Updated</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No policies found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No policies found</TableCell></TableRow>
             ) : (
               filtered.map((p) => (
                 <TableRow
@@ -341,6 +356,9 @@ export default function Policies() {
                   <TableCell><StatusBadge value={p.tier} /></TableCell>
                   <TableCell><StatusBadge value={p.severity} /></TableCell>
                   <TableCell><StatusBadge value={p.status} /></TableCell>
+                  <TableCell>
+                    <EnvironmentChips environmentIds={(p as any).applicable_environments} />
+                  </TableCell>
                   <TableCell>
                     <div className="flex gap-1 flex-wrap">
                       {(p.tags || []).slice(0, 3).map((t) => (

@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
+import { useEnvironment } from "@/hooks/useEnvironment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,10 +102,12 @@ function RegisterAgentModal({
   const [owner, setOwner] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
   const [resources, setResources] = useState<string[]>([]);
+  const [authorizedEnvs, setAuthorizedEnvs] = useState<string[]>([]);
   const [trustLevel, setTrustLevel] = useState<"new" | "trusted">("new");
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
+  const { environments } = useEnvironment();
 
   const toggleResource = (r: string) => {
     setResources((prev) => (prev.includes(r) ? prev.filter((x) => x !== r) : [...prev, r]));
@@ -127,6 +130,7 @@ function RegisterAgentModal({
       owner,
       owner_email: ownerEmail,
       authorized_resources: resources,
+      authorized_environments: authorizedEnvs,
       trust_level: trustLevel,
       api_key_hash: hashHex,
     } as any);
@@ -146,7 +150,7 @@ function RegisterAgentModal({
   const handleClose = (o: boolean) => {
     if (!o) {
       setName(""); setDescription(""); setOwner(""); setOwnerEmail("");
-      setResources([]); setTrustLevel("new"); setGeneratedKey(null);
+      setResources([]); setAuthorizedEnvs([]); setTrustLevel("new"); setGeneratedKey(null);
     }
     onOpenChange(o);
   };
@@ -220,6 +224,24 @@ function RegisterAgentModal({
                 </label>
               ))}
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Authorized Environments</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {environments.map((env) => (
+                <label key={env.id} className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+                  <Checkbox
+                    checked={authorizedEnvs.includes(env.id)}
+                    onCheckedChange={() => setAuthorizedEnvs((prev) => prev.includes(env.id) ? prev.filter((x) => x !== env.id) : [...prev, env.id])}
+                  />
+                  <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: env.color || "#6366F1" }} />
+                  {env.display_name || env.name}
+                </label>
+              ))}
+            </div>
+            {authorizedEnvs.length === 0 && (
+              <p className="text-xs text-muted-foreground italic">All environments (no restriction)</p>
+            )}
           </div>
           <div className="space-y-2">
             <Label>Trust Level</Label>

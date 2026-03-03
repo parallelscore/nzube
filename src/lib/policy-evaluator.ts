@@ -163,3 +163,21 @@ export function recommendRouting(risk: string, failCount: number): string {
   if (risk === "medium" || failCount > 0) return "Flag for Review";
   return "Auto-approve";
 }
+
+export function adjustRiskForEnvironment(
+  risk: "low" | "medium" | "high",
+  criticality: "critical" | "high" | "medium" | "low" | null
+): "low" | "medium" | "high" {
+  if (!criticality) return risk;
+  const levels: ("low" | "medium" | "high")[] = ["low", "medium", "high"];
+  const idx = levels.indexOf(risk);
+  if (criticality === "critical" || criticality === "high") {
+    // Escalate
+    return levels[Math.min(idx + 1, 2)];
+  }
+  if (criticality === "low") {
+    // De-escalate
+    return levels[Math.max(idx - 1, 0)];
+  }
+  return risk;
+}

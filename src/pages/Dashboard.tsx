@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useEnvironment } from "@/hooks/useEnvironment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
+import { EnvironmentBadge } from "@/components/EnvironmentBadge";
 import { GitPullRequest, CheckCircle, AlertTriangle, Clock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import type { Database } from "@/integrations/supabase/types";
@@ -59,6 +61,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
+  const { selectedEnvironmentId } = useEnvironment();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -75,11 +78,16 @@ export default function Dashboard() {
     fetchData();
   }, []);
 
-  const totalCRs = changeRequests.length;
-  const autoApproved = changeRequests.filter(cr => cr.status === "auto_approved").length;
+  // Filter by selected environment
+  const filteredCRs = selectedEnvironmentId
+    ? changeRequests.filter((cr) => (cr as any).environment_id === selectedEnvironmentId)
+    : changeRequests;
+
+  const totalCRs = filteredCRs.length;
+  const autoApproved = filteredCRs.filter(cr => cr.status === "auto_approved").length;
   const autoRate = totalCRs > 0 ? Math.round((autoApproved / totalCRs) * 100) : 0;
-  const violations = changeRequests.filter(cr => cr.status === "blocked" || cr.status === "rejected").length;
-  const reviewed = changeRequests.filter(cr => cr.reviewed_at);
+  const violations = filteredCRs.filter(cr => cr.status === "blocked" || cr.status === "rejected").length;
+  const reviewed = filteredCRs.filter(cr => cr.reviewed_at);
   const avgReviewMs = reviewed.length > 0
     ? reviewed.reduce((sum, cr) => sum + (new Date(cr.reviewed_at!).getTime() - new Date(cr.created_at).getTime()), 0) / reviewed.length
     : 0;
@@ -89,11 +97,11 @@ export default function Dashboard() {
   const safetyCount = activePolicies.filter(p => p.tier === "safety").length;
   const complianceCount = activePolicies.filter(p => p.tier === "compliance").length;
 
-  const highRiskPending = changeRequests.filter(
+  const highRiskPending = filteredCRs.filter(
     cr => cr.risk_level === "high" && cr.status === "pending_review"
   );
 
-  const pendingReview = changeRequests.filter(cr => cr.status === "pending_review");
+  const pendingReview = filteredCRs.filter(cr => cr.status === "pending_review");
 
   const chartData = [
     { name: "Safety", count: safetyCount, color: "hsl(0, 84%, 60%)" },

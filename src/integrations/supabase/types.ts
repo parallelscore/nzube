@@ -578,6 +578,95 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_deliveries: {
+        Row: {
+          attempted_at: string
+          duration_ms: number
+          event_type: string
+          id: string
+          payload: Json
+          response_body: string | null
+          response_status: number | null
+          success: boolean
+          webhook_endpoint_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          duration_ms?: number
+          event_type: string
+          id?: string
+          payload?: Json
+          response_body?: string | null
+          response_status?: number | null
+          success?: boolean
+          webhook_endpoint_id: string
+        }
+        Update: {
+          attempted_at?: string
+          duration_ms?: number
+          event_type?: string
+          id?: string
+          payload?: Json
+          response_body?: string | null
+          response_status?: number | null
+          success?: boolean
+          webhook_endpoint_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_webhook_endpoint_id_fkey"
+            columns: ["webhook_endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_endpoints: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          environment_filter: string[] | null
+          events: string[]
+          failure_count: number
+          id: string
+          last_triggered_at: string | null
+          name: string
+          risk_level_filter: string[] | null
+          secret: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          environment_filter?: string[] | null
+          events?: string[]
+          failure_count?: number
+          id?: string
+          last_triggered_at?: string | null
+          name: string
+          risk_level_filter?: string[] | null
+          secret: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          environment_filter?: string[] | null
+          events?: string[]
+          failure_count?: number
+          id?: string
+          last_triggered_at?: string | null
+          name?: string
+          risk_level_filter?: string[] | null
+          secret?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

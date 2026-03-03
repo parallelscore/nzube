@@ -168,31 +168,38 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* My Reviews / Pending Items */}
+        {/* Awaiting Your Approval */}
         {isAdmin && pendingReview.length > 0 && (
           <Card className="bg-card border-border lg:col-span-2">
             <CardHeader>
               <CardTitle className="text-foreground text-base flex items-center gap-2">
                 <Clock className="h-4 w-4 text-warning" />
-                My Reviews — {pendingReview.length} Pending
+                Awaiting Your Approval — {pendingReview.length} Pending
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 max-h-60 overflow-auto">
-              {pendingReview.slice(0, 8).map((cr) => (
-                <div
-                  key={cr.id}
-                  className="flex items-center justify-between py-2 px-3 rounded-lg bg-secondary cursor-pointer hover:bg-accent/50 transition-colors"
-                  onClick={() => navigate("/changes")}
-                >
-                  <div className="min-w-0 flex-1 mr-3">
-                    <p className="text-sm font-medium text-foreground truncate">{cr.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {cr.source === "agent" ? cr.agent_name : "Manual"} · {cr.resource_type} · {formatDistanceToNow(new Date(cr.created_at), { addSuffix: true })}
-                    </p>
+              {pendingReview.slice(0, 8).map((cr) => {
+                const chainId = (cr as any).approval_chain_id;
+                const currentStep = (cr as any).current_approval_step;
+                return (
+                  <div
+                    key={cr.id}
+                    className="flex items-center justify-between py-2 px-3 rounded-lg bg-secondary cursor-pointer hover:bg-accent/50 transition-colors"
+                    onClick={() => navigate("/changes")}
+                  >
+                    <div className="min-w-0 flex-1 mr-3">
+                      <p className="text-sm font-medium text-foreground truncate">{cr.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {cr.source === "agent" ? cr.agent_name : "Manual"} · {cr.resource_type} · {formatDistanceToNow(new Date(cr.created_at), { addSuffix: true })}
+                        {chainId && currentStep && (
+                          <span className="ml-1 text-primary">· Step {currentStep}</span>
+                        )}
+                      </p>
+                    </div>
+                    <StatusBadge value={cr.risk_level} />
                   </div>
-                  <StatusBadge value={cr.risk_level} />
-                </div>
-              ))}
+                );
+              })}
             </CardContent>
           </Card>
         )}

@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { StatusBadge } from "@/components/StatusBadge";
 import { EnvironmentBadge } from "@/components/EnvironmentBadge";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
+import { ApprovalProgress } from "@/components/ApprovalProgress";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { CheckCircle, XCircle, AlertTriangle, Keyboard } from "lucide-react";
@@ -63,6 +64,38 @@ export default function ChangeRequests() {
     if (!selected || !isAdmin) return;
     if (selected.status !== "pending_review") return;
 
+    // Record approval decision if there's an approval chain
+    const chainId = (selected as any).approval_chain_id;
+    const currentStep = (selected as any).current_approval_step;
+    if (chainId && currentStep && user) {
+      await supabase.from("approval_decisions").insert({
+        change_request_id: selected.id,
+        approval_chain_id: chainId,
+        step_number: currentStep,
+        approver_id: user.id,
+        decision: action === "approved" ? "approved" : "rejected",
+        notes: reviewNotes || null,
+      });
+
+      // If approved and there are more steps, advance to next step
+      if (action === "approved") {
+        const { data: chainData } = await supabase.from("approval_chains").select("steps, require_all_steps").eq("id", chainId).single();
+        const steps = (chainData?.steps as unknown as any[]) || [];
+        const nextStep = currentStep + 1;
+        if (chainData?.require_all_steps && nextStep <= steps.length) {
+          // Advance to next step, don't finalize yet
+          await supabase.from("change_requests").update({
+            current_approval_step: nextStep,
+            review_notes: reviewNotes,
+          }).eq("id", selected.id);
+          toast({ title: `Step ${currentStep} approved`, description: `Advancing to step ${nextStep} of ${steps.length}.` });
+          setSelected(null);
+          fetchData();
+          return;
+        }
+      }
+    }
+
     const { error } = await supabase.from("change_requests").update({
       status: action,
       reviewed_by: user?.id,
@@ -75,7 +108,6 @@ export default function ChangeRequests() {
       return;
     }
 
-    // Update reasoning_ledger execution_status
     const newExecStatus = action === "approved" ? "executed" : "cancelled";
     const newDecision = action === "approved" ? "approved" : "rejected";
     await supabase.from("reasoning_ledger").update({
@@ -251,6 +283,16 @@ export default function ChangeRequests() {
                     </div>
                   )}
                 </div>
+
+                {/* Approval Progress */}
+                {(selected as any).approval_chain_id && (
+                  <ApprovalProgress
+                    changeRequestId={selected.id}
+                    approvalChainId={(selected as any).approval_chain_id}
+                    currentStep={(selected as any).current_approval_step}
+                    approvalStatus={(selected as any).approval_status}
+                  />
+                )}
 
                 {/* Activity Timeline */}
                 <div>

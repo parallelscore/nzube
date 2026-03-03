@@ -83,6 +83,98 @@ export type Database = {
         }
         Relationships: []
       }
+      approval_chains: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          environment_id: string | null
+          id: string
+          name: string
+          require_all_steps: boolean
+          risk_level_trigger: Database["public"]["Enums"]["risk_level"]
+          steps: Json
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          environment_id?: string | null
+          id?: string
+          name: string
+          require_all_steps?: boolean
+          risk_level_trigger?: Database["public"]["Enums"]["risk_level"]
+          steps?: Json
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          environment_id?: string | null
+          id?: string
+          name?: string
+          require_all_steps?: boolean
+          risk_level_trigger?: Database["public"]["Enums"]["risk_level"]
+          steps?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_chains_environment_id_fkey"
+            columns: ["environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      approval_decisions: {
+        Row: {
+          approval_chain_id: string
+          approver_id: string | null
+          change_request_id: string
+          decided_at: string
+          decision: Database["public"]["Enums"]["approval_decision_type"]
+          id: string
+          notes: string | null
+          step_number: number
+        }
+        Insert: {
+          approval_chain_id: string
+          approver_id?: string | null
+          change_request_id: string
+          decided_at?: string
+          decision: Database["public"]["Enums"]["approval_decision_type"]
+          id?: string
+          notes?: string | null
+          step_number: number
+        }
+        Update: {
+          approval_chain_id?: string
+          approver_id?: string | null
+          change_request_id?: string
+          decided_at?: string
+          decision?: Database["public"]["Enums"]["approval_decision_type"]
+          id?: string
+          notes?: string | null
+          step_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_decisions_approval_chain_id_fkey"
+            columns: ["approval_chain_id"]
+            isOneToOne: false
+            referencedRelation: "approval_chains"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_decisions_change_request_id_fkey"
+            columns: ["change_request_id"]
+            isOneToOne: false
+            referencedRelation: "change_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: Database["public"]["Enums"]["audit_action"]
@@ -131,8 +223,11 @@ export type Database = {
       change_requests: {
         Row: {
           agent_name: string | null
+          approval_chain_id: string | null
+          approval_status: Json | null
           created_at: string
           created_by: string | null
+          current_approval_step: number | null
           description: string | null
           environment_id: string | null
           id: string
@@ -148,8 +243,11 @@ export type Database = {
         }
         Insert: {
           agent_name?: string | null
+          approval_chain_id?: string | null
+          approval_status?: Json | null
           created_at?: string
           created_by?: string | null
+          current_approval_step?: number | null
           description?: string | null
           environment_id?: string | null
           id?: string
@@ -165,8 +263,11 @@ export type Database = {
         }
         Update: {
           agent_name?: string | null
+          approval_chain_id?: string | null
+          approval_status?: Json | null
           created_at?: string
           created_by?: string | null
+          current_approval_step?: number | null
           description?: string | null
           environment_id?: string | null
           id?: string
@@ -181,6 +282,13 @@ export type Database = {
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "change_requests_approval_chain_id_fkey"
+            columns: ["approval_chain_id"]
+            isOneToOne: false
+            referencedRelation: "approval_chains"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "change_requests_environment_id_fkey"
             columns: ["environment_id"]
@@ -396,6 +504,62 @@ export type Database = {
           },
         ]
       }
+      team_members: {
+        Row: {
+          can_approve: boolean
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["team_member_role"]
+          team_id: string
+          user_id: string
+        }
+        Insert: {
+          can_approve?: boolean
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["team_member_role"]
+          team_id: string
+          user_id: string
+        }
+        Update: {
+          can_approve?: boolean
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["team_member_role"]
+          team_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -431,6 +595,7 @@ export type Database = {
       agent_status: "active" | "inactive" | "suspended"
       agent_trust_level: "new" | "trusted" | "restricted"
       app_role: "admin" | "viewer"
+      approval_decision_type: "approved" | "rejected" | "delegated"
       audit_action:
         | "policy_created"
         | "policy_updated"
@@ -467,6 +632,7 @@ export type Database = {
       policy_tier: "safety" | "compliance"
       report_template_type: "soc2" | "iso27001" | "custom"
       risk_level: "low" | "medium" | "high"
+      team_member_role: "member" | "lead" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -597,6 +763,7 @@ export const Constants = {
       agent_status: ["active", "inactive", "suspended"],
       agent_trust_level: ["new", "trusted", "restricted"],
       app_role: ["admin", "viewer"],
+      approval_decision_type: ["approved", "rejected", "delegated"],
       audit_action: [
         "policy_created",
         "policy_updated",
@@ -635,6 +802,7 @@ export const Constants = {
       policy_tier: ["safety", "compliance"],
       report_template_type: ["soc2", "iso27001", "custom"],
       risk_level: ["low", "medium", "high"],
+      team_member_role: ["member", "lead", "admin"],
     },
   },
 } as const

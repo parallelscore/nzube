@@ -22,7 +22,12 @@ export function MarketingFooter() {
             </a>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">© 2026</p>
+        <p className="text-xs text-muted-foreground">
+          © 2026 · Powered by{" "}
+          <a href="https://parallelscore.com" target="_blank" rel="noopener noreferrer" className="text-[hsl(var(--gold))] hover:underline transition-colors">
+            Parallelscore
+          </a>
+        </p>
       </div>
     </footer>
   );

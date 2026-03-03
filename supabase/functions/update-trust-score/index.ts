@@ -1,0 +1,147 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+interface ScoreEvent {
+  delta: number;
+  reason: string;
+  timestamp: string;
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+  try {
+    const { agent_id, events } = await req.json() as { agent_id: string; events: ScoreEvent[] };
+
+    if (!agent_id || !events?.length) {
+      return new Response(JSON.stringify({ error: "agent_id and events required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Fetch current agent
+    const { data: agent, error: agentErr } = await supabase
+      .from("agents")
+      .select("*")
+      .eq("id", agent_id)
+      .single();
+
+    if (agentErr || !agent) {
+      return new Response(JSON.stringify({ error: "agent_not_found" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const currentScore: number = agent.trust_score ?? 50;
+    const history: any[] = agent.trust_score_history || [];
+    const autoTrust: boolean = agent.auto_trust_enabled ?? true;
+    const oldTrustLevel: string = agent.trust_level;
+
+    // Calculate new score
+    let newScore = currentScore;
+    for (const ev of events) {
+      newScore = Math.max(0, Math.min(100, newScore + ev.delta));
+      history.push({ score: newScore, timestamp: ev.timestamp, reason: ev.reason, delta: ev.delta });
+    }
+
+    // Keep only last 100 history entries
+    const trimmedHistory = history.slice(-100);
+
+    // Determine new trust level based on score thresholds
+    let newTrustLevel = oldTrustLevel;
+    if (autoTrust) {
+      if (newScore >= 80) newTrustLevel = "trusted";
+      else if (newScore >= 40) newTrustLevel = "new";
+      else newTrustLevel = "restricted";
+    }
+
+    // Check for 7-day violation-free bonus
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const recentNegative = trimmedHistory.filter(
+      (h: any) => h.timestamp > sevenDaysAgo && h.delta < 0
+    );
+    if (recentNegative.length === 0 && trimmedHistory.length > 0) {
+      // Check if we already gave a bonus recently
+      const lastBonus = trimmedHistory.filter((h: any) => h.reason === "7-day violation-free bonus");
+      const lastBonusTime = lastBonus.length > 0 ? lastBonus[lastBonus.length - 1].timestamp : null;
+      if (!lastBonusTime || lastBonusTime < sevenDaysAgo) {
+        newScore = Math.min(100, newScore + 5);
+        trimmedHistory.push({
+          score: newScore,
+          timestamp: new Date().toISOString(),
+          reason: "7-day violation-free bonus",
+          delta: 5,
+        });
+      }
+    }
+
+    // Update agent
+    await supabase.from("agents").update({
+      trust_score: newScore,
+      trust_score_history: trimmedHistory,
+      trust_level: newTrustLevel,
+    } as any).eq("id", agent_id);
+
+    // If trust level changed, log audit event and handle pending requests
+    let trustLevelChanged = false;
+    let escalatedCount = 0;
+    if (newTrustLevel !== oldTrustLevel) {
+      trustLevelChanged = true;
+
+      // Log audit event
+      await supabase.from("audit_log").insert({
+        actor_type: "system",
+        actor_id: "trust-scoring-engine",
+        action: "agent_trust_changed",
+        resource_type: "agent",
+        resource_id: agent_id,
+        details: { name: agent.name, from: oldTrustLevel, to: newTrustLevel, score: newScore, auto: true },
+        previous_state: { trust_level: oldTrustLevel, trust_score: currentScore },
+        new_state: { trust_level: newTrustLevel, trust_score: newScore },
+      } as any);
+
+      // If downgraded to restricted, escalate pending requests
+      if (newTrustLevel === "restricted") {
+        const { data: pendingCRs } = await supabase
+          .from("change_requests")
+          .select("id")
+          .eq("agent_name", agent.name)
+          .eq("status", "pending_review");
+
+        if (pendingCRs && pendingCRs.length > 0) {
+          escalatedCount = pendingCRs.length;
+          const ids = pendingCRs.map((cr: any) => cr.id);
+          await supabase.from("change_requests")
+            .update({ risk_level: "high" } as any)
+            .in("id", ids);
+        }
+      }
+    }
+
+    return new Response(JSON.stringify({
+      previous_score: currentScore,
+      new_score: newScore,
+      previous_trust_level: oldTrustLevel,
+      new_trust_level: newTrustLevel,
+      trust_level_changed: trustLevelChanged,
+      escalated_requests: escalatedCount,
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    console.error("update-trust-score error:", e);
+    return new Response(JSON.stringify({ error: "internal_error", message: e instanceof Error ? e.message : "Unknown" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});

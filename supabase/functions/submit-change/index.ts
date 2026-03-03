@@ -329,7 +329,7 @@ serve(async (req) => {
       execution_status: status === "auto_approved" ? "pending" : "pending",
     });
 
-    // ── 10. UPDATE AGENT STATS ──
+    // ── 10. UPDATE AGENT STATS & TRUST SCORE ──
     const updates: Record<string, any> = {
       total_requests: agent.total_requests + 1,
       last_active_at: new Date().toISOString(),
@@ -344,6 +344,49 @@ serve(async (req) => {
     }
 
     await supabase.from("agents").update(updates).eq("id", agent.id);
+
+    // ── 10b. CALCULATE TRUST SCORE EVENTS ──
+    const trustEvents: { delta: number; reason: string; timestamp: string }[] = [];
+    const now = new Date().toISOString();
+
+    if (status === "auto_approved" && failCount === 0) {
+      trustEvents.push({ delta: 1, reason: "Auto-approved change (no violations)", timestamp: now });
+    } else if (status === "auto_approved" || status === "pending_review") {
+      // approved path
+      if (failCount === 0) {
+        trustEvents.push({ delta: 2, reason: `Change request approved: ${body.title}`, timestamp: now });
+      }
+    }
+    if (status === "blocked") {
+      trustEvents.push({ delta: -5, reason: `Blocked request: ${body.title}`, timestamp: now });
+    }
+
+    // Per-evaluation scoring
+    for (const ev of evaluations) {
+      if (ev.result === "warning") {
+        trustEvents.push({ delta: -1, reason: `Policy warning: ${ev.policyName}`, timestamp: now });
+      } else if (ev.result === "fail" && ev.severity === "critical") {
+        trustEvents.push({ delta: -10, reason: `Critical policy failure: ${ev.policyName}`, timestamp: now });
+      } else if (ev.result === "fail") {
+        trustEvents.push({ delta: -3, reason: `Policy failure: ${ev.policyName}`, timestamp: now });
+      }
+    }
+
+    // Call trust scoring function
+    if (trustEvents.length > 0) {
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/update-trust-score`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ agent_id: agent.id, events: trustEvents }),
+        });
+      } catch (e) {
+        console.error("Trust score update failed:", e);
+      }
+    }
 
     // ── 11. RETURN RESPONSE ──
     const violations = evaluations

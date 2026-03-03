@@ -19,6 +19,7 @@ export type Database = {
           api_key_hash: string | null
           authorized_environments: string[] | null
           authorized_resources: string[] | null
+          auto_trust_enabled: boolean
           created_at: string
           description: string | null
           id: string
@@ -32,12 +33,15 @@ export type Database = {
           total_requests: number
           total_violations: number
           trust_level: Database["public"]["Enums"]["agent_trust_level"]
+          trust_score: number
+          trust_score_history: Json
           updated_at: string
         }
         Insert: {
           api_key_hash?: string | null
           authorized_environments?: string[] | null
           authorized_resources?: string[] | null
+          auto_trust_enabled?: boolean
           created_at?: string
           description?: string | null
           id?: string
@@ -51,12 +55,15 @@ export type Database = {
           total_requests?: number
           total_violations?: number
           trust_level?: Database["public"]["Enums"]["agent_trust_level"]
+          trust_score?: number
+          trust_score_history?: Json
           updated_at?: string
         }
         Update: {
           api_key_hash?: string | null
           authorized_environments?: string[] | null
           authorized_resources?: string[] | null
+          auto_trust_enabled?: boolean
           created_at?: string
           description?: string | null
           id?: string
@@ -70,6 +77,8 @@ export type Database = {
           total_requests?: number
           total_violations?: number
           trust_level?: Database["public"]["Enums"]["agent_trust_level"]
+          trust_score?: number
+          trust_score_history?: Json
           updated_at?: string
         }
         Relationships: []

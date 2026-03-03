@@ -104,3 +104,10 @@
     box-shadow: 0 0 12px -3px hsl(var(--destructive) / 0.4);
   }
 }
+
+@media print {
+  body { background: white !important; }
+  .print\\:hidden { display: none !important; }
+  [data-sidebar], header, nav { display: none !important; }
+  main { padding: 0 !important; margin: 0 !important; }
+}

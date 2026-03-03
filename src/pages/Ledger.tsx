@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Download, ChevronDown, ChevronRight } from "lucide-react";
+import { Download, ChevronDown, ChevronRight, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 type LedgerEntry = Database["public"]["Tables"]["reasoning_ledger"]["Row"] & {
   change_requests?: { title: string } | null;
@@ -21,7 +23,7 @@ export default function Ledger() {
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchLedger = async () => {
       const { data } = await supabase
         .from("reasoning_ledger")
         .select("*, change_requests(title)")
@@ -29,7 +31,7 @@ export default function Ledger() {
       setEntries((data as LedgerEntry[]) || []);
       setLoading(false);
     };
-    fetch();
+    fetchLedger();
   }, []);
 
   const exportJSON = () => {
@@ -43,6 +45,61 @@ export default function Ledger() {
     toast({ title: "Exported", description: "Ledger exported as JSON" });
   };
 
+  const exportPDF = () => {
+    const doc = new jsPDF({ orientation: "landscape" });
+    const now = new Date();
+    const dateRange = entries.length > 0
+      ? `${format(new Date(entries[entries.length - 1].created_at), "MMM d, yyyy")} – ${format(new Date(entries[0].created_at), "MMM d, yyyy")}`
+      : "N/A";
+
+    // Header
+    doc.setFontSize(18);
+    doc.setTextColor(99, 102, 241);
+    doc.text("IntentOS Governance Report", 14, 20);
+    doc.setFontSize(9);
+    doc.setTextColor(120, 120, 120);
+    doc.text(`Generated: ${format(now, "PPpp")}`, 14, 27);
+    doc.text(`Report Period: ${dateRange}`, 14, 32);
+
+    // Summary stats
+    const total = entries.length;
+    const approved = entries.filter(e => e.final_decision === "approved").length;
+    const rejected = entries.filter(e => e.final_decision === "rejected").length;
+    const escalated = entries.filter(e => e.final_decision === "escalated").length;
+    const approvalRate = total > 0 ? Math.round((approved / total) * 100) : 0;
+    const totalViolations = entries.reduce((s, e) => s + (e.policies_failed || 0), 0);
+
+    doc.setFontSize(11);
+    doc.setTextColor(30, 30, 30);
+    doc.text("Summary", 14, 42);
+    doc.setFontSize(9);
+    doc.setTextColor(80, 80, 80);
+    doc.text(`Total Changes: ${total}  |  Approved: ${approved}  |  Rejected: ${rejected}  |  Escalated: ${escalated}  |  Approval Rate: ${approvalRate}%  |  Policy Violations: ${totalViolations}`, 14, 48);
+
+    // Table
+    const tableData = entries.map(e => [
+      e.change_requests?.title || "—",
+      (e.intent_summary || "—").slice(0, 60),
+      String(e.policies_evaluated || 0),
+      `${e.policies_passed || 0} / ${e.policies_failed || 0}`,
+      e.final_decision,
+      e.execution_status,
+      format(new Date(e.created_at), "MMM d, HH:mm"),
+    ]);
+
+    autoTable(doc, {
+      startY: 54,
+      head: [["Change Request", "Intent", "Evaluated", "Pass/Fail", "Decision", "Execution", "Date"]],
+      body: tableData,
+      styles: { fontSize: 7, cellPadding: 2 },
+      headStyles: { fillColor: [99, 102, 241], textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: [245, 245, 250] },
+    });
+
+    doc.save(`intentos-governance-report-${format(now, "yyyy-MM-dd")}.pdf`);
+    toast({ title: "PDF Exported", description: "Compliance report downloaded." });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -50,9 +107,14 @@ export default function Ledger() {
           <h1 className="text-2xl font-bold text-foreground">Reasoning Ledger</h1>
           <p className="text-sm text-muted-foreground">Complete audit trail of all decisions</p>
         </div>
-        <Button variant="outline" onClick={exportJSON} className="gap-2">
-          <Download className="h-4 w-4" /> Export JSON
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportPDF} className="gap-2">
+            <FileText className="h-4 w-4" /> Export PDF
+          </Button>
+          <Button variant="outline" onClick={exportJSON} className="gap-2">
+            <Download className="h-4 w-4" /> Export JSON
+          </Button>
+        </div>
       </div>
 
       <Card className="bg-card border-border">

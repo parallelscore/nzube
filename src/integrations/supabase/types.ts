@@ -229,6 +229,36 @@ export type Database = {
         }
         Relationships: []
       }
+      generated_reports: {
+        Row: {
+          date_range_end: string
+          date_range_start: string
+          generated_at: string
+          generated_by: string | null
+          id: string
+          report_data: Json
+          template_type: Database["public"]["Enums"]["report_template_type"]
+        }
+        Insert: {
+          date_range_end: string
+          date_range_start: string
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          report_data?: Json
+          template_type: Database["public"]["Enums"]["report_template_type"]
+        }
+        Update: {
+          date_range_end?: string
+          date_range_start?: string
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          report_data?: Json
+          template_type?: Database["public"]["Enums"]["report_template_type"]
+        }
+        Relationships: []
+      }
       policies: {
         Row: {
           applicable_environments: string[] | null
@@ -435,6 +465,7 @@ export type Database = {
       policy_severity: "critical" | "high" | "medium" | "low"
       policy_status: "active" | "inactive" | "draft"
       policy_tier: "safety" | "compliance"
+      report_template_type: "soc2" | "iso27001" | "custom"
       risk_level: "low" | "medium" | "high"
     }
     CompositeTypes: {
@@ -602,6 +633,7 @@ export const Constants = {
       policy_severity: ["critical", "high", "medium", "low"],
       policy_status: ["active", "inactive", "draft"],
       policy_tier: ["safety", "compliance"],
+      report_template_type: ["soc2", "iso27001", "custom"],
       risk_level: ["low", "medium", "high"],
     },
   },

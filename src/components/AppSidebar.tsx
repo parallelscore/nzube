@@ -37,8 +37,8 @@ const navItems = [
   { title: "Agent Registry", url: "/agents", icon: Bot },
   { title: "Reasoning Ledger", url: "/ledger", icon: BookOpen },
   { title: "Audit Log", url: "/audit", icon: ScrollText },
-  { title: "Simulate", url: "/simulate", icon: Beaker },
   { title: "Reports", url: "/reports", icon: BarChart3 },
+  { title: "Simulate", url: "/simulate", icon: Beaker },
   { title: "Integrations", url: "/integrations", icon: Plug },
   { title: "API Docs", url: "/docs", icon: FileCode2 },
 ];

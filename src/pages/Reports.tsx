@@ -1,204 +1,186 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { logAuditEvent } from "@/lib/audit";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from "recharts";
-import { format, startOfWeek, eachWeekOfInterval, subWeeks } from "date-fns";
-import type { Database } from "@/integrations/supabase/types";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ReportTemplateCard } from "@/components/reports/ReportTemplateCard";
+import { ReportViewer } from "@/components/reports/ReportViewer";
+import { generateSOC2Report, generateISO27001Report, generateCustomReport } from "@/lib/report-generators";
+import { ShieldCheck, Lock, FileText, Eye, Clock } from "lucide-react";
+import { format } from "date-fns";
 
-type ChangeRequest = Database["public"]["Tables"]["change_requests"]["Row"];
-type PolicyEvaluation = Database["public"]["Tables"]["policy_evaluations"]["Row"] & {
-  policies?: { name: string } | null;
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  approved: "hsl(142, 71%, 45%)",
-  auto_approved: "hsl(217, 91%, 60%)",
-  pending_review: "hsl(45, 93%, 47%)",
-  rejected: "hsl(0, 84%, 60%)",
-  blocked: "hsl(0, 72%, 51%)",
-};
-
-const tooltipStyle = {
-  backgroundColor: "hsl(224, 71%, 6%)",
-  border: "1px solid hsl(217, 33%, 16%)",
-  borderRadius: 8,
-  color: "hsl(213, 31%, 91%)",
+const TEMPLATE_LABELS: Record<string, string> = {
+  soc2: "SOC2 Change Management",
+  iso27001: "ISO 27001 Access Control",
+  custom: "Custom Governance",
 };
 
 export default function Reports() {
-  const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
-  const [evaluations, setEvaluations] = useState<PolicyEvaluation[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [previousReports, setPreviousReports] = useState<any[]>([]);
+  const [viewingReport, setViewingReport] = useState<any | null>(null);
+  const [generating, setGenerating] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchData = async () => {
-      const [crRes, evalRes] = await Promise.all([
-        supabase.from("change_requests").select("*").order("created_at", { ascending: false }),
-        supabase.from("policy_evaluations").select("*, policies(name)"),
-      ]);
-      setChangeRequests(crRes.data || []);
-      setEvaluations((evalRes.data as PolicyEvaluation[]) || []);
-      setLoading(false);
-    };
-    fetchData();
+    fetchPreviousReports();
   }, []);
 
-  // Weekly summary data
-  const weeklyData = useMemo(() => {
-    if (changeRequests.length === 0) return [];
-    const now = new Date();
-    const weeks = eachWeekOfInterval({ start: subWeeks(now, 7), end: now }, { weekStartsOn: 1 });
+  useEffect(() => {
+    const viewId = searchParams.get("view");
+    if (viewId && previousReports.length > 0) {
+      const found = previousReports.find(r => r.id === viewId);
+      if (found) setViewingReport(found);
+    }
+  }, [searchParams, previousReports]);
 
-    return weeks.map((weekStart) => {
-      const weekEnd = new Date(weekStart);
-      weekEnd.setDate(weekEnd.getDate() + 7);
-      const inWeek = changeRequests.filter(cr => {
-        const d = new Date(cr.created_at);
-        return d >= weekStart && d < weekEnd;
+  const fetchPreviousReports = async () => {
+    const { data } = await supabase
+      .from("generated_reports")
+      .select("*")
+      .order("generated_at", { ascending: false })
+      .limit(50);
+    setPreviousReports(data || []);
+    setLoading(false);
+  };
+
+  const handleGenerate = async (templateType: "soc2" | "iso27001" | "custom", startDate: Date, endDate: Date) => {
+    if (!user) return;
+    setGenerating(templateType);
+
+    try {
+      const generators = { soc2: generateSOC2Report, iso27001: generateISO27001Report, custom: generateCustomReport };
+      const reportData = await generators[templateType](startDate, endDate, user.email || "unknown");
+
+      const { data, error } = await supabase.from("generated_reports").insert({
+        template_type: templateType,
+        report_data: reportData as any,
+        date_range_start: format(startDate, "yyyy-MM-dd"),
+        date_range_end: format(endDate, "yyyy-MM-dd"),
+        generated_by: user.id,
+      }).select().single();
+
+      if (error) throw error;
+
+      await logAuditEvent({
+        action: "report_exported",
+        actorId: user.id,
+        actorType: "user",
+        resourceType: "report",
+        resourceId: data.id,
+        details: { template_type: templateType, date_range: `${format(startDate, "yyyy-MM-dd")} to ${format(endDate, "yyyy-MM-dd")}` },
       });
-      return {
-        week: format(weekStart, "MMM d"),
-        approved: inWeek.filter(cr => cr.status === "approved" || cr.status === "auto_approved").length,
-        pending: inWeek.filter(cr => cr.status === "pending_review").length,
-        rejected: inWeek.filter(cr => cr.status === "rejected" || cr.status === "blocked").length,
-      };
-    });
-  }, [changeRequests]);
 
-  // Policy effectiveness
-  const policyEffectiveness = useMemo(() => {
-    const counts: Record<string, { name: string; failures: number; total: number }> = {};
-    evaluations.forEach(ev => {
-      const name = ev.policies?.name || ev.policy_id.slice(0, 8);
-      if (!counts[ev.policy_id]) counts[ev.policy_id] = { name, failures: 0, total: 0 };
-      counts[ev.policy_id].total++;
-      if (ev.result === "fail") counts[ev.policy_id].failures++;
-    });
-    return Object.values(counts)
-      .sort((a, b) => b.failures - a.failures)
-      .slice(0, 10);
-  }, [evaluations]);
+      toast({ title: "Report generated", description: `${TEMPLATE_LABELS[templateType]} report is ready.` });
+      setViewingReport(data);
+      setSearchParams({ view: data.id });
+      fetchPreviousReports();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setGenerating(null);
+    }
+  };
 
-  // Agent performance
-  const agentPerformance = useMemo(() => {
-    const counts: Record<string, { name: string; total: number; flagged: number }> = {};
-    changeRequests.filter(cr => cr.source === "agent" && cr.agent_name).forEach(cr => {
-      const name = cr.agent_name!;
-      if (!counts[name]) counts[name] = { name, total: 0, flagged: 0 };
-      counts[name].total++;
-      if (cr.status === "pending_review" || cr.status === "blocked" || cr.status === "rejected") {
-        counts[name].flagged++;
-      }
-    });
-    return Object.values(counts).sort((a, b) => b.flagged - a.flagged);
-  }, [changeRequests]);
+  const handleViewReport = (report: any) => {
+    setViewingReport(report);
+    setSearchParams({ view: report.id });
+  };
 
-  if (loading) {
-    return <div className="text-muted-foreground animate-pulse-glow">Loading reports...</div>;
+  const handleBack = () => {
+    setViewingReport(null);
+    setSearchParams({});
+  };
+
+  if (viewingReport) {
+    return <ReportViewer report={viewingReport} onBack={handleBack} />;
   }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-        <p className="text-sm text-muted-foreground">Compliance analytics and governance insights</p>
+        <p className="text-sm text-muted-foreground">Generate compliance evidence and governance reports</p>
       </div>
 
-      <Tabs defaultValue="weekly" className="space-y-4">
-        <TabsList className="bg-secondary">
-          <TabsTrigger value="weekly">Weekly Summary</TabsTrigger>
-          <TabsTrigger value="policies">Policy Effectiveness</TabsTrigger>
-          <TabsTrigger value="agents">Agent Performance</TabsTrigger>
-        </TabsList>
+      {/* Template Cards */}
+      <div>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Generate Report</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <ReportTemplateCard
+            title="SOC2 Change Management Report"
+            description="Evidence of governed change management process including policy enforcement, approval workflows, and audit trails."
+            icon={<ShieldCheck className="h-5 w-5" />}
+            loading={generating === "soc2"}
+            onGenerate={(s, e) => handleGenerate("soc2", s, e)}
+          />
+          <ReportTemplateCard
+            title="ISO 27001 Access Control Report"
+            description="Evidence of access control implementation including agent authorization, role-based approvals, and policy compliance."
+            icon={<Lock className="h-5 w-5" />}
+            loading={generating === "iso27001"}
+            onGenerate={(s, e) => handleGenerate("iso27001", s, e)}
+          />
+          <ReportTemplateCard
+            title="Custom Governance Report"
+            description="Build a custom report with selected metrics and date range."
+            icon={<FileText className="h-5 w-5" />}
+            loading={generating === "custom"}
+            onGenerate={(s, e) => handleGenerate("custom", s, e)}
+          />
+        </div>
+      </div>
 
-        <TabsContent value="weekly">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-base text-foreground">Changes by Status per Week</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {weeklyData.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-12">No data yet</p>
-              ) : (
-                <ResponsiveContainer width="100%" height={350}>
-                  <BarChart data={weeklyData}>
-                    <XAxis dataKey="week" tick={{ fill: "hsl(215, 20%, 55%)", fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fill: "hsl(215, 20%, 55%)", fontSize: 12 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="approved" stackId="a" fill="hsl(142, 71%, 45%)" name="Approved" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="pending" stackId="a" fill="hsl(45, 93%, 47%)" name="Pending" />
-                    <Bar dataKey="rejected" stackId="a" fill="hsl(0, 84%, 60%)" name="Rejected" radius={[4, 4, 0, 0]} />
-                    <Legend wrapperStyle={{ color: "hsl(215, 20%, 65%)" }} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="policies">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-base text-foreground">Top Policies by Violations Caught</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {policyEffectiveness.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-12">No evaluation data yet</p>
-              ) : (
-                <ResponsiveContainer width="100%" height={350}>
-                  <BarChart data={policyEffectiveness} layout="vertical">
-                    <XAxis type="number" tick={{ fill: "hsl(215, 20%, 55%)", fontSize: 12 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                    <YAxis dataKey="name" type="category" tick={{ fill: "hsl(215, 20%, 55%)", fontSize: 10 }} width={180} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="failures" fill="hsl(0, 84%, 60%)" name="Failures" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="total" fill="hsl(217, 91%, 60%)" name="Total Evals" radius={[0, 4, 4, 0]} />
-                    <Legend wrapperStyle={{ color: "hsl(215, 20%, 65%)" }} />
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="agents">
-          <Card className="bg-card border-border">
-            <CardHeader>
-              <CardTitle className="text-base text-foreground">Agent Performance — Reviews Triggered</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {agentPerformance.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-12">No agent data yet</p>
-              ) : (
-                <div className="space-y-3">
-                  {agentPerformance.map((agent) => {
-                    const flagRate = agent.total > 0 ? Math.round((agent.flagged / agent.total) * 100) : 0;
-                    return (
-                      <div key={agent.name} className="flex items-center gap-4 p-3 rounded-lg bg-secondary">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground font-mono">{agent.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {agent.total} total · {agent.flagged} flagged · {flagRate}% flag rate
-                          </p>
-                        </div>
-                        <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all"
-                            style={{
-                              width: `${flagRate}%`,
-                              backgroundColor: flagRate > 50 ? "hsl(0, 84%, 60%)" : flagRate > 25 ? "hsl(45, 93%, 47%)" : "hsl(142, 71%, 45%)",
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+      {/* Previous Reports */}
+      <Card className="bg-card border-border">
+        <CardHeader>
+          <CardTitle className="text-base text-foreground flex items-center gap-2">
+            <Clock className="h-4 w-4 text-muted-foreground" />
+            Previous Reports
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <p className="text-sm text-muted-foreground text-center py-8 animate-pulse">Loading...</p>
+          ) : previousReports.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-8">No reports generated yet. Choose a template above to get started.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Date Range</TableHead>
+                  <TableHead>Generated At</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {previousReports.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium text-foreground">{TEMPLATE_LABELS[r.template_type] || r.template_type}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">
+                      {format(new Date(r.date_range_start), "MMM d")} — {format(new Date(r.date_range_end), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{format(new Date(r.generated_at), "MMM d, yyyy h:mm a")}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm" onClick={() => handleViewReport(r)}>
+                        <Eye className="h-4 w-4 mr-1" /> View
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

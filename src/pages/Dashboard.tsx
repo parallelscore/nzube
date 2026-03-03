@@ -312,11 +312,14 @@ export default function Dashboard() {
 
       {/* Compliance Summary */}
       <Card className="bg-card border-border">
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-foreground text-base flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
             Compliance Summary
           </CardTitle>
+          <Button variant="outline" size="sm" onClick={() => navigate("/reports")}>
+            Generate Report
+          </Button>
         </CardHeader>
         <CardContent>
           <ComplianceSummary changeRequests={changeRequests} evaluations={evaluations} />

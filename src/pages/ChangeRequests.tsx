@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 import { useEnvironment } from "@/hooks/useEnvironment";
+import { useTableControls } from "@/hooks/useTableControls";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,9 +15,11 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { EnvironmentBadge } from "@/components/EnvironmentBadge";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { ApprovalProgress } from "@/components/ApprovalProgress";
+import { TablePagination } from "@/components/TablePagination";
 import { useToast } from "@/hooks/use-toast";
+import { exportToCSV, exportToJSON } from "@/lib/export-utils";
 import { format } from "date-fns";
-import { CheckCircle, XCircle, AlertTriangle, Keyboard, GitPullRequest } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Keyboard, GitPullRequest, Download } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -154,6 +157,12 @@ export default function ChangeRequests() {
     });
   }, [requests, filterStatus, filterRisk, filterSource, selectedEnvironmentId]);
 
+  const { search, setSearch, page, setPage, totalPages, totalFiltered, paged } = useTableControls({
+    data: filtered,
+    searchFields: ["title", "agent_name", "resource_type"] as (keyof ChangeRequest)[],
+    pageSize: 20,
+  });
+
   const resultIcon = (r: string) => {
     if (r === "pass") return <CheckCircle className="h-4 w-4 text-success" />;
     if (r === "fail") return <XCircle className="h-4 w-4 text-destructive" />;
@@ -162,9 +171,16 @@ export default function ChangeRequests() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Change Requests</h1>
-        <p className="text-sm text-muted-foreground">{requests.length} total requests</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Change Requests</h1>
+          <p className="text-sm text-muted-foreground">{requests.length} total requests</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => exportToCSV(filtered.map(cr => ({ title: cr.title, status: cr.status, risk: cr.risk_level, source: cr.source, agent: cr.agent_name, resource: cr.resource_type, created: cr.created_at })), "change-requests")} className="gap-1.5">
+            <Download className="h-4 w-4" /> Export
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -197,6 +213,16 @@ export default function ChangeRequests() {
           </SelectContent>
         </Select>
       </div>
+      <TablePagination
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by title, agent, resource..."
+        page={page}
+        totalPages={totalPages}
+        totalFiltered={totalFiltered}
+        totalItems={filtered.length}
+        onPageChange={setPage}
+      />
 
       <Card className="bg-card border-border">
         <Table>
@@ -225,7 +251,7 @@ export default function ChangeRequests() {
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No change requests match your filters</TableCell></TableRow>
             ) : (
-              filtered.map((cr) => (
+              paged.map((cr) => (
                 <TableRow
                   key={cr.id}
                   className="border-border cursor-pointer hover:bg-accent/50"

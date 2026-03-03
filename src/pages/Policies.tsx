@@ -13,8 +13,9 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Search, BookTemplate } from "lucide-react";
+import { Plus, Search, BookTemplate, Sparkles } from "lucide-react";
 import { policyTemplates } from "@/lib/seed-data";
+import { AIPolicyDialog } from "@/components/AIPolicyDialog";
 import type { Database } from "@/integrations/supabase/types";
 import { format } from "date-fns";
 
@@ -204,6 +205,7 @@ export default function Policies() {
   const [filterTier, setFilterTier] = useState<string>("all");
   const [filterSeverity, setFilterSeverity] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
   const [editingPolicy, setEditingPolicy] = useState<Policy | null>(null);
   const { isAdmin, user } = useAuth();
   const { toast } = useToast();
@@ -248,21 +250,27 @@ export default function Policies() {
           <p className="text-sm text-muted-foreground">{policies.length} policies configured</p>
         </div>
         {isAdmin && (
-          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) setEditingPolicy(null); }}>
-            <DialogTrigger asChild>
-              <Button className="gap-2"><Plus className="h-4 w-4" /> Create Policy</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-lg bg-card border-border">
-              <DialogHeader>
-                <DialogTitle>{editingPolicy ? "Edit Policy" : "Create Policy"}</DialogTitle>
-              </DialogHeader>
-              <PolicyForm
-                initial={editingPolicy || undefined}
-                onSave={handleSave}
-                onCancel={() => { setDialogOpen(false); setEditingPolicy(null); }}
-              />
-            </DialogContent>
-          </Dialog>
+          <div className="flex gap-2">
+            <Button variant="outline" className="gap-2" onClick={() => setAiDialogOpen(true)}>
+              <Sparkles className="h-4 w-4" /> Create with AI
+            </Button>
+            <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) setEditingPolicy(null); }}>
+              <DialogTrigger asChild>
+                <Button className="gap-2"><Plus className="h-4 w-4" /> Create Policy</Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg bg-card border-border">
+                <DialogHeader>
+                  <DialogTitle>{editingPolicy ? "Edit Policy" : "Create Policy"}</DialogTitle>
+                </DialogHeader>
+                <PolicyForm
+                  initial={editingPolicy || undefined}
+                  onSave={handleSave}
+                  onCancel={() => { setDialogOpen(false); setEditingPolicy(null); }}
+                />
+              </DialogContent>
+            </Dialog>
+            <AIPolicyDialog open={aiDialogOpen} onOpenChange={setAiDialogOpen} onSaved={fetchPolicies} />
+          </div>
         )}
       </div>
 

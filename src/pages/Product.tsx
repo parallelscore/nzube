@@ -7,6 +7,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrustScoreGauge } from "@/components/TrustScoreGauge";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { RequestAccessModal } from "@/components/marketing/RequestAccessModal";
 
 // ── Shared Utilities ───────────────────────────────────────────
 
@@ -274,6 +277,7 @@ function IntegrationCard({ name, desc, letter, brandColor }: { name: string; des
 
 export default function Product() {
   const navigate = useNavigate();
+  const [ctaOpen, setCtaOpen] = useState(false);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -281,28 +285,8 @@ export default function Product() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-
-      {/* ═══ NAV ═══ */}
-      <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Shield className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
-          </a>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="/product" className="text-sm text-foreground font-medium transition-colors">Product</a>
-            <a href="/use-cases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
-            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
-            <a href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
-            <Button size="sm" onClick={() => navigate("/auth")}>
-              Sign In <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-            </Button>
-          </div>
-          <Button size="sm" className="md:hidden" onClick={() => navigate("/auth")}>Sign In</Button>
-        </div>
-      </nav>
+      <MarketingNav />
+      <RequestAccessModal open={ctaOpen} onOpenChange={setCtaOpen} />
 
       {/* ═══ SECTION 1: HERO ═══ */}
       <section className="relative pt-32 pb-24 overflow-hidden">
@@ -349,7 +333,7 @@ export default function Product() {
           {/* CTAs */}
           <FadeIn delay={300}>
             <div className="flex flex-wrap justify-center gap-3 mt-10">
-              <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+              <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request Access <ArrowRight className="h-4 w-4" />
               </Button>
               <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/docs")}>
@@ -631,10 +615,10 @@ export default function Product() {
           </FadeIn>
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-4 mt-10">
-              <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+              <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request Access <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2">
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
                 Talk to Engineering <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
@@ -642,28 +626,7 @@ export default function Product() {
         </div>
       </section>
 
-      {/* ═══ FOOTER ═══ */}
-      <footer className="border-t border-border/50 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
-              <Shield className="h-3 w-3 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold">IntentOS</span>
-          </a>
-          <div className="flex items-center gap-6">
-            {[
-              { label: "Privacy", path: "/privacy" },
-              { label: "Terms", path: "/terms" },
-              { label: "Security", path: "/security" },
-              { label: "Status", path: "#" },
-            ].map(item => (
-              <a key={item.label} href={item.path} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item.label}</a>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">© 2026</p>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

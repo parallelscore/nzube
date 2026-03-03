@@ -6,6 +6,9 @@ import {
   Bot, Clock, FileText, TrendingUp, TrendingDown, Minus, Lock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { RequestAccessModal } from "@/components/marketing/RequestAccessModal";
 
 // ── FadeIn ─────────────────────────────────────────────────────
 
@@ -39,7 +42,7 @@ function MetricBox({ items, accentClass }: { items: string[]; accentClass: strin
   return (
     <div className="flex flex-wrap gap-4 mt-8">
       {items.map((item, i) => (
-        <div key={i} className={`px-5 py-3 rounded-lg border border-border bg-card/50 text-sm font-semibold text-foreground`}>
+        <div key={i} className="px-5 py-3 rounded-lg border border-border bg-card/50 text-sm font-semibold text-foreground">
           <span className={accentClass}>●</span>{" "}{item}
         </div>
       ))}
@@ -196,31 +199,12 @@ function SecondaryCard({ icon: Icon, title, desc, accentColor }: { icon: any; ti
 
 export default function UseCases() {
   const navigate = useNavigate();
+  const [ctaOpen, setCtaOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-
-      {/* ═══ NAV ═══ */}
-      <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Shield className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
-          </a>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="/product" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Product</a>
-            <a href="/use-cases" className="text-sm text-foreground font-medium transition-colors">Use Cases</a>
-            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
-            <a href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
-            <Button size="sm" onClick={() => navigate("/auth")}>
-              Sign In <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-            </Button>
-          </div>
-          <Button size="sm" className="md:hidden" onClick={() => navigate("/auth")}>Sign In</Button>
-        </div>
-      </nav>
+      <MarketingNav />
+      <RequestAccessModal open={ctaOpen} onOpenChange={setCtaOpen} />
 
       {/* ═══ SECTION 1: HERO ═══ */}
       <section className="relative pt-32 pb-20 overflow-hidden">
@@ -245,9 +229,7 @@ export default function UseCases() {
         </div>
       </section>
 
-      {/* ═══ SECTION 2: PRIMARY USE CASES ═══ */}
-
-      {/* USE CASE 1 — Cloud Infrastructure Governance */}
+      {/* ═══ USE CASE 1 ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -282,7 +264,6 @@ export default function UseCases() {
             </FadeIn>
           </div>
 
-          {/* Timeline */}
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT THIS LOOKS LIKE IN PRACTICE</p>
@@ -297,15 +278,12 @@ export default function UseCases() {
           </FadeIn>
 
           <FadeIn delay={400}>
-            <MetricBox
-              items={["75% faster provisioning", "100% pre-execution policy evaluation", "Zero unreviewed production changes"]}
-              accentClass="text-primary"
-            />
+            <MetricBox items={["75% faster provisioning", "100% pre-execution policy evaluation", "Zero unreviewed production changes"]} accentClass="text-primary" />
           </FadeIn>
         </div>
       </section>
 
-      {/* USE CASE 2 — Compliance Evidence Automation */}
+      {/* ═══ USE CASE 2 ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -339,7 +317,6 @@ export default function UseCases() {
             </FadeIn>
           </div>
 
-          {/* Compliance Report Preview */}
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT YOUR AUDITOR SEES</p>
@@ -350,15 +327,12 @@ export default function UseCases() {
           </FadeIn>
 
           <FadeIn delay={400}>
-            <MetricBox
-              items={["200+ hours saved per quarter", "100% of actions traceable", "One-click audit reports"]}
-              accentClass="text-info"
-            />
+            <MetricBox items={["200+ hours saved per quarter", "100% of actions traceable", "One-click audit reports"]} accentClass="text-info" />
           </FadeIn>
         </div>
       </section>
 
-      {/* USE CASE 3 — AI Agent Fleet Management */}
+      {/* ═══ USE CASE 3 ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -393,7 +367,6 @@ export default function UseCases() {
             </FadeIn>
           </div>
 
-          {/* Agent Fleet Table */}
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">YOUR AGENT FLEET AT A GLANCE</p>
@@ -402,15 +375,12 @@ export default function UseCases() {
           </FadeIn>
 
           <FadeIn delay={400}>
-            <MetricBox
-              items={["100% agent visibility", "Automatic trust-based governance", "Zero shadow AI"]}
-              accentClass="text-success"
-            />
+            <MetricBox items={["100% agent visibility", "Automatic trust-based governance", "Zero shadow AI"]} accentClass="text-success" />
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ SECTION 3: SECONDARY USE CASES ═══ */}
+      {/* ═══ SECONDARY USE CASES ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -422,55 +392,23 @@ export default function UseCases() {
 
           <FadeIn delay={200}>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-16">
-              <SecondaryCard
-                icon={Layers}
-                title="Multi-Environment Policy Scoping"
-                desc="Different rules for production, staging, and dev. Policies are environment-aware so your dev teams move fast while production stays locked down."
-                accentColor="#D4AF37"
-              />
-              <SecondaryCard
-                icon={ShieldAlert}
-                title="Automated Incident Prevention"
-                desc="When an agent's trust score drops below threshold, IntentOS automatically restricts its permissions and escalates pending requests. Incidents prevented, not responded to."
-                accentColor="#F87171"
-              />
-              <SecondaryCard
-                icon={GitBranch}
-                title="Cross-Team Approval Workflows"
-                desc="High-risk changes in production require sign-off from both the requesting team's lead and a security reviewer. Approval chains are configurable per environment and risk level."
-                accentColor="#60A5FA"
-              />
-              <SecondaryCard
-                icon={Webhook}
-                title="Webhook-Driven Alerting"
-                desc="Pipe every governance event into Slack, PagerDuty, or Datadog via outbound webhooks. Get notified the moment an agent is blocked or a policy is violated."
-                accentColor="#FBBF24"
-              />
-              <SecondaryCard
-                icon={PackageOpen}
-                title="Intent Templates for Repeatable Deploys"
-                desc="Bundle common infrastructure patterns — 'Deploy a Microservice', 'Provision a Database' — into reusable templates that evaluate all resources against policies in one pass."
-                accentColor="#34D399"
-              />
-              <SecondaryCard
-                icon={LayoutDashboard}
-                title="Executive Governance Dashboard"
-                desc="CISOs and engineering leaders get a configurable dashboard showing agent fleet health, compliance adherence, policy coverage, and risk trends — without needing to dig into logs."
-                accentColor="#A78BFA"
-              />
+              <SecondaryCard icon={Layers} title="Multi-Environment Policy Scoping" desc="Different rules for production, staging, and dev. Policies are environment-aware so your dev teams move fast while production stays locked down." accentColor="#D4AF37" />
+              <SecondaryCard icon={ShieldAlert} title="Automated Incident Prevention" desc="When an agent's trust score drops below threshold, IntentOS automatically restricts its permissions and escalates pending requests. Incidents prevented, not responded to." accentColor="#F87171" />
+              <SecondaryCard icon={GitBranch} title="Cross-Team Approval Workflows" desc="High-risk changes in production require sign-off from both the requesting team's lead and a security reviewer. Approval chains are configurable per environment and risk level." accentColor="#60A5FA" />
+              <SecondaryCard icon={Webhook} title="Webhook-Driven Alerting" desc="Pipe every governance event into Slack, PagerDuty, or Datadog via outbound webhooks. Get notified the moment an agent is blocked or a policy is violated." accentColor="#FBBF24" />
+              <SecondaryCard icon={PackageOpen} title="Intent Templates for Repeatable Deploys" desc="Bundle common infrastructure patterns — 'Deploy a Microservice', 'Provision a Database' — into reusable templates that evaluate all resources against policies in one pass." accentColor="#34D399" />
+              <SecondaryCard icon={LayoutDashboard} title="Executive Governance Dashboard" desc="CISOs and engineering leaders get a configurable dashboard showing agent fleet health, compliance adherence, policy coverage, and risk trends — without needing to dig into logs." accentColor="#A78BFA" />
             </div>
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ SECTION 4: CTA ═══ */}
+      {/* ═══ CTA ═══ */}
       <section className="py-24 border-t border-border/50 relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-primary/5 blur-[100px]" />
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              Find your use case?
-            </h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Find your use case?</h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
@@ -479,7 +417,7 @@ export default function UseCases() {
           </FadeIn>
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-4 mt-10">
-              <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+              <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request a Demo <ArrowRight className="h-4 w-4" />
               </Button>
               <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/docs")}>
@@ -490,28 +428,7 @@ export default function UseCases() {
         </div>
       </section>
 
-      {/* ═══ FOOTER ═══ */}
-      <footer className="border-t border-border/50 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
-              <Shield className="h-3 w-3 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold">IntentOS</span>
-          </a>
-          <div className="flex items-center gap-6">
-            {[
-              { label: "Privacy", path: "/privacy" },
-              { label: "Terms", path: "/terms" },
-              { label: "Security", path: "/security" },
-              { label: "Status", path: "#" },
-            ].map(item => (
-              <a key={item.label} href={item.path} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item.label}</a>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">© 2026</p>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

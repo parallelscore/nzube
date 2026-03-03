@@ -679,6 +679,36 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist: {
+        Row: {
+          agent_count: string
+          company: string
+          created_at: string
+          full_name: string
+          id: string
+          role: string
+          work_email: string
+        }
+        Insert: {
+          agent_count: string
+          company: string
+          created_at?: string
+          full_name: string
+          id?: string
+          role: string
+          work_email: string
+        }
+        Update: {
+          agent_count?: string
+          company?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          role?: string
+          work_email?: string
+        }
+        Relationships: []
+      }
       webhook_deliveries: {
         Row: {
           attempted_at: string

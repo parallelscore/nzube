@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 import { Shield, ArrowRight, CheckCircle, XCircle, AlertTriangle, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { RequestAccessModal } from "@/components/marketing/RequestAccessModal";
 
 // ── Hooks ──────────────────────────────────────────────────────
 
@@ -132,8 +134,8 @@ function PolicyEvalCard({ name, result, delay }: { name: string; result: "pass" 
 // ── Main Landing Page ──────────────────────────────────────────
 
 export default function Landing() {
-  const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState(0);
+  const [ctaOpen, setCtaOpen] = useState(false);
 
   const stat1 = useCountUp(100, 2000);
   const stat2 = useCountUp(75, 2000);
@@ -159,37 +161,15 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-
-      {/* ═══ NAV ═══ */}
-      <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Shield className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
-          </div>
-          <div className="hidden md:flex items-center gap-8">
-          <a href="/product" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Product</a>
-            <a href="/use-cases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
-            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
-            <a href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
-            <Button size="sm" onClick={() => navigate("/auth")}>
-              Sign In <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-            </Button>
-          </div>
-          <Button size="sm" className="md:hidden" onClick={() => navigate("/auth")}>Sign In</Button>
-        </div>
-      </nav>
+      <MarketingNav />
+      <RequestAccessModal open={ctaOpen} onOpenChange={setCtaOpen} />
 
       {/* ═══ HERO ═══ */}
       <section className="relative pt-32 pb-24 overflow-hidden">
-        {/* Grid background */}
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full bg-primary/5 blur-[120px]" />
 
         <div className="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-          {/* Left copy */}
           <div className="space-y-8">
             <FadeIn>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-xs font-medium text-primary">
@@ -218,17 +198,16 @@ export default function Landing() {
 
             <FadeIn delay={300}>
               <div className="flex flex-wrap gap-3">
-                <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+                <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                   Request Early Access <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button size="lg" variant="outline" className="gap-2">
+                <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
                   Watch the Demo <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </FadeIn>
           </div>
 
-          {/* Right: Trace viz */}
           <FadeIn delay={400} className="hidden lg:block">
             <div className="rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden">
               <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
@@ -301,7 +280,6 @@ export default function Landing() {
           </FadeIn>
 
           <div className="grid lg:grid-cols-[300px_1fr] gap-8 mt-16">
-            {/* Tabs */}
             <div className="space-y-1">
               {features.map((f, i) => (
                 <button
@@ -319,7 +297,6 @@ export default function Landing() {
               ))}
             </div>
 
-            {/* Content */}
             <div className="rounded-xl border border-border bg-card/30 p-8">
               <p className="text-muted-foreground mb-8 leading-relaxed">{features[activeFeature].desc}</p>
 
@@ -503,10 +480,10 @@ export default function Landing() {
           </FadeIn>
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-4 mt-10">
-              <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+              <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request Early Access <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2">
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
                 Talk to Our Team
               </Button>
             </div>
@@ -514,28 +491,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ═══ FOOTER ═══ */}
-      <footer className="border-t border-border/50 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
-              <Shield className="h-3 w-3 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold">IntentOS</span>
-          </div>
-          <div className="flex items-center gap-6">
-            {[
-              { label: "Privacy", path: "/privacy" },
-              { label: "Terms", path: "/terms" },
-              { label: "Security", path: "/security" },
-              { label: "Status", path: "#" },
-            ].map(item => (
-              <a key={item.label} href={item.path} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item.label}</a>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">© 2026</p>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

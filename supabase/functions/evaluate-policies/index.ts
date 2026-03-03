@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,8 +67,46 @@ async function callAI(apiKey: string, systemPrompt: string, userMessage: string)
   return JSON.parse(cleaned);
 }
 
+async function authenticateCaller(req: Request): Promise<{ authenticated: boolean; userId?: string }> {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return { authenticated: false };
+  }
+
+  const token = authHeader.replace("Bearer ", "");
+
+  // Check if it's the service role key (internal calls from other edge functions)
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (token === serviceRoleKey) {
+    return { authenticated: true, userId: "service_role" };
+  }
+
+  // Validate JWT for user calls
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } }
+  );
+
+  const { data, error } = await supabase.auth.getClaims(token);
+  if (error || !data?.claims) {
+    return { authenticated: false };
+  }
+
+  return { authenticated: true, userId: data.claims.sub as string };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  // Authenticate caller
+  const auth = await authenticateCaller(req);
+  if (!auth.authenticated) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const { policies, change } = await req.json();
@@ -119,7 +158,6 @@ serve(async (req) => {
       finalDecision = await callAI(LOVABLE_API_KEY, DECISION_SYSTEM, decisionMsg);
     } catch (e) {
       console.error("Decision AI failed:", e);
-      // Fallback decision
       const hasCritFail = evaluations.some((ev: any) => ev.result === "fail" && ev.severity === "critical");
       const hasHighFail = evaluations.some((ev: any) => ev.result === "fail" && ev.severity === "high");
       const hasAnyFail = evaluations.some((ev: any) => ev.result === "fail");
@@ -136,7 +174,7 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("evaluate-policies error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "Internal error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

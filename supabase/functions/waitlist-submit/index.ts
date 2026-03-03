@@ -6,6 +6,19 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Strip HTML tags and control characters from input
+function sanitize(input: string): string {
+  return input
+    .replace(/<[^>]*>/g, "") // strip HTML tags
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "") // strip control chars
+    .trim();
+}
+
+// Validate that input contains only safe characters (letters, numbers, common punctuation)
+function isSafeText(input: string): boolean {
+  return /^[\p{L}\p{N}\p{P}\p{Z}\p{S}]+$/u.test(input);
+}
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -30,6 +43,21 @@ serve(async (req: Request) => {
       });
     }
 
+    // Sanitize all inputs
+    const cleanName = sanitize(full_name).slice(0, 100);
+    const cleanEmail = sanitize(work_email).toLowerCase().slice(0, 255);
+    const cleanCompany = sanitize(company).slice(0, 100);
+    const cleanRole = sanitize(role).slice(0, 50);
+    const cleanAgentCount = sanitize(agent_count).slice(0, 10);
+
+    // Validate safe characters
+    if (!isSafeText(cleanName) || !isSafeText(cleanCompany)) {
+      return new Response(JSON.stringify({ error: "Invalid characters in input" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Rate limiting: check recent submissions from same email
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -40,7 +68,7 @@ serve(async (req: Request) => {
     const { count } = await supabase
       .from("waitlist")
       .select("*", { count: "exact", head: true })
-      .eq("work_email", work_email.trim().toLowerCase())
+      .eq("work_email", cleanEmail)
       .gte("created_at", oneHourAgo);
 
     if ((count ?? 0) > 0) {
@@ -50,7 +78,7 @@ serve(async (req: Request) => {
       });
     }
 
-    // Also check IP-based rate limiting (max 5 submissions per hour from any source)
+    // Global rate limiting (max 50 submissions per hour)
     const { count: totalRecent } = await supabase
       .from("waitlist")
       .select("*", { count: "exact", head: true })
@@ -64,11 +92,11 @@ serve(async (req: Request) => {
     }
 
     const { error } = await supabase.from("waitlist").insert({
-      full_name: full_name.trim().slice(0, 100),
-      work_email: work_email.trim().toLowerCase().slice(0, 255),
-      company: company.trim().slice(0, 100),
-      role: role.slice(0, 50),
-      agent_count: agent_count.slice(0, 10),
+      full_name: cleanName,
+      work_email: cleanEmail,
+      company: cleanCompany,
+      role: cleanRole,
+      agent_count: cleanAgentCount,
     });
 
     if (error) {

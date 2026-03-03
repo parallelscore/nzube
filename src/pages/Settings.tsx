@@ -67,8 +67,8 @@ export default function Settings() {
             </div>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">User ID</Label>
-            <p className="text-xs text-muted-foreground font-mono">{user?.id}</p>
+            <Label className="text-xs text-muted-foreground">Account Created</Label>
+            <p className="text-xs text-muted-foreground">{user?.created_at ? new Date(user.created_at).toLocaleDateString() : "—"}</p>
           </div>
         </CardContent>
       </Card>

@@ -9,12 +9,43 @@ const corsHeaders = {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  // Authenticate caller via JWT
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const token = authHeader.replace("Bearer ", "");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+  // Allow service role or authenticated user
+  let authenticated = false;
+  if (token === serviceRoleKey) {
+    authenticated = true;
+  } else {
+    const anonClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+    const { data, error } = await anonClient.auth.getClaims(token);
+    if (!error && data?.claims) {
+      authenticated = true;
+    }
+  }
+
+  if (!authenticated) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   try {
-    // Create teams
     const teams = [
       { name: "Platform Engineering", description: "Core infrastructure and platform team responsible for cloud resources" },
       { name: "Security", description: "Security operations and compliance review team" },
@@ -27,12 +58,10 @@ serve(async (req) => {
     const platformTeam = insertedTeams!.find((t: any) => t.name === "Platform Engineering");
     const securityTeam = insertedTeams!.find((t: any) => t.name === "Security");
 
-    // Get production and staging environments
     const { data: envs } = await supabase.from("environments").select("*");
     const prodEnv = envs?.find((e: any) => e.name === "production");
     const stagingEnv = envs?.find((e: any) => e.name === "staging");
 
-    // Create approval chains
     const chains = [
       {
         name: "Production Changes",
@@ -64,7 +93,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "Internal error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -15,8 +15,16 @@ interface ScoreEvent {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  // Only allow service role calls (internal use only)
+  const authHeader = req.headers.get("Authorization");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  if (!authHeader?.startsWith("Bearer ") || authHeader.replace("Bearer ", "") !== serviceRoleKey) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   try {
@@ -70,7 +78,6 @@ serve(async (req) => {
       (h: any) => h.timestamp > sevenDaysAgo && h.delta < 0
     );
     if (recentNegative.length === 0 && trimmedHistory.length > 0) {
-      // Check if we already gave a bonus recently
       const lastBonus = trimmedHistory.filter((h: any) => h.reason === "7-day violation-free bonus");
       const lastBonusTime = lastBonus.length > 0 ? lastBonus[lastBonus.length - 1].timestamp : null;
       if (!lastBonusTime || lastBonusTime < sevenDaysAgo) {
@@ -97,7 +104,6 @@ serve(async (req) => {
     if (newTrustLevel !== oldTrustLevel) {
       trustLevelChanged = true;
 
-      // Log audit event
       await supabase.from("audit_log").insert({
         actor_type: "system",
         actor_id: "trust-scoring-engine",
@@ -109,7 +115,6 @@ serve(async (req) => {
         new_state: { trust_level: newTrustLevel, trust_score: newScore },
       } as any);
 
-      // If downgraded to restricted, escalate pending requests
       if (newTrustLevel === "restricted") {
         const { data: pendingCRs } = await supabase
           .from("change_requests")
@@ -140,7 +145,7 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("update-trust-score error:", e);
-    return new Response(JSON.stringify({ error: "internal_error", message: e instanceof Error ? e.message : "Unknown" }), {
+    return new Response(JSON.stringify({ error: "internal_error" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

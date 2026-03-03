@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
@@ -8,19 +9,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { StatusBadge } from "@/components/StatusBadge";
+import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Keyboard } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
 type ChangeRequest = Database["public"]["Tables"]["change_requests"]["Row"];
 type PolicyEvaluation = Database["public"]["Tables"]["policy_evaluations"]["Row"];
 
 export default function ChangeRequests() {
+  const [searchParams] = useSearchParams();
   const [requests, setRequests] = useState<ChangeRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterStatus, setFilterStatus] = useState<string>("all");
-  const [filterRisk, setFilterRisk] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>(searchParams.get("status") || "all");
+  const [filterRisk, setFilterRisk] = useState<string>(searchParams.get("risk") || "all");
   const [filterSource, setFilterSource] = useState<string>("all");
   const [selected, setSelected] = useState<ChangeRequest | null>(null);
   const [evaluations, setEvaluations] = useState<(PolicyEvaluation & { policy_name?: string })[]>([]);
@@ -52,19 +55,51 @@ export default function ChangeRequests() {
     fetchEvaluations(cr.id);
   };
 
-  const handleAction = async (action: "approved" | "rejected") => {
-    if (!selected) return;
+  const handleAction = useCallback(async (action: "approved" | "rejected") => {
+    if (!selected || !isAdmin) return;
+    if (selected.status !== "pending_review") return;
+
     const { error } = await supabase.from("change_requests").update({
       status: action,
       reviewed_by: user?.id,
       reviewed_at: new Date().toISOString(),
       review_notes: reviewNotes,
     }).eq("id", selected.id);
-    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-    toast({ title: `Change request ${action}` });
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    // Update reasoning_ledger execution_status
+    const newExecStatus = action === "approved" ? "executed" : "cancelled";
+    const newDecision = action === "approved" ? "approved" : "rejected";
+    await supabase.from("reasoning_ledger").update({
+      execution_status: newExecStatus,
+      final_decision: newDecision,
+    } as any).eq("change_request_id", selected.id);
+
+    toast({
+      title: action === "approved" ? "✅ Change request approved" : "❌ Change request rejected",
+      description: `"${selected.title}" has been ${action}. Ledger updated.`,
+    });
     setSelected(null);
     fetchData();
-  };
+  }, [selected, isAdmin, user, reviewNotes, toast]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!selected || selected.status !== "pending_review" || !isAdmin) return;
+
+    const handler = (e: KeyboardEvent) => {
+      // Don't trigger if typing in an input
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+      if (e.key === "a") handleAction("approved");
+      if (e.key === "r") handleAction("rejected");
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [selected, isAdmin, handleAction]);
 
   const filtered = useMemo(() => {
     return requests.filter((cr) => {
@@ -203,9 +238,21 @@ export default function ChangeRequests() {
                   )}
                 </div>
 
+                {/* Activity Timeline */}
+                <div>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-3">Activity Log</h3>
+                  <ActivityTimeline cr={selected} />
+                </div>
+
                 {selected.status === "pending_review" && isAdmin && (
                   <div className="space-y-3 pt-4 border-t border-border">
-                    <h3 className="text-sm font-medium text-muted-foreground">Actions</h3>
+                    <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                      Actions
+                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground/60 font-normal">
+                        <Keyboard className="h-3 w-3" /> <kbd className="px-1 py-0.5 rounded bg-secondary text-[10px]">A</kbd> approve
+                        <kbd className="px-1 py-0.5 rounded bg-secondary text-[10px] ml-1">R</kbd> reject
+                      </span>
+                    </h3>
                     <Textarea
                       placeholder="Review notes..."
                       value={reviewNotes}

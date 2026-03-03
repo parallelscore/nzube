@@ -298,6 +298,71 @@ export type Database = {
           },
         ]
       }
+      dashboard_configs: {
+        Row: {
+          created_at: string
+          id: string
+          is_default: boolean
+          layout: Json
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          layout?: Json
+          name?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          layout?: Json
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      dashboard_widgets: {
+        Row: {
+          config: Json
+          created_at: string
+          dashboard_id: string
+          id: string
+          position: Json
+          widget_type: Database["public"]["Enums"]["widget_type"]
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          dashboard_id: string
+          id?: string
+          position?: Json
+          widget_type: Database["public"]["Enums"]["widget_type"]
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          dashboard_id?: string
+          id?: string
+          position?: Json
+          widget_type?: Database["public"]["Enums"]["widget_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dashboard_widgets_dashboard_id_fkey"
+            columns: ["dashboard_id"]
+            isOneToOne: false
+            referencedRelation: "dashboard_configs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       environments: {
         Row: {
           auto_approve_enabled: boolean
@@ -722,6 +787,29 @@ export type Database = {
       report_template_type: "soc2" | "iso27001" | "custom"
       risk_level: "low" | "medium" | "high"
       team_member_role: "member" | "lead" | "admin"
+      widget_type:
+        | "total_change_requests"
+        | "auto_approval_rate"
+        | "policy_violations_caught"
+        | "avg_review_time"
+        | "days_since_critical_violation"
+        | "active_agents_count"
+        | "safety_adherence_rate"
+        | "compliance_adherence_rate"
+        | "pending_approvals_count"
+        | "changes_over_time"
+        | "policy_violations_by_type"
+        | "agent_performance_comparison"
+        | "risk_distribution"
+        | "evaluation_outcomes_trend"
+        | "recent_activity"
+        | "pending_reviews"
+        | "agent_alerts"
+        | "recent_policy_changes"
+        | "top_violated_policies"
+        | "policy_health_score"
+        | "compliance_summary"
+        | "quick_actions"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -892,6 +980,30 @@ export const Constants = {
       report_template_type: ["soc2", "iso27001", "custom"],
       risk_level: ["low", "medium", "high"],
       team_member_role: ["member", "lead", "admin"],
+      widget_type: [
+        "total_change_requests",
+        "auto_approval_rate",
+        "policy_violations_caught",
+        "avg_review_time",
+        "days_since_critical_violation",
+        "active_agents_count",
+        "safety_adherence_rate",
+        "compliance_adherence_rate",
+        "pending_approvals_count",
+        "changes_over_time",
+        "policy_violations_by_type",
+        "agent_performance_comparison",
+        "risk_distribution",
+        "evaluation_outcomes_trend",
+        "recent_activity",
+        "pending_reviews",
+        "agent_alerts",
+        "recent_policy_changes",
+        "top_violated_policies",
+        "policy_health_score",
+        "compliance_summary",
+        "quick_actions",
+      ],
     },
   },
 } as const

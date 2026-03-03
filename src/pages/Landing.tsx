@@ -1,0 +1,535 @@
+import { useState, useEffect, useRef, ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { Shield, ArrowRight, CheckCircle, XCircle, AlertTriangle, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+// ── Hooks ──────────────────────────────────────────────────────
+
+function useCountUp(end: number, duration = 2000) {
+  const [count, setCount] = useState(0);
+  const [started, setStarted] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setStarted(true); },
+      { threshold: 0.3 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!started) return;
+    let current = 0;
+    const step = end / (duration / 16);
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= end) { setCount(end); clearInterval(timer); }
+      else setCount(Math.floor(current));
+    }, 16);
+    return () => clearInterval(timer);
+  }, [started, end, duration]);
+
+  return { count, ref };
+}
+
+function FadeIn({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
+      { threshold: 0.15 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"} ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ── Trace Visualization ────────────────────────────────────────
+
+function TraceVisualization() {
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setStep(s => (s + 1) % 4), 2200);
+    return () => clearInterval(timer);
+  }, []);
+
+  const steps = [
+    { label: "INTENT", desc: "Deploy SOC2-compliant database", color: "hsl(var(--primary))" },
+    { label: "EVALUATE", desc: "14 policies checked in 1.2s", color: "hsl(var(--info))" },
+    { label: "DECIDE", desc: "1 violation blocked, 13 passed", color: "hsl(var(--destructive))" },
+    { label: "TRACE", desc: "Full reasoning artifact generated", color: "hsl(var(--success))" },
+  ];
+
+  return (
+    <div className="space-y-2">
+      {steps.map((s, i) => (
+        <div
+          key={s.label}
+          className="px-4 py-3 rounded-md transition-all duration-500"
+          style={{
+            background: step >= i ? "hsl(var(--accent))" : "transparent",
+            borderLeft: `2px solid ${step >= i ? s.color : "hsl(var(--border))"}`,
+            opacity: step >= i ? 1 : 0.3,
+          }}
+        >
+          <p className="text-xs font-mono font-bold tracking-wider" style={{ color: s.color }}>{s.label}</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{s.desc}</p>
+          {step === i && (
+            <div className="mt-2 h-0.5 rounded-full animate-pulse" style={{ background: s.color, width: "40%" }} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Policy Eval Card ──────────────────────────────────────────
+
+function PolicyEvalCard({ name, result, delay }: { name: string; result: "pass" | "fail" | "warning"; delay: number }) {
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
+      { threshold: 0.3 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const Icon = result === "pass" ? CheckCircle : result === "fail" ? XCircle : AlertTriangle;
+  const colorClass = result === "pass" ? "text-success" : result === "fail" ? "text-destructive" : "text-warning";
+
+  return (
+    <div
+      ref={ref}
+      className={`flex items-center gap-3 p-3 rounded-lg bg-card border border-border transition-all duration-500 ${visible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      <Icon className={`h-4 w-4 shrink-0 ${colorClass}`} />
+      <span className="text-sm text-foreground flex-1 truncate">{name}</span>
+      <span className={`text-xs font-mono font-medium ${colorClass}`}>{result}</span>
+    </div>
+  );
+}
+
+// ── Main Landing Page ──────────────────────────────────────────
+
+export default function Landing() {
+  const navigate = useNavigate();
+  const [activeFeature, setActiveFeature] = useState(0);
+
+  const stat1 = useCountUp(100, 2000);
+  const stat2 = useCountUp(75, 2000);
+  const stat3 = useCountUp(94, 2000);
+
+  const features = [
+    {
+      tag: "POLICY REGISTRY",
+      title: "Write governance in English, not YAML",
+      desc: "Describe your policy in plain language. IntentOS translates it into enforceable rules that apply across every agent, every pipeline, every environment.",
+    },
+    {
+      tag: "GATEKEEPER",
+      title: "Every agent action evaluated before execution",
+      desc: "AI agents submit proposed infrastructure changes. IntentOS evaluates each one against your full policy set, classifies risk, and routes automatically — approve, escalate, or block.",
+    },
+    {
+      tag: "REASONING LEDGER",
+      title: "The audit trail your compliance team dreams about",
+      desc: "Every decision gets a full reasoning trace: what was requested, what was evaluated, why it was approved or blocked. Exportable. Immutable. SOC2-ready.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+
+      {/* ═══ NAV ═══ */}
+      <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
+              <Shield className="h-4 w-4 text-primary-foreground" />
+            </div>
+            <span className="text-lg font-bold tracking-tight">IntentOS</span>
+          </div>
+          <div className="hidden md:flex items-center gap-8">
+            {["Product", "Use Cases", "Docs", "Pricing"].map(item => (
+              <a key={item} href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{item}</a>
+            ))}
+            <Button size="sm" onClick={() => navigate("/auth")}>
+              Sign In <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
+            </Button>
+          </div>
+          <Button size="sm" className="md:hidden" onClick={() => navigate("/auth")}>Sign In</Button>
+        </div>
+      </nav>
+
+      {/* ═══ HERO ═══ */}
+      <section className="relative pt-32 pb-24 overflow-hidden">
+        {/* Grid background */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full bg-primary/5 blur-[120px]" />
+
+        <div className="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+          {/* Left copy */}
+          <div className="space-y-8">
+            <FadeIn>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-xs font-medium text-primary">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                Now in Private Beta
+              </div>
+            </FadeIn>
+
+            <FadeIn delay={100}>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
+                Your AI agents{" "}
+                <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
+                  answer to you
+                </span>
+                .
+              </h1>
+            </FadeIn>
+
+            <FadeIn delay={200}>
+              <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
+                IntentOS is the governance layer for autonomous infrastructure.
+                Define what should happen. Every agent action is evaluated, traced, and controlled
+                — <span className="text-foreground font-medium">before it executes</span>.
+              </p>
+            </FadeIn>
+
+            <FadeIn delay={300}>
+              <div className="flex flex-wrap gap-3">
+                <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+                  Request Early Access <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button size="lg" variant="outline" className="gap-2">
+                  Watch the Demo <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </FadeIn>
+          </div>
+
+          {/* Right: Trace viz */}
+          <FadeIn delay={400} className="hidden lg:block">
+            <div className="rounded-xl border border-border bg-card/50 backdrop-blur-sm overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
+                <div className="flex gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-warning/60" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-success/60" />
+                </div>
+                <span className="text-xs font-mono text-muted-foreground ml-2">intentos://trace/cr-0847</span>
+              </div>
+              <div className="p-4">
+                <TraceVisualization />
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══ PROBLEM STATEMENT ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE PROBLEM</p>
+          </FadeIn>
+          <FadeIn delay={100}>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
+              Your AI agents are getting{" "}
+              <span className="italic text-primary">extraordinarily efficient</span>{" "}
+              at doing the wrong things.
+            </h2>
+          </FadeIn>
+          <FadeIn delay={200}>
+            <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
+              Models are getting smarter every quarter. But smarter doesn't mean aligned.
+              Without a governance layer, autonomous agents optimize for speed while
+              quietly eroding your security, compliance, and strategic intent.
+            </p>
+          </FadeIn>
+
+          <div className="grid sm:grid-cols-3 gap-6 mt-16">
+            {[
+              { num: "73%", label: "of enterprises have autonomous agents they can't fully audit", icon: "🔓" },
+              { num: "2.4x", label: "increase in shadow AI incidents in the last 12 months", icon: "📈" },
+              { num: "$4.1M", label: "average cost of a compliance failure triggered by automation", icon: "💰" },
+            ].map((item, i) => (
+              <FadeIn key={i} delay={300 + i * 100}>
+                <div className="p-6 rounded-xl border border-border bg-card/50 hover:border-primary/30 transition-colors">
+                  <span className="text-2xl mb-3 block">{item.icon}</span>
+                  <p className="text-3xl font-bold text-foreground">{item.num}</p>
+                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.label}</p>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ SOLUTION / FEATURES ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE SOLUTION</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
+              One governance layer.<br />Every agent. Every action.
+            </h2>
+            <p className="text-muted-foreground mt-4 max-w-xl">
+              IntentOS sits between your AI agents and your infrastructure.
+              Nothing executes without being evaluated, traced, and governed.
+            </p>
+          </FadeIn>
+
+          <div className="grid lg:grid-cols-[300px_1fr] gap-8 mt-16">
+            {/* Tabs */}
+            <div className="space-y-1">
+              {features.map((f, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveFeature(i)}
+                  className={`w-full text-left px-5 py-4 rounded-lg border-l-2 transition-all ${
+                    activeFeature === i
+                      ? "bg-accent border-primary"
+                      : "border-transparent hover:bg-accent/50"
+                  }`}
+                >
+                  <p className={`text-xs font-mono font-bold tracking-wider ${activeFeature === i ? "text-primary" : "text-muted-foreground"}`}>{f.tag}</p>
+                  <p className={`text-sm mt-1 ${activeFeature === i ? "text-foreground font-medium" : "text-muted-foreground"}`}>{f.title}</p>
+                </button>
+              ))}
+            </div>
+
+            {/* Content */}
+            <div className="rounded-xl border border-border bg-card/30 p-8">
+              <p className="text-muted-foreground mb-8 leading-relaxed">{features[activeFeature].desc}</p>
+
+              {activeFeature === 0 && (
+                <div className="space-y-4">
+                  <p className="text-xs font-mono text-muted-foreground">Natural Language Input</p>
+                  <div className="p-4 rounded-lg bg-secondary border border-border">
+                    <p className="text-sm italic text-foreground">"No database should be publicly accessible unless tagged as public-api"</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-primary font-mono">
+                    <ArrowRight className="h-3 w-3" /> Generated Rule
+                  </div>
+                  <pre className="p-4 rounded-lg bg-secondary border border-border text-xs font-mono text-muted-foreground overflow-x-auto">
+{`{
+  tier: "safety",
+  severity: "critical",
+  resource: "rds_instance",
+  condition: "must_not_be_public",
+  exception: "tag:public-api"
+}`}
+                  </pre>
+                </div>
+              )}
+
+              {activeFeature === 1 && (
+                <div className="space-y-3">
+                  <PolicyEvalCard name="No Public S3 Buckets" result="pass" delay={0} />
+                  <PolicyEvalCard name="Encryption at Rest Required" result="pass" delay={100} />
+                  <PolicyEvalCard name="No Public RDS Access" result="fail" delay={200} />
+                  <PolicyEvalCard name="Tag Requirements" result="pass" delay={300} />
+                  <PolicyEvalCard name="Region Restrictions" result="warning" delay={400} />
+                  <div className="mt-4 flex items-center gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/30">
+                    <XCircle className="h-5 w-5 text-destructive shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-destructive">BLOCKED — High Risk</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Critical policy violation detected. Escalated for human review.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeFeature === 2 && (
+                <div className="space-y-2 font-mono text-sm">
+                  <p className="text-muted-foreground">// Reasoning Trace — CR-0847</p>
+                  <p className="text-muted-foreground">// Generated 2026-03-03T14:23:17Z</p>
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <p className="text-xs text-primary font-bold">INTENT:</p>
+                      <p className="text-foreground ml-4">"Provision production RDS instance for user service"</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-info font-bold">EVALUATED:</p>
+                      <p className="text-muted-foreground ml-4">14 policies in 1.2s • 13 passed • 1 failed</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-destructive font-bold">VIOLATION:</p>
+                      <p className="text-muted-foreground ml-4">"No Public Access" — publicly_accessible: true</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-success font-bold">DECISION:</p>
+                      <p className="text-muted-foreground ml-4">Blocked. Escalated to platform-eng-lead.<br />Full trace exported to audit log.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ HOW IT WORKS ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">HOW IT WORKS</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
+              Three steps between intent and infrastructure
+            </h2>
+          </FadeIn>
+
+          <div className="grid sm:grid-cols-3 gap-8 mt-16">
+            {[
+              { step: "01", title: "Define your governance", desc: "Write policies in plain language or choose from pre-built templates. Scope them to environments, teams, and resource types.", color: "text-primary" },
+              { step: "02", title: "Agents submit through IntentOS", desc: "Every AI-initiated infrastructure change passes through the governance layer via API. Evaluation happens in under 2 seconds.", color: "text-info" },
+              { step: "03", title: "Approve, block, or escalate", desc: "Low-risk changes auto-approve. High-risk changes route to human reviewers. Every decision generates a full audit trace.", color: "text-success" },
+            ].map((item, i) => (
+              <FadeIn key={i} delay={i * 150}>
+                <div className="p-6 rounded-xl border border-border hover:border-primary/20 transition-colors bg-card/30">
+                  <p className={`text-4xl font-bold ${item.color} opacity-40`}>{item.step}</p>
+                  <h3 className="text-lg font-semibold text-foreground mt-4">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{item.desc}</p>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ METRICS ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">PILOT RESULTS</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
+              What changes when every action is governed
+            </h2>
+          </FadeIn>
+
+          <div className="grid sm:grid-cols-3 gap-8 mt-16">
+            {[
+              { ref: stat1.ref, count: stat1.count, suffix: "%", label: "of agent actions fully evaluated and traced before execution", color: "text-success" },
+              { ref: stat2.ref, count: stat2.count, suffix: "%", label: "reduction in manual infrastructure ticket latency", color: "text-primary" },
+              { ref: stat3.ref, count: stat3.count, suffix: "%", label: "policy adherence rate in shadow-mode testing", color: "text-info" },
+            ].map((s, i) => (
+              <div key={i} ref={s.ref} className="p-6 rounded-xl border border-border bg-card/30">
+                <p className={`text-5xl font-bold ${s.color}`}>{s.count}{s.suffix}</p>
+                <p className="text-sm text-muted-foreground mt-4 leading-relaxed">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ WHO IT'S FOR ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
+              Everyone who loses sleep over{" "}
+              <span className="italic text-primary">what the agents are doing</span>
+            </h2>
+          </FadeIn>
+
+          <div className="grid sm:grid-cols-3 gap-6 mt-16">
+            {[
+              {
+                role: "Platform Engineering",
+                pain: "\"We have 40 Terraform pipelines and no idea which ones AI agents are modifying.\"",
+                gain: "Every agent-initiated change evaluated against your policies before it touches infrastructure.",
+              },
+              {
+                role: "Security & Compliance",
+                pain: "\"Our auditor asked for evidence that AI actions are governed. We had nothing.\"",
+                gain: "Immutable reasoning traces for every decision. Export SOC2-ready reports in one click.",
+              },
+              {
+                role: "Engineering Leadership",
+                pain: "\"We're moving fast with AI agents but I can't tell you what they've actually done.\"",
+                gain: "Real-time dashboard showing every agent, every action, every decision — with trust scores that adapt.",
+              },
+            ].map((item, i) => (
+              <FadeIn key={i} delay={i * 150}>
+                <div className="p-6 rounded-xl border border-border bg-card/30 hover:border-primary/20 transition-colors h-full flex flex-col">
+                  <h3 className="text-sm font-bold text-primary tracking-wider mb-4">{item.role}</h3>
+                  <p className="text-sm italic text-muted-foreground leading-relaxed">{item.pain}</p>
+                  <div className="border-t border-border my-4" />
+                  <p className="text-sm text-foreground leading-relaxed flex-1">{item.gain}</p>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ CTA ═══ */}
+      <section className="py-24 border-t border-border/50 relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-primary/5 blur-[100px]" />
+        <div className="relative max-w-3xl mx-auto px-6 text-center">
+          <FadeIn>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+              Take control of your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">autonomous future</span>.
+            </h2>
+          </FadeIn>
+          <FadeIn delay={100}>
+            <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
+              IntentOS is in private beta with select infrastructure teams.
+              Request access to see how governance-first AI actually works.
+            </p>
+          </FadeIn>
+          <FadeIn delay={200}>
+            <div className="flex flex-wrap justify-center gap-4 mt-10">
+              <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+                Request Early Access <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button size="lg" variant="outline" className="gap-2">
+                Talk to Our Team
+              </Button>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══ FOOTER ═══ */}
+      <footer className="border-t border-border/50 py-8">
+        <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
+              <Shield className="h-3 w-3 text-primary-foreground" />
+            </div>
+            <span className="text-sm font-bold">IntentOS</span>
+          </div>
+          <div className="flex items-center gap-6">
+            {["Privacy", "Terms", "Security", "Status"].map(item => (
+              <a key={item} href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item}</a>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">© 2026</p>
+        </div>
+      </footer>
+    </div>
+  );
+}

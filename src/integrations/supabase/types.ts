@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      agents: {
+        Row: {
+          api_key_hash: string | null
+          authorized_resources: string[] | null
+          created_at: string
+          description: string | null
+          id: string
+          last_active_at: string | null
+          name: string
+          owner: string | null
+          owner_email: string | null
+          status: Database["public"]["Enums"]["agent_status"]
+          total_approved: number
+          total_blocked: number
+          total_requests: number
+          total_violations: number
+          trust_level: Database["public"]["Enums"]["agent_trust_level"]
+          updated_at: string
+        }
+        Insert: {
+          api_key_hash?: string | null
+          authorized_resources?: string[] | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_active_at?: string | null
+          name: string
+          owner?: string | null
+          owner_email?: string | null
+          status?: Database["public"]["Enums"]["agent_status"]
+          total_approved?: number
+          total_blocked?: number
+          total_requests?: number
+          total_violations?: number
+          trust_level?: Database["public"]["Enums"]["agent_trust_level"]
+          updated_at?: string
+        }
+        Update: {
+          api_key_hash?: string | null
+          authorized_resources?: string[] | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          last_active_at?: string | null
+          name?: string
+          owner?: string | null
+          owner_email?: string | null
+          status?: Database["public"]["Enums"]["agent_status"]
+          total_approved?: number
+          total_blocked?: number
+          total_requests?: number
+          total_violations?: number
+          trust_level?: Database["public"]["Enums"]["agent_trust_level"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       change_requests: {
         Row: {
           agent_name: string | null
@@ -231,6 +288,8 @@ export type Database = {
       }
     }
     Enums: {
+      agent_status: "active" | "inactive" | "suspended"
+      agent_trust_level: "new" | "trusted" | "restricted"
       app_role: "admin" | "viewer"
       change_request_source: "agent" | "manual"
       change_request_status:
@@ -373,6 +432,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      agent_status: ["active", "inactive", "suspended"],
+      agent_trust_level: ["new", "trusted", "restricted"],
       app_role: ["admin", "viewer"],
       change_request_source: ["agent", "manual"],
       change_request_status: [

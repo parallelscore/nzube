@@ -293,7 +293,8 @@ export default function Product() {
           </a>
           <div className="hidden md:flex items-center gap-8">
             <a href="/product" className="text-sm text-foreground font-medium transition-colors">Product</a>
-            {["Use Cases", "Docs", "Pricing"].map(item => (
+            <a href="/use-cases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
+            {["Docs", "Pricing"].map(item => (
               <a key={item} href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{item}</a>
             ))}
             <Button size="sm" onClick={() => navigate("/auth")}>

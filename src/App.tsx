@@ -28,6 +28,7 @@ import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
 import Security from "./pages/Security";
 import Product from "./pages/Product";
+import UseCases from "./pages/UseCases";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ function AppRoutes() {
       <Route path="/" element={session ? <Navigate to="/dashboard" replace /> : <Landing />} />
       <Route path="/auth" element={session ? <Navigate to="/dashboard" replace /> : <Auth />} />
       <Route path="/product" element={<Product />} />
+      <Route path="/use-cases" element={<UseCases />} />
       <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/policies" element={<ProtectedRoute><Policies /></ProtectedRoute>} />

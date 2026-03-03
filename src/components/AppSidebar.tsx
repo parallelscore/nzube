@@ -12,6 +12,7 @@ import {
   LogOut,
   Server,
   Settings,
+  GitMerge,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -45,6 +46,7 @@ const navItems = [
 
 const settingsItems = [
   { title: "Environments", url: "/environments", icon: Server },
+  { title: "Approval Chains", url: "/approval-chains", icon: GitMerge },
 ];
 
 export function AppSidebar() {

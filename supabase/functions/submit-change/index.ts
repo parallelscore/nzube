@@ -302,6 +302,37 @@ serve(async (req) => {
       .update({ status, risk_level: riskLevel })
       .eq("id", cr.id);
 
+    // ── 7b. MATCH APPROVAL CHAIN ──
+    if (status === "pending_review") {
+      try {
+        const { data: chains } = await supabase
+          .from("approval_chains")
+          .select("*")
+          .eq("active", true)
+          .order("created_at", { ascending: true });
+
+        if (chains && chains.length > 0) {
+          const riskOrder: Record<string, number> = { low: 0, medium: 1, high: 2 };
+          const matchedChain = chains.find((c: any) => {
+            const envMatch = !c.environment_id || c.environment_id === environmentId;
+            const riskMatch = riskOrder[riskLevel] >= riskOrder[c.risk_level_trigger];
+            return envMatch && riskMatch;
+          });
+
+          if (matchedChain) {
+            const steps = (matchedChain.steps as any[]) || [];
+            await supabase.from("change_requests").update({
+              approval_chain_id: matchedChain.id,
+              current_approval_step: steps.length > 0 ? 1 : null,
+              approval_status: steps.map((s: any) => ({ step: s.step, status: "pending" })),
+            } as any).eq("id", cr.id);
+          }
+        }
+      } catch (e) {
+        console.error("Approval chain matching failed:", e);
+      }
+    }
+
     // ── 8. SAVE POLICY EVALUATIONS ──
     if (evaluations.length > 0) {
       const evalInserts = evaluations.map((e: any) => ({

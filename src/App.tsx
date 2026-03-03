@@ -18,6 +18,7 @@ import Agents from "./pages/Agents";
 import ApiDocs from "./pages/ApiDocs";
 import AuditLog from "./pages/AuditLog";
 import Environments from "./pages/Environments";
+import ApprovalChains from "./pages/ApprovalChains";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -49,6 +50,7 @@ function AppRoutes() {
       <Route path="/integrations" element={<ProtectedRoute><Integrations /></ProtectedRoute>} />
       <Route path="/docs" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
       <Route path="/environments" element={<ProtectedRoute><Environments /></ProtectedRoute>} />
+      <Route path="/approval-chains" element={<ProtectedRoute><ApprovalChains /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

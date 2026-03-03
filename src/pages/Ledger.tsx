@@ -8,6 +8,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Download, ChevronDown, ChevronRight, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { logAuditEvent } from "@/lib/audit";
 import type { Database } from "@/integrations/supabase/types";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -45,7 +46,7 @@ export default function Ledger() {
     toast({ title: "Exported", description: "Ledger exported as JSON" });
   };
 
-  const exportPDF = () => {
+  const exportPDF = async () => {
     const doc = new jsPDF({ orientation: "landscape" });
     const now = new Date();
     const dateRange = entries.length > 0
@@ -97,6 +98,7 @@ export default function Ledger() {
     });
 
     doc.save(`intentos-governance-report-${format(now, "yyyy-MM-dd")}.pdf`);
+    await logAuditEvent({ action: "report_exported", resourceType: "report", details: { format: "pdf", entries: entries.length, dateRange } });
     toast({ title: "PDF Exported", description: "Compliance report downloaded." });
   };
 

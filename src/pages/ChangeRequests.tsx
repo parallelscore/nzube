@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -82,6 +83,12 @@ export default function ChangeRequests() {
     toast({
       title: action === "approved" ? "✅ Change request approved" : "❌ Change request rejected",
       description: `"${selected.title}" has been ${action}. Ledger updated.`,
+    });
+    await logAuditEvent({
+      action: action === "approved" ? "change_request_approved" : "change_request_rejected",
+      resourceType: "change_request",
+      resourceId: selected.id,
+      details: { title: selected.title, reviewNotes },
     });
     setSelected(null);
     fetchData();

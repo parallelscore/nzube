@@ -71,6 +71,51 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          action: Database["public"]["Enums"]["audit_action"]
+          actor_id: string
+          actor_type: Database["public"]["Enums"]["audit_actor_type"]
+          details: Json | null
+          id: string
+          ip_address: string | null
+          new_state: Json | null
+          previous_state: Json | null
+          resource_id: string | null
+          resource_type: string | null
+          session_id: string | null
+          timestamp: string
+        }
+        Insert: {
+          action: Database["public"]["Enums"]["audit_action"]
+          actor_id: string
+          actor_type?: Database["public"]["Enums"]["audit_actor_type"]
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          new_state?: Json | null
+          previous_state?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+          session_id?: string | null
+          timestamp?: string
+        }
+        Update: {
+          action?: Database["public"]["Enums"]["audit_action"]
+          actor_id?: string
+          actor_type?: Database["public"]["Enums"]["audit_actor_type"]
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          new_state?: Json | null
+          previous_state?: Json | null
+          resource_id?: string | null
+          resource_type?: string | null
+          session_id?: string | null
+          timestamp?: string
+        }
+        Relationships: []
+      }
       change_requests: {
         Row: {
           agent_name: string | null
@@ -291,6 +336,26 @@ export type Database = {
       agent_status: "active" | "inactive" | "suspended"
       agent_trust_level: "new" | "trusted" | "restricted"
       app_role: "admin" | "viewer"
+      audit_action:
+        | "policy_created"
+        | "policy_updated"
+        | "policy_deleted"
+        | "policy_activated"
+        | "policy_deactivated"
+        | "change_request_submitted"
+        | "change_request_auto_approved"
+        | "change_request_approved"
+        | "change_request_rejected"
+        | "change_request_blocked"
+        | "agent_registered"
+        | "agent_suspended"
+        | "agent_trust_changed"
+        | "agent_key_regenerated"
+        | "simulation_run"
+        | "report_exported"
+        | "user_login"
+        | "user_logout"
+      audit_actor_type: "user" | "agent" | "system"
       change_request_source: "agent" | "manual"
       change_request_status:
         | "pending_review"
@@ -435,6 +500,27 @@ export const Constants = {
       agent_status: ["active", "inactive", "suspended"],
       agent_trust_level: ["new", "trusted", "restricted"],
       app_role: ["admin", "viewer"],
+      audit_action: [
+        "policy_created",
+        "policy_updated",
+        "policy_deleted",
+        "policy_activated",
+        "policy_deactivated",
+        "change_request_submitted",
+        "change_request_auto_approved",
+        "change_request_approved",
+        "change_request_rejected",
+        "change_request_blocked",
+        "agent_registered",
+        "agent_suspended",
+        "agent_trust_changed",
+        "agent_key_regenerated",
+        "simulation_run",
+        "report_exported",
+        "user_login",
+        "user_logout",
+      ],
+      audit_actor_type: ["user", "agent", "system"],
       change_request_source: ["agent", "manual"],
       change_request_status: [
         "pending_review",

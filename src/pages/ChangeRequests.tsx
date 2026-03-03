@@ -239,7 +239,13 @@ export default function ChangeRequests() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i} className="border-border">
+                  {Array.from({ length: 7 }).map((_, j) => (
+                    <TableCell key={j}><div className="h-4 bg-muted animate-pulse rounded w-full" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : !loading && requests.length === 0 ? (
               <TableRow><TableCell colSpan={7} className="p-0">
                 <EmptyState

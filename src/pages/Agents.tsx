@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { ContextualTip } from "@/components/ContextualTip";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
+import { useTableControls } from "@/hooks/useTableControls";
 import { useAuth } from "@/hooks/useAuth";
 import { useEnvironment } from "@/hooks/useEnvironment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,8 +23,11 @@ import { TrustScoreGauge } from "@/components/TrustScoreGauge";
 import { useToast } from "@/hooks/use-toast";
 import {
   Bot, Search, Plus, Users, Activity, ShieldAlert, TrendingUp, TrendingDown,
-  Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ArrowUp, ArrowDown,
+  Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ArrowUp, ArrowDown, Download,
 } from "lucide-react";
+import { TablePagination } from "@/components/TablePagination";
+import { exportToCSV } from "@/lib/export-utils";
+import { agentSchema } from "@/lib/validation-schemas";
 import { formatDistanceToNow, subDays } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
@@ -120,7 +124,11 @@ function RegisterAgentModal({
   };
 
   const handleSave = async () => {
-    if (!name) return;
+    const validation = agentSchema.safeParse({ name, description, owner, ownerEmail, trustLevel });
+    if (!validation.success) {
+      toast({ title: "Validation Error", description: validation.error.errors[0]?.message || "Invalid input", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const apiKey = crypto.randomUUID();
     const encoder = new TextEncoder();
@@ -596,6 +604,12 @@ export default function Agents() {
     return result;
   }, [agents, search, filterTrust, filterStatus, sortBy]);
 
+  const { search: tableSearch, setSearch: setTableSearch, page, setPage, totalPages, totalFiltered, paged } = useTableControls({
+    data: filtered,
+    searchFields: ["name", "owner"] as (keyof Agent)[],
+    pageSize: 15,
+  });
+
   const totalAgents = agents.length;
   const activeAgents = agents.filter((a) => a.status === "active").length;
   const totalReqs = agents.reduce((s, a) => s + a.total_requests, 0);
@@ -610,11 +624,16 @@ export default function Agents() {
           <h1 className="text-2xl font-bold text-foreground">Agent Registry</h1>
           <p className="text-sm text-muted-foreground">Manage AI agents and their access permissions</p>
         </div>
-        {isAdmin && (
-          <Button className="gap-2" onClick={() => setRegisterOpen(true)}>
-            <Plus className="h-4 w-4" /> Register Agent
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={() => exportToCSV(agents.map(a => ({ name: a.name, owner: a.owner, trust_score: a.trust_score, trust_level: a.trust_level, status: a.status, total_requests: a.total_requests, total_approved: a.total_approved, total_violations: a.total_violations })), "agents")}>
+            <Download className="h-4 w-4" /> Export
           </Button>
-        )}
+          {isAdmin && (
+            <Button className="gap-2" onClick={() => setRegisterOpen(true)}>
+              <Plus className="h-4 w-4" /> Register Agent
+            </Button>
+          )}
+        </div>
       </div>
 
       <ContextualTip tipId="agent_trust" message="Tip: New agents start with a trust score of 50. It adjusts automatically based on behavior — approved actions increase it, violations decrease it." />
@@ -692,6 +711,17 @@ export default function Agents() {
         </Select>
       </div>
 
+      <TablePagination
+        search={tableSearch}
+        onSearchChange={setTableSearch}
+        searchPlaceholder="Search agents..."
+        page={page}
+        totalPages={totalPages}
+        totalFiltered={totalFiltered}
+        totalItems={filtered.length}
+        onPageChange={setPage}
+      />
+
       {/* Table */}
       <Card className="bg-card border-border">
         <Table>
@@ -707,11 +737,17 @@ export default function Agents() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              Array.from({ length: 4 }).map((_, i) => (
+                <TableRow key={i} className="border-border">
+                  {Array.from({ length: 6 }).map((_, j) => (
+                    <TableCell key={j}><div className="h-4 bg-muted animate-pulse rounded w-full" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No agents found</TableCell></TableRow>
             ) : (
-              filtered.map((a) => {
+              paged.map((a) => {
                 const trend = getTrend(a.trust_score_history);
                 const resources = a.authorized_resources || [];
                 return (

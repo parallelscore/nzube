@@ -294,9 +294,8 @@ export default function Product() {
           <div className="hidden md:flex items-center gap-8">
             <a href="/product" className="text-sm text-foreground font-medium transition-colors">Product</a>
             <a href="/use-cases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
-            {["Docs", "Pricing"].map(item => (
-              <a key={item} href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{item}</a>
-            ))}
+            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
+            <a href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
             <Button size="sm" onClick={() => navigate("/auth")}>
               Sign In <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
             </Button>

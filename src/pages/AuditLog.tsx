@@ -12,8 +12,9 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Download, CalendarIcon, User, Bot, Settings, Plus, Edit,
   Trash2, CheckCircle, XCircle, ShieldAlert, ChevronDown, ChevronRight,
-  Activity, TrendingUp,
+  Activity, TrendingUp, ScrollText,
 } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { format, subDays, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -287,8 +288,16 @@ export default function AuditLog() {
           <TableBody>
             {loading ? (
               <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+            ) : !loading && entries.length === 0 ? (
+              <TableRow><TableCell colSpan={6} className="p-0">
+                <EmptyState
+                  icon={ScrollText}
+                  title="No audit entries yet"
+                  description="System activity like policy changes, agent registrations, and change request decisions will appear here."
+                />
+              </TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No audit entries found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No entries match your filters</TableCell></TableRow>
             ) : (
               filtered.map((entry) => {
                 const meta = ACTION_LABELS[entry.action] || { label: entry.action, color: "text-muted-foreground", icon: Activity };

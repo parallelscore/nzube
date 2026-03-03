@@ -16,7 +16,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Search, BookTemplate, Sparkles } from "lucide-react";
+import { Plus, Search, BookTemplate, Sparkles, Shield } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { policyTemplates } from "@/lib/seed-data";
 import { AIPolicyDialog } from "@/components/AIPolicyDialog";
 import { EnvironmentMultiSelect } from "@/components/EnvironmentMultiSelect";
@@ -346,8 +347,17 @@ export default function Policies() {
           <TableBody>
             {loading ? (
               <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+            ) : !loading && policies.length === 0 ? (
+              <TableRow><TableCell colSpan={7} className="p-0">
+                <EmptyState
+                  icon={Shield}
+                  title="No policies yet"
+                  description="Create your first governance policy to start enforcing rules on AI agent actions."
+                  action={isAdmin ? { label: "Create Policy", onClick: () => setDialogOpen(true) } : undefined}
+                />
+              </TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No policies found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No policies match your filters</TableCell></TableRow>
             ) : (
               filtered.map((p) => (
                 <TableRow

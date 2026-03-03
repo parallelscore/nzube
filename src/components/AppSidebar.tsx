@@ -52,6 +52,7 @@ const settingsItems = [
   { title: "Environments", url: "/environments", icon: Server },
   { title: "Approval Chains", url: "/approval-chains", icon: GitMerge },
   { title: "Webhooks", url: "/webhooks", icon: Webhook },
+  { title: "Settings", url: "/settings", icon: Settings },
 ];
 
 export function AppSidebar() {

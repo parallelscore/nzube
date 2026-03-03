@@ -1,0 +1,345 @@
+import { useEffect, useState, useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/StatusBadge";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Plus, Search, BookTemplate } from "lucide-react";
+import { policyTemplates } from "@/lib/seed-data";
+import type { Database } from "@/integrations/supabase/types";
+import { format } from "date-fns";
+
+type Policy = Database["public"]["Tables"]["policies"]["Row"];
+type PolicyInsert = Database["public"]["Tables"]["policies"]["Insert"];
+
+const RESOURCE_TYPES = ["ec2_instance", "s3_bucket", "rds_instance", "security_group", "iam_role", "vpc", "lambda_function"];
+const CONDITIONS = ["must_have_tag", "must_not_be_public", "must_be_encrypted", "must_be_in_region", "must_have_backup", "max_instance_size"];
+const OPERATORS = ["equals", "not_equals", "contains", "greater_than", "less_than"];
+
+function PolicyForm({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial?: Partial<PolicyInsert>;
+  onSave: (p: PolicyInsert) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(initial?.name || "");
+  const [description, setDescription] = useState(initial?.description || "");
+  const [tier, setTier] = useState<"safety" | "compliance">(initial?.tier || "compliance");
+  const [severity, setSeverity] = useState<"critical" | "high" | "medium" | "low">(initial?.severity || "medium");
+  const [status, setStatus] = useState<"active" | "draft">(
+    initial?.status === "active" ? "active" : "draft"
+  );
+  const [tagsInput, setTagsInput] = useState((initial?.tags || []).join(", "));
+  const rl = initial?.rule_logic as Record<string, string> | null;
+  const [resourceType, setResourceType] = useState(rl?.resource_type || "ec2_instance");
+  const [condition, setCondition] = useState(rl?.condition || "must_have_tag");
+  const [operator, setOperator] = useState(rl?.operator || "equals");
+  const [ruleValue, setRuleValue] = useState(rl?.value || "");
+  const [showTemplates, setShowTemplates] = useState(false);
+
+  const applyTemplate = (idx: number) => {
+    const t = policyTemplates[idx];
+    setName(t.name);
+    setDescription(t.description || "");
+    setTier(t.tier!);
+    setSeverity(t.severity!);
+    setStatus(t.status === "active" ? "active" : "draft");
+    setTagsInput((t.tags || []).join(", "));
+    const tr = t.rule_logic as Record<string, string>;
+    setResourceType(tr.resource_type);
+    setCondition(tr.condition);
+    setOperator(tr.operator);
+    setRuleValue(tr.value);
+    setShowTemplates(false);
+  };
+
+  const handleSave = () => {
+    onSave({
+      name,
+      description,
+      tier,
+      severity,
+      status,
+      tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
+      rule_logic: { resource_type: resourceType, condition, operator, value: ruleValue },
+    });
+  };
+
+  return (
+    <div className="space-y-4 max-h-[70vh] overflow-auto pr-2">
+      {!showTemplates ? (
+        <>
+          <Button variant="outline" size="sm" onClick={() => setShowTemplates(true)} className="gap-2">
+            <BookTemplate className="h-4 w-4" /> Start from Template
+          </Button>
+
+          <div className="space-y-2">
+            <Label>Name</Label>
+            <Input value={name} onChange={(e) => setName(e.target.value)} className="bg-secondary" />
+          </div>
+          <div className="space-y-2">
+            <Label>Description</Label>
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} className="bg-secondary" placeholder="Describe this policy in plain language" />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Tier</Label>
+              <Select value={tier} onValueChange={(v) => setTier(v as "safety" | "compliance")}>
+                <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="safety">Safety</SelectItem>
+                  <SelectItem value="compliance">Compliance</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Severity</Label>
+              <Select value={severity} onValueChange={(v) => setSeverity(v as any)}>
+                <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="critical">Critical</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Label>Tags (comma-separated)</Label>
+            <Input value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} className="bg-secondary" placeholder="SOC2, AWS, S3" />
+          </div>
+
+          <div className="border border-border rounded-lg p-4 space-y-3">
+            <p className="text-sm font-medium text-foreground">Rule Builder</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Resource Type</Label>
+                <Select value={resourceType} onValueChange={setResourceType}>
+                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {RESOURCE_TYPES.map((rt) => (
+                      <SelectItem key={rt} value={rt}>{rt.replace(/_/g, " ")}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Condition</Label>
+                <Select value={condition} onValueChange={setCondition}>
+                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {CONDITIONS.map((c) => (
+                      <SelectItem key={c} value={c}>{c.replace(/_/g, " ")}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Operator</Label>
+                <Select value={operator} onValueChange={setOperator}>
+                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {OPERATORS.map((o) => (
+                      <SelectItem key={o} value={o}>{o.replace(/_/g, " ")}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Value</Label>
+                <Input value={ruleValue} onChange={(e) => setRuleValue(e.target.value)} className="bg-secondary" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Label>Active</Label>
+            <Switch checked={status === "active"} onCheckedChange={(c) => setStatus(c ? "active" : "draft")} />
+          </div>
+
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={onCancel}>Cancel</Button>
+            <Button onClick={handleSave} disabled={!name}>Save Policy</Button>
+          </div>
+        </>
+      ) : (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium text-foreground">Select a Template</p>
+            <Button variant="ghost" size="sm" onClick={() => setShowTemplates(false)}>Back</Button>
+          </div>
+          {policyTemplates.map((t, i) => (
+            <button
+              key={i}
+              onClick={() => applyTemplate(i)}
+              className="w-full text-left p-3 rounded-lg border border-border hover:bg-accent transition-colors"
+            >
+              <p className="text-sm font-medium text-foreground">{t.name}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t.description}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Policies() {
+  const [policies, setPolicies] = useState<Policy[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [filterTier, setFilterTier] = useState<string>("all");
+  const [filterSeverity, setFilterSeverity] = useState<string>("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPolicy, setEditingPolicy] = useState<Policy | null>(null);
+  const { isAdmin, user } = useAuth();
+  const { toast } = useToast();
+
+  const fetchPolicies = async () => {
+    const { data } = await supabase.from("policies").select("*").order("created_at", { ascending: false });
+    setPolicies(data || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchPolicies(); }, []);
+
+  const filtered = useMemo(() => {
+    return policies.filter((p) => {
+      const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.tags || []).some((t) => t.toLowerCase().includes(search.toLowerCase()));
+      const matchTier = filterTier === "all" || p.tier === filterTier;
+      const matchSeverity = filterSeverity === "all" || p.severity === filterSeverity;
+      return matchSearch && matchTier && matchSeverity;
+    });
+  }, [policies, search, filterTier, filterSeverity]);
+
+  const handleSave = async (data: PolicyInsert) => {
+    if (editingPolicy) {
+      const { error } = await supabase.from("policies").update(data).eq("id", editingPolicy.id);
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      toast({ title: "Policy updated" });
+    } else {
+      const { error } = await supabase.from("policies").insert({ ...data, created_by: user?.id });
+      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      toast({ title: "Policy created" });
+    }
+    setDialogOpen(false);
+    setEditingPolicy(null);
+    fetchPolicies();
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Policy Registry</h1>
+          <p className="text-sm text-muted-foreground">{policies.length} policies configured</p>
+        </div>
+        {isAdmin && (
+          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) setEditingPolicy(null); }}>
+            <DialogTrigger asChild>
+              <Button className="gap-2"><Plus className="h-4 w-4" /> Create Policy</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg bg-card border-border">
+              <DialogHeader>
+                <DialogTitle>{editingPolicy ? "Edit Policy" : "Create Policy"}</DialogTitle>
+              </DialogHeader>
+              <PolicyForm
+                initial={editingPolicy || undefined}
+                onSave={handleSave}
+                onCancel={() => { setDialogOpen(false); setEditingPolicy(null); }}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name or tag..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 bg-secondary"
+          />
+        </div>
+        <Select value={filterTier} onValueChange={setFilterTier}>
+          <SelectTrigger className="w-36 bg-secondary"><SelectValue placeholder="Tier" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Tiers</SelectItem>
+            <SelectItem value="safety">Safety</SelectItem>
+            <SelectItem value="compliance">Compliance</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={filterSeverity} onValueChange={setFilterSeverity}>
+          <SelectTrigger className="w-36 bg-secondary"><SelectValue placeholder="Severity" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Severity</SelectItem>
+            <SelectItem value="critical">Critical</SelectItem>
+            <SelectItem value="high">High</SelectItem>
+            <SelectItem value="medium">Medium</SelectItem>
+            <SelectItem value="low">Low</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Card className="bg-card border-border">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-border">
+              <TableHead>Name</TableHead>
+              <TableHead>Tier</TableHead>
+              <TableHead>Severity</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Tags</TableHead>
+              <TableHead>Updated</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+            ) : filtered.length === 0 ? (
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No policies found</TableCell></TableRow>
+            ) : (
+              filtered.map((p) => (
+                <TableRow
+                  key={p.id}
+                  className="border-border cursor-pointer hover:bg-accent/50"
+                  onClick={() => { if (isAdmin) { setEditingPolicy(p); setDialogOpen(true); } }}
+                >
+                  <TableCell className="font-medium text-foreground">{p.name}</TableCell>
+                  <TableCell><StatusBadge value={p.tier} /></TableCell>
+                  <TableCell><StatusBadge value={p.severity} /></TableCell>
+                  <TableCell><StatusBadge value={p.status} /></TableCell>
+                  <TableCell>
+                    <div className="flex gap-1 flex-wrap">
+                      {(p.tags || []).slice(0, 3).map((t) => (
+                        <Badge key={t} variant="outline" className="text-xs">{t}</Badge>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm">
+                    {format(new Date(p.updated_at), "MMM d, yyyy")}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </Card>
+    </div>
+  );
+}

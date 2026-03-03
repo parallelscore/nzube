@@ -12,6 +12,7 @@ import ChangeRequests from "./pages/ChangeRequests";
 import Ledger from "./pages/Ledger";
 import Simulate from "./pages/Simulate";
 import Reports from "./pages/Reports";
+import Integrations from "./pages/Integrations";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ function AppRoutes() {
       <Route path="/ledger" element={<ProtectedRoute><Ledger /></ProtectedRoute>} />
       <Route path="/simulate" element={<ProtectedRoute><Simulate /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+      <Route path="/integrations" element={<ProtectedRoute><Integrations /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

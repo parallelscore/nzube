@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Shield, ArrowRight, Bot, ShieldCheck, Layers, Check, Minus,
   ChevronDown, ChevronUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MarketingNav } from "@/components/marketing/MarketingNav";
+import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { RequestAccessModal } from "@/components/marketing/RequestAccessModal";
 
 // ── FadeIn ─────────────────────────────────────────────────────
 
@@ -202,10 +204,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-border">
-      <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between py-5 text-left group"
-      >
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-5 text-left group">
         <span className="text-sm font-medium text-foreground pr-4 group-hover:text-primary transition-colors">{q}</span>
         {open ? <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />}
       </button>
@@ -217,65 +216,24 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 const faqs = [
-  {
-    q: "Why price per agent instead of per seat?",
-    a: "Because the number of humans on your team doesn't change your governance complexity — the number of AI agents does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the governance surface area that matters.",
-  },
-  {
-    q: "What counts as a 'governed agent'?",
-    a: "Any AI agent, bot, or automated pipeline registered in IntentOS that submits change requests through the governance API. Each unique agent identity counts as one governed agent. Internal tools that don't submit changes through IntentOS don't count.",
-  },
-  {
-    q: "Do read-only users cost extra?",
-    a: "No. Compliance officers, auditors, executives, and anyone who needs to view dashboards, reports, and audit trails gets access at no additional cost. You only pay for agents and governance capacity — never for viewers.",
-  },
-  {
-    q: "What happens if I exceed my agent limit?",
-    a: "We'll notify you when you're approaching your limit. You can upgrade your plan anytime. We'll never cut off governance for existing agents — that would defeat the purpose. We'll work with you to right-size your plan.",
-  },
-  {
-    q: "Is there a free trial?",
-    a: "We offer a 30-day proof-of-value pilot with full Scale-tier access. You'll work with our team to configure policies, register agents, and run governance in shadow mode — evaluating everything without blocking anything — so you can see the value before committing.",
-  },
-  {
-    q: "Can I start with Launch and upgrade later?",
-    a: "Absolutely. Most customers start with Launch to validate the approach, then upgrade to Scale once they're governing more than 5 agents. Your policies, audit trails, and agent history all carry over.",
-  },
-  {
-    q: "Do you offer annual discounts?",
-    a: "Yes. Annual contracts include a meaningful discount over monthly billing. Enterprise plans are annual by default. Talk to our team for details.",
-  },
+  { q: "Why price per agent instead of per seat?", a: "Because the number of humans on your team doesn't change your governance complexity — the number of AI agents does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the governance surface area that matters." },
+  { q: "What counts as a 'governed agent'?", a: "Any AI agent, bot, or automated pipeline registered in IntentOS that submits change requests through the governance API. Each unique agent identity counts as one governed agent. Internal tools that don't submit changes through IntentOS don't count." },
+  { q: "Do read-only users cost extra?", a: "No. Compliance officers, auditors, executives, and anyone who needs to view dashboards, reports, and audit trails gets access at no additional cost. You only pay for agents and governance capacity — never for viewers." },
+  { q: "What happens if I exceed my agent limit?", a: "We'll notify you when you're approaching your limit. You can upgrade your plan anytime. We'll never cut off governance for existing agents — that would defeat the purpose. We'll work with you to right-size your plan." },
+  { q: "Is there a free trial?", a: "We offer a 30-day proof-of-value pilot with full Scale-tier access. You'll work with our team to configure policies, register agents, and run governance in shadow mode — evaluating everything without blocking anything — so you can see the value before committing." },
+  { q: "Can I start with Launch and upgrade later?", a: "Absolutely. Most customers start with Launch to validate the approach, then upgrade to Scale once they're governing more than 5 agents. Your policies, audit trails, and agent history all carry over." },
+  { q: "Do you offer annual discounts?", a: "Yes. Annual contracts include a meaningful discount over monthly billing. Enterprise plans are annual by default. Talk to our team for details." },
 ];
 
 // ── Main Page ──────────────────────────────────────────────────
 
 export default function Pricing() {
-  const navigate = useNavigate();
+  const [ctaOpen, setCtaOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-
-      {/* ═══ NAV ═══ */}
-      <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Shield className="h-4 w-4 text-primary-foreground" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
-          </a>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="/product" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Product</a>
-            <a href="/use-cases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
-            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</a>
-            <a href="/pricing" className="text-sm text-foreground font-medium transition-colors">Pricing</a>
-            <Button size="sm" onClick={() => navigate("/auth")}>
-              Sign In <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
-            </Button>
-          </div>
-          <Button size="sm" className="md:hidden" onClick={() => navigate("/auth")}>Sign In</Button>
-        </div>
-      </nav>
+      <MarketingNav />
+      <RequestAccessModal open={ctaOpen} onOpenChange={setCtaOpen} />
 
       {/* ═══ SECTION 1: HERO ═══ */}
       <section className="relative pt-32 pb-20 overflow-hidden">
@@ -314,25 +272,9 @@ export default function Pricing() {
 
           <FadeIn delay={100}>
             <div className="flex flex-wrap gap-6 mt-12">
-              <ModelCard
-                icon={Bot}
-                title="Governed Agents"
-                desc="Your base cost scales with the number of AI agents registered in IntentOS. Each agent gets full governance: policy evaluation, trust scoring, reasoning traces, and audit logging."
-                tag="YOUR PRIMARY PRICING VECTOR"
-                tagGold
-              />
-              <ModelCard
-                icon={ShieldCheck}
-                title="Policy Evaluations"
-                desc="Each time an agent submits a change request, IntentOS evaluates it against your active policy set. High-volume teams get volume pricing on evaluations."
-                tag="USAGE-BASED COMPONENT"
-              />
-              <ModelCard
-                icon={Layers}
-                title="Environments & Teams"
-                desc="Add environments (production, staging, dev) and configure team-based approval chains. Core environments included — additional environments available as your org scales."
-                tag="SCALES WITH COMPLEXITY"
-              />
+              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of AI agents registered in IntentOS. Each agent gets full governance: policy evaluation, trust scoring, reasoning traces, and audit logging." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
+              <ModelCard icon={ShieldCheck} title="Policy Evaluations" desc="Each time an agent submits a change request, IntentOS evaluates it against your active policy set. High-volume teams get volume pricing on evaluations." tag="USAGE-BASED COMPONENT" />
+              <ModelCard icon={Layers} title="Environments & Teams" desc="Add environments (production, staging, dev) and configure team-based approval chains. Core environments included — additional environments available as your org scales." tag="SCALES WITH COMPLEXITY" />
             </div>
           </FadeIn>
 
@@ -351,70 +293,13 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
             <FadeIn delay={0}>
-              <TierCard
-                name="Launch"
-                subtitle="For teams starting with AI governance"
-                priceLabel="Contact us for pricing"
-                features={[
-                  "Up to 5 governed agents",
-                  "1 environment (production)",
-                  "15 pre-built policy templates",
-                  "Natural language policy authoring",
-                  "Full reasoning ledger",
-                  "Basic compliance reports (SOC2)",
-                  "Email support",
-                  "API access",
-                ]}
-                ctaLabel="Request Access"
-                onCta={() => navigate("/auth")}
-              />
+              <TierCard name="Launch" subtitle="For teams starting with AI governance" priceLabel="Contact us for pricing" features={["Up to 5 governed agents", "1 environment (production)", "15 pre-built policy templates", "Natural language policy authoring", "Full reasoning ledger", "Basic compliance reports (SOC2)", "Email support", "API access"]} ctaLabel="Request Access" onCta={() => setCtaOpen(true)} />
             </FadeIn>
             <FadeIn delay={100}>
-              <TierCard
-                name="Scale"
-                badge="MOST POPULAR"
-                subtitle="For growing infrastructure teams"
-                priceLabel="Contact us for pricing"
-                highlighted
-                inheritLabel="Launch"
-                features={[
-                  "Up to 25 governed agents",
-                  "3 environments",
-                  "Unlimited custom policies",
-                  "AI-powered policy conflict detection",
-                  "Dynamic agent trust scoring",
-                  "Multi-step approval chains",
-                  "Webhook integrations (Slack, PagerDuty, Datadog)",
-                  "SOC2 + ISO 27001 report templates",
-                  "Priority support",
-                  "Dedicated onboarding",
-                ]}
-                ctaLabel="Talk to Sales"
-                ctaGold
-                onCta={() => navigate("/auth")}
-              />
+              <TierCard name="Scale" badge="MOST POPULAR" subtitle="For growing infrastructure teams" priceLabel="Contact us for pricing" highlighted inheritLabel="Launch" features={["Up to 25 governed agents", "3 environments", "Unlimited custom policies", "AI-powered policy conflict detection", "Dynamic agent trust scoring", "Multi-step approval chains", "Webhook integrations (Slack, PagerDuty, Datadog)", "SOC2 + ISO 27001 report templates", "Priority support", "Dedicated onboarding"]} ctaLabel="Talk to Sales" ctaGold onCta={() => setCtaOpen(true)} />
             </FadeIn>
             <FadeIn delay={200}>
-              <TierCard
-                name="Enterprise"
-                subtitle="For organizations governing at scale"
-                priceLabel="Annual contract"
-                inheritLabel="Scale"
-                features={[
-                  "Unlimited governed agents",
-                  "Unlimited environments",
-                  "Custom compliance report templates",
-                  "Custom dashboard configurations",
-                  "Intent templates library",
-                  "SSO / SAML integration",
-                  "Dedicated customer success manager",
-                  "SLA guarantees (99.9% uptime)",
-                  "Custom integrations",
-                  "On-premise deployment option",
-                ]}
-                ctaLabel="Contact Enterprise Sales"
-                onCta={() => navigate("/auth")}
-              />
+              <TierCard name="Enterprise" subtitle="For organizations governing at scale" priceLabel="Annual contract" inheritLabel="Scale" features={["Unlimited governed agents", "Unlimited environments", "Custom compliance report templates", "Custom dashboard configurations", "Intent templates library", "SSO / SAML integration", "Dedicated customer success manager", "SLA guarantees (99.9% uptime)", "Custom integrations", "On-premise deployment option"]} ctaLabel="Contact Enterprise Sales" onCta={() => setCtaOpen(true)} />
             </FadeIn>
           </div>
         </div>
@@ -496,10 +381,10 @@ export default function Pricing() {
           </FadeIn>
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-4 mt-10">
-              <Button size="lg" onClick={() => navigate("/auth")} className="gap-2 glow-primary">
+              <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Schedule a Call <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/auth")}>
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
                 Request Beta Access
               </Button>
             </div>
@@ -508,28 +393,7 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* ═══ FOOTER ═══ */}
-      <footer className="border-t border-border/50 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
-              <Shield className="h-3 w-3 text-primary-foreground" />
-            </div>
-            <span className="text-sm font-bold">IntentOS</span>
-          </div>
-          <div className="flex items-center gap-6">
-            {[
-              { label: "Privacy", path: "/privacy" },
-              { label: "Terms", path: "/terms" },
-              { label: "Security", path: "/security" },
-              { label: "Status", path: "#" },
-            ].map(item => (
-              <a key={item.label} href={item.path} className="text-xs text-muted-foreground hover:text-foreground transition-colors">{item.label}</a>
-            ))}
-          </div>
-          <p className="text-xs text-muted-foreground">© 2026</p>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

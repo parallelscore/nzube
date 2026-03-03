@@ -5,29 +5,71 @@ import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/StatusBadge";
-import { GitPullRequest, CheckCircle, AlertTriangle, Clock, ShieldAlert } from "lucide-react";
+import { GitPullRequest, CheckCircle, AlertTriangle, Clock, ShieldAlert, ShieldCheck } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import type { Database } from "@/integrations/supabase/types";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, differenceInDays } from "date-fns";
 
 type ChangeRequest = Database["public"]["Tables"]["change_requests"]["Row"];
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
+type PolicyEvaluation = Database["public"]["Tables"]["policy_evaluations"]["Row"] & {
+  policies?: { tier: string } | null;
+};
+
+function ComplianceSummary({ changeRequests, evaluations }: { changeRequests: ChangeRequest[]; evaluations: PolicyEvaluation[] }) {
+  const violationDates = changeRequests
+    .filter(cr => cr.status === "blocked" || cr.status === "rejected")
+    .map(cr => new Date(cr.created_at))
+    .sort((a, b) => b.getTime() - a.getTime());
+  const daysSinceViolation = violationDates.length > 0
+    ? differenceInDays(new Date(), violationDates[0])
+    : null;
+
+  const safetyEvals = evaluations.filter(e => e.policies?.tier === "safety");
+  const complianceEvals = evaluations.filter(e => e.policies?.tier === "compliance");
+  const safetyRate = safetyEvals.length > 0
+    ? Math.round((safetyEvals.filter(e => e.result === "pass").length / safetyEvals.length) * 100)
+    : 100;
+  const complianceRate = complianceEvals.length > 0
+    ? Math.round((complianceEvals.filter(e => e.result === "pass").length / complianceEvals.length) * 100)
+    : 100;
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="text-center p-4 rounded-lg bg-secondary">
+        <p className="text-3xl font-bold text-foreground">{daysSinceViolation !== null ? daysSinceViolation : "∞"}</p>
+        <p className="text-xs text-muted-foreground mt-1">Days since last violation</p>
+      </div>
+      <div className="text-center p-4 rounded-lg bg-secondary">
+        <p className="text-3xl font-bold text-foreground">{safetyRate}%</p>
+        <p className="text-xs text-muted-foreground mt-1">Tier 1 (Safety) adherence</p>
+      </div>
+      <div className="text-center p-4 rounded-lg bg-secondary">
+        <p className="text-3xl font-bold text-foreground">{complianceRate}%</p>
+        <p className="text-xs text-muted-foreground mt-1">Tier 2 (Compliance) adherence</p>
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
   const [policies, setPolicies] = useState<Policy[]>([]);
+  const [evaluations, setEvaluations] = useState<PolicyEvaluation[]>([]);
   const [loading, setLoading] = useState(true);
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {
-      const [crRes, polRes] = await Promise.all([
+      const [crRes, polRes, evalRes] = await Promise.all([
         supabase.from("change_requests").select("*").order("created_at", { ascending: false }),
         supabase.from("policies").select("*"),
+        supabase.from("policy_evaluations").select("*, policies(tier)"),
       ]);
       setChangeRequests(crRes.data || []);
       setPolicies(polRes.data || []);
+      setEvaluations((evalRes.data as PolicyEvaluation[]) || []);
       setLoading(false);
     };
     fetchData();
@@ -203,6 +245,19 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Compliance Summary */}
+      <Card className="bg-card border-border">
+        <CardHeader>
+          <CardTitle className="text-foreground text-base flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-primary" />
+            Compliance Summary
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ComplianceSummary changeRequests={changeRequests} evaluations={evaluations} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

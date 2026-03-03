@@ -4,6 +4,7 @@ import {
   GitPullRequest,
   BookOpen,
   Beaker,
+  BarChart3,
   LogOut,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
@@ -28,6 +29,7 @@ const navItems = [
   { title: "Change Requests", url: "/changes", icon: GitPullRequest },
   { title: "Reasoning Ledger", url: "/ledger", icon: BookOpen },
   { title: "Simulate", url: "/simulate", icon: Beaker },
+  { title: "Reports", url: "/reports", icon: BarChart3 },
 ];
 
 export function AppSidebar() {

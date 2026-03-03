@@ -18,8 +18,16 @@ async function hmacSign(secret: string, payload: string): Promise<string> {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  // Only allow service role calls (internal use only)
+  const authHeader = req.headers.get("Authorization");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  if (!authHeader?.startsWith("Bearer ") || authHeader.replace("Bearer ", "") !== serviceRoleKey) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   try {
@@ -130,7 +138,6 @@ serve(async (req) => {
 
         if (newFailureCount >= 5) {
           updates.active = false;
-          // Log audit event for deactivation
           await supabase.from("audit_log").insert({
             action: "agent_suspended",
             actor_id: "system",
@@ -152,7 +159,7 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("dispatch-webhooks error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
+    return new Response(JSON.stringify({ error: "Internal error" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }

@@ -313,7 +313,13 @@ export default function AuditLog() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              Array.from({ length: 6 }).map((_, i) => (
+                <TableRow key={i} className="border-border">
+                  {Array.from({ length: 6 }).map((_, j) => (
+                    <TableCell key={j}><div className="h-4 bg-muted animate-pulse rounded w-full" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : !loading && entries.length === 0 ? (
               <TableRow><TableCell colSpan={6} className="p-0">
                 <EmptyState

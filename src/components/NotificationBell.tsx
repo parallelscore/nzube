@@ -32,8 +32,20 @@ export function NotificationBell() {
 
   useEffect(() => {
     fetchPending();
-    const interval = setInterval(fetchPending, 30000);
-    return () => clearInterval(interval);
+
+    // Realtime subscription for instant updates
+    const channel = supabase
+      .channel("notification-bell")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "change_requests" },
+        () => fetchPending()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const count = pending.length;

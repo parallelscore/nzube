@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { TablePagination } from "@/components/TablePagination";
+import { useTableControls } from "@/hooks/useTableControls";
+import { exportToCSV, exportToJSON } from "@/lib/export-utils";
 import { Download, ChevronDown, ChevronRight, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
@@ -37,15 +40,15 @@ export default function Ledger() {
   }, []);
 
   const exportJSON = () => {
-    const blob = new Blob([JSON.stringify(entries, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `reasoning-ledger-${format(new Date(), "yyyy-MM-dd")}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    exportToJSON(entries, "reasoning-ledger");
     toast({ title: "Exported", description: "Ledger exported as JSON" });
   };
+
+  const { search, setSearch, page, setPage, totalPages, totalFiltered, paged } = useTableControls({
+    data: entries,
+    searchFields: ["intent_summary", "final_decision", "decision_reasoning"] as (keyof LedgerEntry)[],
+    pageSize: 20,
+  });
 
   const exportPDF = async () => {
     const doc = new jsPDF({ orientation: "landscape" });
@@ -122,6 +125,17 @@ export default function Ledger() {
 
       <ContextualTip tipId="ledger_soc2" message="Tip: Export this data for your SOC2 audit evidence. Use the PDF export for formatted reports." />
 
+      <TablePagination
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by intent, decision..."
+        page={page}
+        totalPages={totalPages}
+        totalFiltered={totalFiltered}
+        totalItems={entries.length}
+        onPageChange={setPage}
+      />
+
       <Card className="bg-card border-border">
         <Table>
           <TableHeader>
@@ -138,11 +152,17 @@ export default function Ledger() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">Loading...</TableCell></TableRow>
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i} className="border-border">
+                  {Array.from({ length: 8 }).map((_, j) => (
+                    <TableCell key={j}><div className="h-4 bg-muted animate-pulse rounded w-full" /></TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : entries.length === 0 ? (
               <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No ledger entries yet</TableCell></TableRow>
             ) : (
-              entries.map((entry) => {
+              paged.map((entry) => {
                 const isOpen = expandedId === entry.id;
                 return (
                   <Collapsible key={entry.id} open={isOpen} onOpenChange={() => setExpandedId(isOpen ? null : entry.id)} asChild>

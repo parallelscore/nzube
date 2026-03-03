@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { CheckCircle, Loader2 } from "lucide-react";
+import { waitlistSchema } from "@/lib/validation-schemas";
 
 interface RequestAccessModalProps {
   open: boolean;
@@ -33,38 +34,47 @@ export function RequestAccessModal({ open, onOpenChange }: RequestAccessModalPro
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setFieldErrors({});
 
-    if (!fullName.trim() || !workEmail.trim() || !company.trim() || !role || !agentCount) {
-      setError("All fields are required.");
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(workEmail.trim())) {
-      setError("Please enter a valid email address.");
+    const result = waitlistSchema.safeParse({ fullName, workEmail, company, role, agentCount });
+    if (!result.success) {
+      const errs: Record<string, string> = {};
+      result.error.errors.forEach((err) => {
+        if (err.path[0]) errs[err.path[0] as string] = err.message;
+      });
+      setFieldErrors(errs);
       return;
     }
 
     setLoading(true);
-    const { error: insertError } = await supabase.from("waitlist" as any).insert({
-      full_name: fullName.trim().slice(0, 100),
-      work_email: workEmail.trim().slice(0, 255),
-      company: company.trim().slice(0, 100),
-      role: role.slice(0, 50),
-      agent_count: agentCount.slice(0, 10),
-    } as any);
+    try {
+      const resp = await supabase.functions.invoke("waitlist-submit", {
+        body: {
+          full_name: fullName.trim(),
+          work_email: workEmail.trim(),
+          company: company.trim(),
+          role,
+          agent_count: agentCount,
+        },
+      });
 
-    setLoading(false);
-
-    if (insertError) {
+      if (resp.error || resp.data?.error) {
+        setError(resp.data?.error || "Something went wrong. Please try again.");
+        setLoading(false);
+        return;
+      }
+    } catch {
       setError("Something went wrong. Please try again.");
+      setLoading(false);
       return;
     }
 
+    setLoading(false);
     setSuccess(true);
   };
 
@@ -118,6 +128,7 @@ export function RequestAccessModal({ open, onOpenChange }: RequestAccessModalPro
                   placeholder="Jane Smith"
                   maxLength={100}
                 />
+                {fieldErrors.fullName && <p className="text-xs text-destructive">{fieldErrors.fullName}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="workEmail">Work Email</Label>
@@ -129,6 +140,7 @@ export function RequestAccessModal({ open, onOpenChange }: RequestAccessModalPro
                   placeholder="jane@company.com"
                   maxLength={255}
                 />
+                {fieldErrors.workEmail && <p className="text-xs text-destructive">{fieldErrors.workEmail}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="company">Company</Label>
@@ -139,6 +151,7 @@ export function RequestAccessModal({ open, onOpenChange }: RequestAccessModalPro
                   placeholder="Acme Inc."
                   maxLength={100}
                 />
+                {fieldErrors.company && <p className="text-xs text-destructive">{fieldErrors.company}</p>}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>

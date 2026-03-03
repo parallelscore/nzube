@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { EnvironmentProvider } from "@/hooks/useEnvironment";
 import { AppLayout } from "@/components/AppLayout";
 import Auth from "./pages/Auth";
+import Setup from "./pages/Setup";
 import Dashboard from "./pages/Dashboard";
 import Policies from "./pages/Policies";
 import ChangeRequests from "./pages/ChangeRequests";
@@ -20,6 +21,7 @@ import AuditLog from "./pages/AuditLog";
 import Environments from "./pages/Environments";
 import ApprovalChains from "./pages/ApprovalChains";
 import Webhooks from "./pages/Webhooks";
+import GettingStarted from "./pages/GettingStarted";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +42,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/auth" element={session ? <Navigate to="/dashboard" replace /> : <Auth />} />
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/policies" element={<ProtectedRoute><Policies /></ProtectedRoute>} />
       <Route path="/changes" element={<ProtectedRoute><ChangeRequests /></ProtectedRoute>} />
@@ -53,6 +56,7 @@ function AppRoutes() {
       <Route path="/environments" element={<ProtectedRoute><Environments /></ProtectedRoute>} />
       <Route path="/approval-chains" element={<ProtectedRoute><ApprovalChains /></ProtectedRoute>} />
       <Route path="/webhooks" element={<ProtectedRoute><Webhooks /></ProtectedRoute>} />
+      <Route path="/getting-started" element={<ProtectedRoute><GettingStarted /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

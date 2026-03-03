@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ContextualTip } from "@/components/ContextualTip";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
@@ -288,7 +289,10 @@ export default function Simulate() {
         <p className="text-sm text-muted-foreground">Test what would happen if an AI agent submitted an infrastructure change</p>
       </div>
 
+      <ContextualTip tipId="simulate_sandbox" message="Tip: This is a safe sandbox. Nothing gets executed — simulations only evaluate against your policies." />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
         <Card className="bg-card border-border">
           <CardHeader>
             <CardTitle className="text-base text-foreground">Change Configuration</CardTitle>

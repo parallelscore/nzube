@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { ContextualTip } from "@/components/ContextualTip";
 import { supabase } from "@/integrations/supabase/client";
 import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
@@ -615,6 +616,8 @@ export default function Agents() {
           </Button>
         )}
       </div>
+
+      <ContextualTip tipId="agent_trust" message="Tip: New agents start with a trust score of 50. It adjusts automatically based on behavior — approved actions increase it, violations decrease it." />
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

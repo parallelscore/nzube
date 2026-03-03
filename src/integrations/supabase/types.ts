@@ -569,6 +569,42 @@ export type Database = {
           },
         ]
       }
+      setup_status: {
+        Row: {
+          created_at: string
+          dismissed_tips: Json
+          id: string
+          onboarding_completed: boolean
+          org_id: string
+          setup_progress_dismissed: boolean
+          steps_completed: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dismissed_tips?: Json
+          id?: string
+          onboarding_completed?: boolean
+          org_id?: string
+          setup_progress_dismissed?: boolean
+          steps_completed?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dismissed_tips?: Json
+          id?: string
+          onboarding_completed?: boolean
+          org_id?: string
+          setup_progress_dismissed?: boolean
+          steps_completed?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           can_approve: boolean

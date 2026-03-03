@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ContextualTip } from "@/components/ContextualTip";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -118,6 +119,8 @@ export default function Ledger() {
           </Button>
         </div>
       </div>
+
+      <ContextualTip tipId="ledger_soc2" message="Tip: Export this data for your SOC2 audit evidence. Use the PDF export for formatted reports." />
 
       <Card className="bg-card border-border">
         <Table>

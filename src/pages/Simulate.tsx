@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -121,6 +122,7 @@ export default function Simulate() {
       setProgressText("Evaluation complete!");
       setAiEvals(data.evaluations);
       setAiDecision(data.decision);
+      await logAuditEvent({ action: "simulation_run", resourceType: "simulation", details: { title, resourceType, policiesEvaluated: data.evaluations?.length, decision: data.decision?.decision, riskLevel: data.decision?.risk_level } });
     } catch (e) {
       clearInterval(progressInterval);
       console.error("AI eval failed, falling back:", e);

@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -229,12 +230,20 @@ export default function Policies() {
 
   const handleSave = async (data: PolicyInsert) => {
     if (editingPolicy) {
+      const previousState = { name: editingPolicy.name, tier: editingPolicy.tier, severity: editingPolicy.severity, status: editingPolicy.status, tags: editingPolicy.tags };
       const { error } = await supabase.from("policies").update(data).eq("id", editingPolicy.id);
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      const isStatusChange = data.status !== editingPolicy.status;
+      if (isStatusChange) {
+        await logAuditEvent({ action: data.status === "active" ? "policy_activated" : "policy_deactivated", resourceType: "policy", resourceId: editingPolicy.id, details: { name: data.name }, previousState, newState: { name: data.name, tier: data.tier, severity: data.severity, status: data.status, tags: data.tags } });
+      } else {
+        await logAuditEvent({ action: "policy_updated", resourceType: "policy", resourceId: editingPolicy.id, details: { name: data.name }, previousState, newState: { name: data.name, tier: data.tier, severity: data.severity, status: data.status, tags: data.tags } });
+      }
       toast({ title: "Policy updated" });
     } else {
-      const { error } = await supabase.from("policies").insert({ ...data, created_by: user?.id });
+      const { data: created, error } = await supabase.from("policies").insert({ ...data, created_by: user?.id }).select().single();
       if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+      await logAuditEvent({ action: "policy_created", resourceType: "policy", resourceId: created?.id, details: { name: data.name, tier: data.tier, severity: data.severity }, newState: { name: data.name, tier: data.tier, severity: data.severity, status: data.status, tags: data.tags } });
       toast({ title: "Policy created" });
     }
     setDialogOpen(false);

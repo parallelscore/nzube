@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -124,7 +125,7 @@ export function AIPolicyDialog({
   };
 
   const handleSave = async () => {
-    const { error } = await supabase.from("policies").insert({
+    const { data: created, error } = await supabase.from("policies").insert({
       name,
       description,
       tier,
@@ -133,13 +134,14 @@ export function AIPolicyDialog({
       tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
       rule_logic: { resource_type: resourceType, condition, operator, value: ruleValue },
       created_by: user?.id,
-    });
+    }).select().single();
 
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
       return;
     }
 
+    await logAuditEvent({ action: "policy_created", resourceType: "policy", resourceId: created?.id, details: { name, tier, severity, source: "ai", prompt }, newState: { name, tier, severity, status, tags: tagsInput } });
     toast({ title: "Policy created via AI" });
     handleClose(false);
     onSaved();

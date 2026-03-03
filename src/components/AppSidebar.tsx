@@ -8,6 +8,7 @@ import {
   BarChart3,
   Plug,
   FileCode2,
+  ScrollText,
   LogOut,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
@@ -32,6 +33,7 @@ const navItems = [
   { title: "Change Requests", url: "/changes", icon: GitPullRequest },
   { title: "Agent Registry", url: "/agents", icon: Bot },
   { title: "Reasoning Ledger", url: "/ledger", icon: BookOpen },
+  { title: "Audit Log", url: "/audit", icon: ScrollText },
   { title: "Simulate", url: "/simulate", icon: Beaker },
   { title: "Reports", url: "/reports", icon: BarChart3 },
   { title: "Integrations", url: "/integrations", icon: Plug },

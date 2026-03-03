@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { logAuditEvent } from "@/lib/audit";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -136,6 +137,7 @@ function RegisterAgentModal({
       return;
     }
 
+    await logAuditEvent({ action: "agent_registered", resourceType: "agent", details: { name, owner, trustLevel, authorizedResources: resources } });
     setGeneratedKey(apiKey);
     setSaving(false);
     onSaved();
@@ -283,6 +285,7 @@ function AgentDetailPanel({
     const newStatus = agent.status === "suspended" ? "active" : "suspended";
     const { error } = await supabase.from("agents").update({ status: newStatus } as any).eq("id", agent.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    await logAuditEvent({ action: "agent_suspended", resourceType: "agent", resourceId: agent.id, details: { name: agent.name, newStatus }, previousState: { status: agent.status }, newState: { status: newStatus } });
     toast({ title: newStatus === "suspended" ? "Agent suspended" : "Agent reactivated" });
     onRefresh();
   };
@@ -290,6 +293,7 @@ function AgentDetailPanel({
   const handleTrustChange = async (level: string) => {
     const { error } = await supabase.from("agents").update({ trust_level: level } as any).eq("id", agent.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    await logAuditEvent({ action: "agent_trust_changed", resourceType: "agent", resourceId: agent.id, details: { name: agent.name, from: agent.trust_level, to: level }, previousState: { trust_level: agent.trust_level }, newState: { trust_level: level } });
     toast({ title: `Trust level set to ${level}` });
     onRefresh();
   };
@@ -302,6 +306,7 @@ function AgentDetailPanel({
 
     const { error } = await supabase.from("agents").update({ api_key_hash: hashHex } as any).eq("id", agent.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    await logAuditEvent({ action: "agent_key_regenerated", resourceType: "agent", resourceId: agent.id, details: { name: agent.name } });
     navigator.clipboard.writeText(apiKey);
     toast({ title: "New API key generated and copied to clipboard. Save it now!" });
     onRefresh();

@@ -1,10 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const ALLOWED_ORIGINS = [
+  'https://intentos.lovable.app',
+  'https://id-preview--19dca20f-66af-4d3b-8f96-f9a2df8c75e5.lovable.app',
+  'http://localhost:5173',
+  'http://localhost:8080',
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') || '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  };
+}
 
 // Strip HTML tags and control characters from input
 function sanitize(input: string): string {
@@ -20,6 +30,7 @@ function isSafeText(input: string): boolean {
 }
 
 serve(async (req: Request) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -27,7 +38,6 @@ serve(async (req: Request) => {
   try {
     const { full_name, work_email, company, role, agent_count } = await req.json();
 
-    // Input validation
     if (!full_name || !work_email || !company || !role || !agent_count) {
       return new Response(JSON.stringify({ error: "All fields are required" }), {
         status: 400,
@@ -43,14 +53,12 @@ serve(async (req: Request) => {
       });
     }
 
-    // Sanitize all inputs
     const cleanName = sanitize(full_name).slice(0, 100);
     const cleanEmail = sanitize(work_email).toLowerCase().slice(0, 255);
     const cleanCompany = sanitize(company).slice(0, 100);
     const cleanRole = sanitize(role).slice(0, 50);
     const cleanAgentCount = sanitize(agent_count).slice(0, 10);
 
-    // Validate safe characters
     if (!isSafeText(cleanName) || !isSafeText(cleanCompany)) {
       return new Response(JSON.stringify({ error: "Invalid characters in input" }), {
         status: 400,
@@ -58,7 +66,6 @@ serve(async (req: Request) => {
       });
     }
 
-    // Rate limiting: check recent submissions from same email
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -78,7 +85,6 @@ serve(async (req: Request) => {
       });
     }
 
-    // Global rate limiting (max 50 submissions per hour)
     const { count: totalRecent } = await supabase
       .from("waitlist")
       .select("*", { count: "exact", head: true })

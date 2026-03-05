@@ -1,10 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const ALLOWED_ORIGINS = [
+  'https://intentos.lovable.app',
+  'https://id-preview--19dca20f-66af-4d3b-8f96-f9a2df8c75e5.lovable.app',
+  'http://localhost:5173',
+  'http://localhost:8080',
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') || '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  };
+}
 
 const VALID_RESOURCE_TYPES = [
   "ec2_instance", "s3_bucket", "rds_instance", "security_group",
@@ -16,17 +26,25 @@ const EVAL_SYSTEM = `You are a cloud infrastructure governance evaluator. You wi
 Respond with ONLY valid JSON, no markdown, no preamble:
 {
   "result": "pass" or "fail" or "warning",
-  "reasoning": "2-3 sentence explanation of why this passed, failed, or triggered a warning.",
-  "remediation": "If fail or warning, provide a 1-sentence suggestion. If pass, set to null."
-}`;
+  "reasoning": "2-3 sentence explanation of why this passed, failed, or triggered a warning. Be specific about which fields in the proposed config caused the result. Reference the actual values.",
+  "remediation": "If fail or warning, provide a 1-sentence suggestion for how to fix the issue. If pass, set to null."
+}
 
-const DECISION_SYSTEM = `You are a governance decision engine. Based on policy evaluation results, make a final routing decision.
+Evaluation guidelines:
+- "pass": The proposed change fully complies with the policy
+- "fail": The proposed change clearly violates the policy
+- "warning": The proposed change might violate the policy depending on context, or partially complies
+- Be pragmatic. A security group allowing 0.0.0.0/0 on port 443 for a load balancer is different from allowing it on port 22.
+- Consider the resource type context when evaluating.`;
+
+const DECISION_SYSTEM = `You are a governance decision engine. Based on the following policy evaluation results, make a final routing decision for this infrastructure change request.
 
 Respond with ONLY valid JSON:
 {
   "risk_level": "low" or "medium" or "high",
   "decision": "auto_approve" or "flag_for_review" or "block",
-  "reasoning": "3-4 sentence summary explaining the overall assessment."
+  "reasoning": "3-4 sentence summary explaining the overall assessment. Mention the most important policy results that drove the decision.",
+  "key_concerns": ["list", "of", "top", "concerns"] or []
 }
 
 Decision rules:
@@ -51,10 +69,17 @@ async function callAI(apiKey: string, systemPrompt: string, userMessage: string)
       ],
     }),
   });
-  if (!resp.ok) throw new Error(`AI gateway ${resp.status}`);
+
+  if (!resp.ok) {
+    const t = await resp.text();
+    console.error("AI error:", resp.status, t);
+    throw new Error(`AI gateway ${resp.status}`);
+  }
+
   const data = await resp.json();
   const raw = data.choices?.[0]?.message?.content || "";
-  return JSON.parse(raw.replace(/```json?\s*/g, "").replace(/```/g, "").trim());
+  const cleaned = raw.replace(/```json?\s*/g, "").replace(/```/g, "").trim();
+  return JSON.parse(cleaned);
 }
 
 async function hashKey(key: string): Promise<string> {
@@ -65,6 +90,7 @@ async function hashKey(key: string): Promise<string> {
 }
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   if (req.method !== "POST") {
@@ -206,7 +232,6 @@ serve(async (req) => {
 
     if (LOVABLE_API_KEY && activePolicies.length > 0) {
       try {
-        // Evaluate each policy concurrently
         const evalPromises = activePolicies.map(async (policy: any) => {
           const rl = policy.rule_logic || {};
           const userMsg = `Policy: ${policy.name} - ${policy.description || "No description"}. Rule: ${rl.resource_type || "any"} ${rl.condition || ""} ${rl.operator || ""} ${rl.value || ""}. Proposed Change: ${body.title} - ${body.description || ""}. Resource Type: ${body.resource_type}. Proposed Configuration: ${JSON.stringify(body.proposed_config)}`;
@@ -237,7 +262,6 @@ serve(async (req) => {
 
         evaluations = await Promise.all(evalPromises);
 
-        // Get final decision from AI
         const evalSummary = evaluations.map(
           (e: any) => `- ${e.policyName} (${e.tier}/${e.severity}): ${e.result} — ${e.reasoning}`
         ).join("\n");
@@ -297,7 +321,6 @@ serve(async (req) => {
       status = "pending_review";
     }
 
-    // Update the change request with final status and risk
     await supabase.from("change_requests")
       .update({ status, risk_level: riskLevel })
       .eq("id", cr.id);
@@ -383,7 +406,6 @@ serve(async (req) => {
     if (status === "auto_approved" && failCount === 0) {
       trustEvents.push({ delta: 1, reason: "Auto-approved change (no violations)", timestamp: now });
     } else if (status === "auto_approved" || status === "pending_review") {
-      // approved path
       if (failCount === 0) {
         trustEvents.push({ delta: 2, reason: `Change request approved: ${body.title}`, timestamp: now });
       }
@@ -392,7 +414,6 @@ serve(async (req) => {
       trustEvents.push({ delta: -5, reason: `Blocked request: ${body.title}`, timestamp: now });
     }
 
-    // Per-evaluation scoring
     for (const ev of evaluations) {
       if (ev.result === "warning") {
         trustEvents.push({ delta: -1, reason: `Policy warning: ${ev.policyName}`, timestamp: now });
@@ -403,7 +424,6 @@ serve(async (req) => {
       }
     }
 
-    // Call trust scoring function
     if (trustEvents.length > 0) {
       try {
         await fetch(`${supabaseUrl}/functions/v1/update-trust-score`, {
@@ -455,7 +475,6 @@ serve(async (req) => {
       }
     }
 
-    // Also dispatch violation events
     if (failCount > 0) {
       try {
         await fetch(`${supabaseUrl}/functions/v1/dispatch-webhooks`, {

@@ -1,10 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const ALLOWED_ORIGINS = [
+  'https://intentos.lovable.app',
+  'https://id-preview--19dca20f-66af-4d3b-8f96-f9a2df8c75e5.lovable.app',
+  'http://localhost:5173',
+  'http://localhost:8080',
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') || '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  };
+}
 
 const policyTemplates = [
   { name: "No Public S3 Buckets", description: "S3 buckets must not have public access enabled.", tier: "safety", severity: "critical", status: "active", tags: ["SOC2", "AWS", "S3"], rule_logic: { resource_type: "s3_bucket", condition: "must_not_be_public", operator: "equals", value: "true" } },
@@ -37,6 +47,7 @@ const sampleCRs = [
 ];
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -52,7 +63,6 @@ serve(async (req) => {
   const token = authHeader.replace("Bearer ", "");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-  // Allow service role or authenticated user
   let authenticated = false;
   if (token === serviceRoleKey) {
     authenticated = true;
@@ -78,7 +88,6 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Check if already seeded
     const { count } = await supabase.from('policies').select('*', { count: 'exact', head: true });
     if (count && count > 0) {
       return new Response(JSON.stringify({ message: 'Already seeded', policies: count }), {
@@ -86,15 +95,12 @@ serve(async (req) => {
       });
     }
 
-    // Insert policies
     const { data: policies, error: pErr } = await supabase.from('policies').insert(policyTemplates).select();
     if (pErr) throw pErr;
 
-    // Insert change requests
     const { data: crs, error: crErr } = await supabase.from('change_requests').insert(sampleCRs).select();
     if (crErr) throw crErr;
 
-    // Generate policy evaluations and ledger entries for each CR
     const evaluations: any[] = [];
     const ledgerEntries: any[] = [];
 

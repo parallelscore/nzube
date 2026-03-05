@@ -1,10 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+const ALLOWED_ORIGINS = [
+  'https://intentos.lovable.app',
+  'https://id-preview--19dca20f-66af-4d3b-8f96-f9a2df8c75e5.lovable.app',
+  'http://localhost:5173',
+  'http://localhost:8080',
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get('origin') || '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  };
+}
 
 const EVAL_SYSTEM = `You are a cloud infrastructure governance evaluator. You will receive a proposed infrastructure change and a governance policy. Evaluate whether the proposed change complies with the policy.
 
@@ -75,13 +85,11 @@ async function authenticateCaller(req: Request): Promise<{ authenticated: boolea
 
   const token = authHeader.replace("Bearer ", "");
 
-  // Check if it's the service role key (internal calls from other edge functions)
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (token === serviceRoleKey) {
     return { authenticated: true, userId: "service_role" };
   }
 
-  // Validate JWT for user calls
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_ANON_KEY")!,
@@ -97,9 +105,9 @@ async function authenticateCaller(req: Request): Promise<{ authenticated: boolea
 }
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  // Authenticate caller
   const auth = await authenticateCaller(req);
   if (!auth.authenticated) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -114,7 +122,6 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    // Evaluate each policy concurrently
     const evalPromises = policies.map(async (policy: any) => {
       const rl = policy.rule_logic || {};
       const userMsg = `Policy: ${policy.name} - ${policy.description || "No description"}. Rule: ${rl.resource_type || "any"} ${rl.condition || ""} ${rl.operator || ""} ${rl.value || ""}. Proposed Change: ${change.title} - ${change.description || ""}. Resource Type: ${change.resource_type}. Proposed Configuration: ${JSON.stringify(change.proposed_config)}`;
@@ -146,7 +153,6 @@ serve(async (req) => {
 
     const evaluations = await Promise.all(evalPromises);
 
-    // Generate final decision
     const evalSummary = evaluations.map(
       (e: any) => `- ${e.policyName} (${e.tier}/${e.severity}): ${e.result} — ${e.reasoning}`
     ).join("\n");

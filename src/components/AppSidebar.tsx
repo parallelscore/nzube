@@ -16,6 +16,7 @@ import {
   Webhook,
   HelpCircle,
   LayoutTemplate,
+  Eye,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -43,6 +44,7 @@ const navItems = [
   { title: "Reasoning Ledger", url: "/ledger", icon: BookOpen },
   { title: "Audit Log", url: "/audit", icon: ScrollText },
   { title: "Reports", url: "/reports", icon: BarChart3 },
+  { title: "Shadow Digest", url: "/shadow-digest", icon: Eye },
   { title: "Simulate", url: "/simulate", icon: Beaker },
   { title: "Integrations", url: "/integrations", icon: Plug },
   { title: "API Docs", url: "/docs", icon: FileCode2 },

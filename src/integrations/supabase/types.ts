@@ -451,6 +451,33 @@ export type Database = {
           },
         ]
       }
+      digest_recipients: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          email: string
+          id: string
+          name: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email: string
+          id?: string
+          name?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          id?: string
+          name?: string | null
+        }
+        Relationships: []
+      }
       environments: {
         Row: {
           auto_approve_enabled: boolean
@@ -771,6 +798,45 @@ export type Database = {
           steps_completed?: Json
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      shadow_digests: {
+        Row: {
+          generated_at: string
+          generated_by: string | null
+          id: string
+          period_end: string
+          period_start: string
+          recipient_count: number
+          summary: Json
+          total_shadow_violations: number
+          total_would_have_blocked: number
+          trigger_type: string
+        }
+        Insert: {
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          period_end: string
+          period_start: string
+          recipient_count?: number
+          summary?: Json
+          total_shadow_violations?: number
+          total_would_have_blocked?: number
+          trigger_type?: string
+        }
+        Update: {
+          generated_at?: string
+          generated_by?: string | null
+          id?: string
+          period_end?: string
+          period_start?: string
+          recipient_count?: number
+          summary?: Json
+          total_shadow_violations?: number
+          total_would_have_blocked?: number
+          trigger_type?: string
         }
         Relationships: []
       }

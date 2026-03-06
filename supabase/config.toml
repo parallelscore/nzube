@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.dispatch-webhooks]
 verify_jwt = false
+
+[functions.shadow-digest]
+verify_jwt = false

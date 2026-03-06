@@ -1,4 +1,5 @@
-import { Shield, ArrowLeft, Lock, Server, Eye, FileCheck, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Lock, Server, Eye, FileCheck, ShieldCheck, AlertTriangle } from "lucide-react";
+import { NzubeLogo } from "@/components/NzubeLogo";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
@@ -22,9 +23,7 @@ export default function Security() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Shield className="h-4 w-4 text-primary-foreground" />
-            </div>
+            <NzubeLogo size={32} />
             <span className="text-lg font-bold tracking-tight">Nzube</span>
           </div>
         </div>

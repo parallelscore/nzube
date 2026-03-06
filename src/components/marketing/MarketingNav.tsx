@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Shield, ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
+import { NzubeLogo } from "@/components/NzubeLogo";
 import { Button } from "@/components/ui/button";
 import { RequestAccessModal } from "./RequestAccessModal";
 
@@ -24,9 +25,7 @@ export function MarketingNav() {
       <nav className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <a href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-              <Shield className="h-4 w-4 text-primary-foreground" />
-            </div>
+            <NzubeLogo size={32} />
             <span className="text-lg font-bold tracking-tight">Nzube</span>
           </a>
           <div className="hidden md:flex items-center gap-8">
@@ -60,9 +59,7 @@ export function MarketingNav() {
         <div className="fixed inset-0 z-[60] bg-background flex flex-col">
           <div className="flex items-center justify-between px-6 h-16 border-b border-border/50">
             <a href="/" className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-                <Shield className="h-4 w-4 text-primary-foreground" />
-              </div>
+              <NzubeLogo size={32} />
               <span className="text-lg font-bold tracking-tight">Nzube</span>
             </a>
             <button

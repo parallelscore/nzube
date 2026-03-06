@@ -217,7 +217,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 
 const faqs = [
   { q: "Why price per agent instead of per seat?", a: "Because the number of humans on your team doesn't change your governance complexity — the number of AI agents does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the governance surface area that matters." },
-  { q: "What counts as a 'governed agent'?", a: "Any AI agent, bot, or automated pipeline registered in IntentOS that submits change requests through the governance API. Each unique agent identity counts as one governed agent. Internal tools that don't submit changes through IntentOS don't count." },
+  { q: "What counts as a 'governed agent'?", a: "Any AI agent, bot, or automated pipeline registered in Nzube that submits change requests through the governance API. Each unique agent identity counts as one governed agent. Internal tools that don't submit changes through Nzube don't count." },
   { q: "Do read-only users cost extra?", a: "No. Compliance officers, auditors, executives, and anyone who needs to view dashboards, reports, and audit trails gets access at no additional cost. You only pay for agents and governance capacity — never for viewers." },
   { q: "What happens if I exceed my agent limit?", a: "We'll notify you when you're approaching your limit. You can upgrade your plan anytime. We'll never cut off governance for existing agents — that would defeat the purpose. We'll work with you to right-size your plan." },
   { q: "Is there a free trial?", a: "We offer a 30-day proof-of-value pilot with full Scale-tier access. You'll work with our team to configure policies, register agents, and run governance in shadow mode — evaluating everything without blocking anything — so you can see the value before committing." },
@@ -249,7 +249,7 @@ export default function Pricing() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              IntentOS is priced per governed agent — not per seat. As your AI footprint grows,
+              Nzube is priced per governed agent — not per seat. As your AI footprint grows,
               your governance grows with it. No per-user fees. No surprises.
             </p>
           </FadeIn>
@@ -272,7 +272,7 @@ export default function Pricing() {
 
           <FadeIn delay={100}>
             <div className="flex flex-wrap gap-6 mt-12">
-              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of AI agents registered in IntentOS. Each agent gets full governance: policy evaluation, trust scoring, reasoning traces, and audit logging." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
+              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of AI agents registered in Nzube. Each agent gets full governance: policy evaluation, trust scoring, reasoning traces, and audit logging." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
               <ModelCard icon={ShieldCheck} title="Policy Evaluations" desc="Each time an agent submits a change request, IntentOS evaluates it against your active policy set. High-volume teams get volume pricing on evaluations." tag="USAGE-BASED COMPONENT" />
               <ModelCard icon={Layers} title="Environments & Teams" desc="Add environments (production, staging, dev) and configure team-based approval chains. Core environments included — additional environments available as your org scales." tag="SCALES WITH COMPLEXITY" />
             </div>
@@ -376,7 +376,7 @@ export default function Pricing() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Book a 20-minute call. We'll map IntentOS to your agent footprint and recommend the right starting point.
+              Book a 20-minute call. We'll map Nzube to your agent footprint and recommend the right starting point.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

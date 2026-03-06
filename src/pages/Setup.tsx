@@ -246,7 +246,7 @@ export default function Setup() {
               <div className="space-y-3">
                 <h1 className="text-3xl font-bold text-foreground">Let's set up your governance layer</h1>
                 <p className="text-muted-foreground max-w-lg mx-auto">
-                  IntentOS will help you govern every AI agent action with policies, approvals, and audit trails. This takes about 5 minutes.
+                  Nzube will help you govern every AI agent action with policies, approvals, and audit trails. This takes about 5 minutes.
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
@@ -384,7 +384,7 @@ export default function Setup() {
               <div>
                 <h2 className="text-2xl font-bold text-foreground">Register Your First Agent</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Connect an AI agent to IntentOS. You can also skip this and do it later.
+                  Connect an AI agent to Nzube. You can also skip this and do it later.
                 </p>
               </div>
               {!agentRegistered ? (
@@ -446,7 +446,7 @@ export default function Setup() {
               <div>
                 <h2 className="text-2xl font-bold text-foreground">Run Your First Simulation</h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  See how IntentOS evaluates a change request against your policies. This example has a deliberate violation.
+                  See how Nzube evaluates a change request against your policies. This example has a deliberate violation.
                 </p>
               </div>
               <Card className="bg-card border-border">
@@ -494,7 +494,7 @@ export default function Setup() {
                         </div>
                       )}
                       <p className="text-sm text-muted-foreground">
-                        ✅ See how IntentOS caught the publicly accessible database? The reasoning trace and policy results are recorded in the audit trail.
+                        ✅ See how Nzube caught the publicly accessible database? The reasoning trace and policy results are recorded in the audit trail.
                       </p>
                     </div>
                   )}

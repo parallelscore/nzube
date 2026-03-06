@@ -16,7 +16,7 @@ export default function Terms() {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
               <Shield className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
+            <span className="text-lg font-bold tracking-tight">Nzube</span>
           </div>
         </div>
       </nav>
@@ -30,14 +30,14 @@ export default function Terms() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By accessing or using IntentOS ("the Service"), you agree to be bound by these Terms of Service. If you are using the Service on behalf of an organization, you represent that you have the authority to bind that organization to these terms.
+              By accessing or using Nzube ("the Service"), you agree to be bound by these Terms of Service. If you are using the Service on behalf of an organization, you represent that you have the authority to bind that organization to these terms.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">2. Description of Service</h2>
             <p className="text-muted-foreground leading-relaxed">
-              IntentOS provides a governance layer for autonomous infrastructure operations. The Service evaluates AI agent actions against user-defined policies, generates audit trails, and provides compliance reporting. The Service is provided on an "as-is" and "as-available" basis during the private beta period.
+              Nzube provides a governance layer for autonomous infrastructure operations. The Service evaluates AI agent actions against user-defined policies, generates audit trails, and provides compliance reporting. The Service is provided on an "as-is" and "as-available" basis during the private beta period.
             </p>
           </section>
 
@@ -67,7 +67,7 @@ export default function Terms() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">5. Intellectual Property</h2>
             <p className="text-muted-foreground leading-relaxed">
-              The Service and its original content, features, and functionality are owned by IntentOS and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws. Your policies, configurations, and data remain your property.
+              The Service and its original content, features, and functionality are owned by Nzube and are protected by international copyright, trademark, patent, trade secret, and other intellectual property laws. Your policies, configurations, and data remain your property.
             </p>
           </section>
 
@@ -81,7 +81,7 @@ export default function Terms() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">7. Limitation of Liability</h2>
             <p className="text-muted-foreground leading-relaxed">
-              To the maximum extent permitted by law, IntentOS shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill, arising out of or in connection with your use of the Service. IntentOS is a governance and evaluation layer — final responsibility for infrastructure changes remains with your organization.
+              To the maximum extent permitted by law, Nzube shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of profits, data, or goodwill, arising out of or in connection with your use of the Service. Nzube is a governance and evaluation layer — final responsibility for infrastructure changes remains with your organization.
             </p>
           </section>
 
@@ -102,7 +102,7 @@ export default function Terms() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">10. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
-              For questions about these Terms, contact us at <span className="text-foreground">legal@intentos.dev</span>.
+              For questions about these Terms, contact us at <span className="text-foreground">legal@nzube.dev</span>.
             </p>
           </section>
         </div>

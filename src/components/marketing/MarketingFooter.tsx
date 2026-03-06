@@ -8,7 +8,7 @@ export function MarketingFooter() {
           <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
             <Shield className="h-3 w-3 text-primary-foreground" />
           </div>
-          <span className="text-sm font-bold">IntentOS</span>
+          <span className="text-sm font-bold">Nzube</span>
         </a>
         <div className="flex items-center gap-6">
           {[

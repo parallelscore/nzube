@@ -81,7 +81,7 @@ function ArchitectureDiagram() {
         <div className="relative rounded-xl border border-primary/20 bg-card/30 p-6 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.15)]">
           <div className="flex items-center gap-2 mb-6">
             <Shield className="h-4 w-4 text-primary" />
-            <span className="text-xs font-mono font-bold tracking-[0.15em] text-primary">INTENTOS GOVERNANCE LAYER</span>
+            <span className="text-xs font-mono font-bold tracking-[0.15em] text-primary">NZUBE GOVERNANCE LAYER</span>
           </div>
           <div className="space-y-3">
             {modules.map((m, i) => (
@@ -303,7 +303,7 @@ export default function Product() {
 
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              IntentOS is a centralized operating system for enterprise intent. It translates human governance into
+              Nzube is a centralized operating system for enterprise intent. It translates human governance into
               machine-enforceable rules, evaluates every autonomous action before execution, and generates
               compliance-grade audit trails — automatically.
             </p>
@@ -389,7 +389,7 @@ export default function Product() {
                   <em className="not-italic text-primary">Enforce it everywhere.</em>
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Traditional policy-as-code tools force engineers to learn proprietary DSLs. IntentOS lets you
+                  Traditional policy-as-code tools force engineers to learn proprietary DSLs. Nzube lets you
                   describe policies in natural language — "No database should be publicly accessible unless tagged
                   as public-api" — and translates them into enforceable rules automatically. Ship with 15+ pre-built
                   templates for SOC2, HIPAA, and cloud security hygiene. Scope policies to specific environments,
@@ -549,7 +549,7 @@ export default function Product() {
 
           <FadeIn delay={300}>
             <p className="text-muted-foreground mt-8">
-              Don't see your stack? IntentOS exposes a REST API and outbound webhooks. Integrate with anything.{" "}
+              Don't see your stack? Nzube exposes a REST API and outbound webhooks. Integrate with anything.{" "}
               <a href="/docs" className="text-primary hover:underline font-medium">View API Docs →</a>
             </p>
           </FadeIn>
@@ -604,7 +604,7 @@ export default function Product() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              See IntentOS{" "}
+              See Nzube{" "}
               <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">in action</span>.
             </h2>
           </FadeIn>

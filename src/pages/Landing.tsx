@@ -145,12 +145,12 @@ export default function Landing() {
     {
       tag: "POLICY REGISTRY",
       title: "Write governance in English, not YAML",
-      desc: "Describe your policy in plain language. IntentOS translates it into enforceable rules that apply across every agent, every pipeline, every environment.",
+      desc: "Describe your policy in plain language. Nzube translates it into enforceable rules that apply across every agent, every pipeline, every environment.",
     },
     {
       tag: "GATEKEEPER",
       title: "Every agent action evaluated before execution",
-      desc: "AI agents submit proposed infrastructure changes. IntentOS evaluates each one against your full policy set, classifies risk, and routes automatically — approve, escalate, or block.",
+      desc: "AI agents submit proposed infrastructure changes. Nzube evaluates each one against your full policy set, classifies risk, and routes automatically — approve, escalate, or block.",
     },
     {
       tag: "REASONING LEDGER",
@@ -190,7 +190,7 @@ export default function Landing() {
 
             <FadeIn delay={200}>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                IntentOS is the governance layer for autonomous infrastructure.
+                Nzube is the governance layer for autonomous infrastructure.
                 Define what should happen. Every agent action is evaluated, traced, and controlled
                 — <span className="text-foreground font-medium">before it executes</span>.
               </p>
@@ -216,7 +216,7 @@ export default function Landing() {
                   <span className="h-2.5 w-2.5 rounded-full bg-warning/60" />
                   <span className="h-2.5 w-2.5 rounded-full bg-success/60" />
                 </div>
-                <span className="text-xs font-mono text-muted-foreground ml-2">intentos://trace/cr-0847</span>
+                <span className="text-xs font-mono text-muted-foreground ml-2">nzube://trace/cr-0847</span>
               </div>
               <div className="p-4">
                 <TraceVisualization />
@@ -274,7 +274,7 @@ export default function Landing() {
               One governance layer.<br />Every agent. Every action.
             </h2>
             <p className="text-muted-foreground mt-4 max-w-xl">
-              IntentOS sits between your AI agents and your infrastructure.
+              Nzube sits between your AI agents and your infrastructure.
               Nothing executes without being evaluated, traced, and governed.
             </p>
           </FadeIn>
@@ -380,7 +380,7 @@ export default function Landing() {
           <div className="grid sm:grid-cols-3 gap-8 mt-16">
             {[
               { step: "01", title: "Define your governance", desc: "Write policies in plain language or choose from pre-built templates. Scope them to environments, teams, and resource types.", color: "text-primary" },
-              { step: "02", title: "Agents submit through IntentOS", desc: "Every AI-initiated infrastructure change passes through the governance layer via API. Evaluation happens in under 2 seconds.", color: "text-info" },
+              { step: "02", title: "Agents submit through Nzube", desc: "Every AI-initiated infrastructure change passes through the governance layer via API. Evaluation happens in under 2 seconds.", color: "text-info" },
               { step: "03", title: "Approve, block, or escalate", desc: "Low-risk changes auto-approve. High-risk changes route to human reviewers. Every decision generates a full audit trace.", color: "text-success" },
             ].map((item, i) => (
               <FadeIn key={i} delay={i * 150}>
@@ -474,7 +474,7 @@ export default function Landing() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              IntentOS is in private beta with select infrastructure teams.
+              Nzube is in private beta with select infrastructure teams.
               Request access to see how governance-first AI actually works.
             </p>
           </FadeIn>

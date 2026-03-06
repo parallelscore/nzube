@@ -155,7 +155,7 @@ function ComplianceReportPreview() {
   return (
     <div className="rounded-xl border border-border bg-card/80 overflow-hidden">
       <div className="px-6 py-4 border-b border-border bg-secondary/30">
-        <p className="text-sm font-semibold text-foreground">IntentOS Governance Report</p>
+        <p className="text-sm font-semibold text-foreground">Nzube Governance Report</p>
         <p className="text-xs text-muted-foreground mt-0.5">SOC2 Change Management Evidence</p>
       </div>
       <div className="px-6 py-3 border-b border-border">
@@ -222,7 +222,7 @@ export default function UseCases() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              IntentOS is deployed by infrastructure teams, compliance organizations, and engineering leaders
+              Nzube is deployed by infrastructure teams, compliance organizations, and engineering leaders
               who need to govern autonomous AI at enterprise scale. Here's how they use it.
             </p>
           </FadeIn>
@@ -253,9 +253,9 @@ export default function UseCases() {
             </FadeIn>
             <FadeIn delay={200}>
               <div>
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH INTENTOS</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Every AI-initiated infrastructure change passes through IntentOS before execution. Policies like
+                  Every AI-initiated infrastructure change passes through Nzube before execution. Policies like
                   "all production databases must be encrypted" and "no security group allows unrestricted ingress"
                   are enforced automatically. Violations are blocked in real-time. Your team gets speed without
                   sacrificing compliance.
@@ -269,7 +269,7 @@ export default function UseCases() {
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT THIS LOOKS LIKE IN PRACTICE</p>
               <div className="flex flex-wrap gap-y-6">
                 <TimelineStep step={1} label="Agent proposes: Provision RDS instance for user-service in production" dotColor="bg-muted-foreground" />
-                <TimelineStep step={2} label="IntentOS evaluates against 14 active policies in 1.2 seconds" dotColor="bg-info" />
+                <TimelineStep step={2} label="Nzube evaluates against 14 active policies in 1.2 seconds" dotColor="bg-info" />
                 <TimelineStep step={3} label="Violation detected: publicly_accessible set to true" dotColor="bg-destructive" />
                 <TimelineStep step={4} label="Request blocked. Notification sent to platform-eng-lead via Slack" dotColor="bg-warning" />
                 <TimelineStep step={5} label="Agent resubmits with corrected config. Auto-approved. Trace logged." dotColor="bg-success" isLast />
@@ -307,9 +307,9 @@ export default function UseCases() {
             </FadeIn>
             <FadeIn delay={200}>
               <div>
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH INTENTOS</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  IntentOS generates compliance-grade audit evidence as a byproduct of normal operations. Every change
+                  Nzube generates compliance-grade audit evidence as a byproduct of normal operations. Every change
                   request, policy evaluation, approval decision, and reasoning trace is captured in an immutable ledger.
                   When audit time comes, generate a formatted SOC2 report in one click. Hand it to your auditor. Done.
                 </p>
@@ -356,9 +356,9 @@ export default function UseCases() {
             </FadeIn>
             <FadeIn delay={200}>
               <div>
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH INTENTOS</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  IntentOS provides a single registry for every AI agent in your organization. Each agent is
+                  Nzube provides a single registry for every AI agent in your organization. Each agent is
                   authenticated, authorized for specific resources and environments, and assigned a dynamic trust
                   score based on behavior. Agents that consistently comply earn broader autonomy. Agents that
                   violate policies get restricted automatically. You see everything in one dashboard.
@@ -386,14 +386,14 @@ export default function UseCases() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground mb-6">MORE USE CASES</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Wherever AI makes decisions, IntentOS provides governance.
+              Wherever AI makes decisions, Nzube provides governance.
             </h2>
           </FadeIn>
 
           <FadeIn delay={200}>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-16">
               <SecondaryCard icon={Layers} title="Multi-Environment Policy Scoping" desc="Different rules for production, staging, and dev. Policies are environment-aware so your dev teams move fast while production stays locked down." accentColor="#D4AF37" />
-              <SecondaryCard icon={ShieldAlert} title="Automated Incident Prevention" desc="When an agent's trust score drops below threshold, IntentOS automatically restricts its permissions and escalates pending requests. Incidents prevented, not responded to." accentColor="#F87171" />
+              <SecondaryCard icon={ShieldAlert} title="Automated Incident Prevention" desc="When an agent's trust score drops below threshold, Nzube automatically restricts its permissions and escalates pending requests. Incidents prevented, not responded to." accentColor="#F87171" />
               <SecondaryCard icon={GitBranch} title="Cross-Team Approval Workflows" desc="High-risk changes in production require sign-off from both the requesting team's lead and a security reviewer. Approval chains are configurable per environment and risk level." accentColor="#60A5FA" />
               <SecondaryCard icon={Webhook} title="Webhook-Driven Alerting" desc="Pipe every governance event into Slack, PagerDuty, or Datadog via outbound webhooks. Get notified the moment an agent is blocked or a policy is violated." accentColor="#FBBF24" />
               <SecondaryCard icon={PackageOpen} title="Intent Templates for Repeatable Deploys" desc="Bundle common infrastructure patterns — 'Deploy a Microservice', 'Provision a Database' — into reusable templates that evaluate all resources against policies in one pass." accentColor="#34D399" />
@@ -412,7 +412,7 @@ export default function UseCases() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Let's walk through how IntentOS fits your specific stack and team structure.
+              Let's walk through how Nzube fits your specific stack and team structure.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

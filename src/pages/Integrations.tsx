@@ -171,7 +171,7 @@ export default function Integrations() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Integrations</h1>
-        <p className="text-sm text-muted-foreground">Connect IntentOS to your infrastructure toolchain</p>
+        <p className="text-sm text-muted-foreground">Connect Nzube to your infrastructure toolchain</p>
       </div>
 
       {/* Integration Cards */}
@@ -256,7 +256,7 @@ export default function Integrations() {
             Webhook Simulator — Terraform Plan Evaluator
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Paste a Terraform plan JSON to see how IntentOS would evaluate the proposed changes.
+            Paste a Terraform plan JSON to see how Nzube would evaluate the proposed changes.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">

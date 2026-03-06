@@ -69,7 +69,7 @@ export function AppSidebar() {
         </div>
         {!collapsed && (
           <span className="text-lg font-bold tracking-tight text-foreground">
-            IntentOS
+            Nzube
           </span>
         )}
       </div>

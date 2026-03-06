@@ -16,12 +16,22 @@ function getCorsHeaders(req: Request) {
   };
 }
 
-const EVAL_SYSTEM = `You are a cloud infrastructure governance evaluator. You will receive a proposed infrastructure change and a governance policy. Evaluate whether the proposed change complies with the policy.
+const EVAL_SYSTEM = `You are a cloud infrastructure governance evaluator. You will receive a proposed infrastructure change (and optionally the current state for diff analysis) and a governance policy. Evaluate whether the proposed change complies with the policy.
+
+CRITICAL: When both current_config and proposed_config are provided, evaluate the DIFF — not just the proposed state in isolation. A resource that is already public being modified is a different risk profile than a previously isolated resource being exposed for the first time.
+
+When agent context is provided, consider the agent's authorization scope. A "documentation-updater" agent proposing network changes is more suspicious than an "infrastructure-provisioner" doing the same.
+
+When environment context is provided, calibrate your severity accordingly:
+- "critical" environments (production): Apply the strictest interpretation. Any ambiguity should result in "fail".
+- "high" environments (staging): Apply strict interpretation but allow minor deviations as warnings.
+- "medium" environments (development): Apply standard interpretation.
+- "low" environments (sandbox): Be lenient. Only clear violations should fail.
 
 Respond with ONLY valid JSON, no markdown, no preamble:
 {
   "result": "pass" or "fail" or "warning",
-  "reasoning": "2-3 sentence explanation of why this passed, failed, or triggered a warning. Be specific about which fields in the proposed config caused the result. Reference the actual values.",
+  "reasoning": "2-3 sentence explanation of why this passed, failed, or triggered a warning. Be specific about which fields in the proposed config caused the result. Reference the actual values. If a diff was provided, explain what changed and why that change matters.",
   "remediation": "If fail or warning, provide a 1-sentence suggestion for how to fix the issue. If pass, set to null."
 }
 
@@ -30,15 +40,24 @@ Evaluation guidelines:
 - "fail": The proposed change clearly violates the policy
 - "warning": The proposed change might violate the policy depending on context, or partially complies
 - Be pragmatic. A security group allowing 0.0.0.0/0 on port 443 for a load balancer is different from allowing it on port 22.
-- Consider the resource type context when evaluating.`;
+- Consider the resource type context when evaluating.
+- When a diff is available, focus on what CHANGED — new fields added, values modified, permissions expanded.`;
 
 const DECISION_SYSTEM = `You are a governance decision engine. Based on the following policy evaluation results, make a final routing decision for this infrastructure change request.
+
+Consider the environment criticality when making your decision:
+- Critical/Production environments: Err on the side of caution. Prefer "flag_for_review" over "auto_approve" even for low-risk changes.
+- Sandbox/Dev environments: Be more permissive. Warnings alone should not block developer velocity.
+
+Consider the agent identity when making your decision:
+- Agents operating outside their typical resource scope should be flagged even if policies pass.
+- New or restricted agents should face higher scrutiny.
 
 Respond with ONLY valid JSON:
 {
   "risk_level": "low" or "medium" or "high",
   "decision": "auto_approve" or "flag_for_review" or "block",
-  "reasoning": "3-4 sentence summary explaining the overall assessment. Mention the most important policy results that drove the decision.",
+  "reasoning": "3-4 sentence summary explaining the overall assessment. Mention the most important policy results that drove the decision. Reference environment context and agent trust if relevant.",
   "key_concerns": ["list", "of", "top", "concerns"] or []
 }
 
@@ -117,14 +136,29 @@ serve(async (req) => {
   }
 
   try {
-    const { policies, change } = await req.json();
+    const { policies, change, environment, agent } = await req.json();
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
+    // Build diff context if current_config is provided
+    const diffContext = change.current_config
+      ? `\nCurrent Configuration (before change): ${JSON.stringify(change.current_config)}\nThis is a MODIFICATION of an existing resource. Evaluate what is CHANGING, not just the final state.`
+      : `\nThis is a NEW resource creation. No prior state exists.`;
+
+    // Build environment context
+    const envContext = environment
+      ? `\nEnvironment: ${environment.name} (criticality: ${environment.criticality}). ${environment.criticality === "critical" ? "Apply strictest interpretation." : environment.criticality === "high" ? "Apply strict interpretation." : environment.criticality === "low" ? "Be lenient — sandbox environment." : "Apply standard interpretation."}`
+      : "";
+
+    // Build agent context
+    const agentContext = agent
+      ? `\nSubmitting Agent: "${agent.name}" (trust_level: ${agent.trust_level}, authorized_resources: [${(agent.authorized_resources || []).join(", ")}]). Consider whether this agent is operating within its expected scope.`
+      : "";
+
     const evalPromises = policies.map(async (policy: any) => {
       const rl = policy.rule_logic || {};
-      const userMsg = `Policy: ${policy.name} - ${policy.description || "No description"}. Rule: ${rl.resource_type || "any"} ${rl.condition || ""} ${rl.operator || ""} ${rl.value || ""}. Proposed Change: ${change.title} - ${change.description || ""}. Resource Type: ${change.resource_type}. Proposed Configuration: ${JSON.stringify(change.proposed_config)}`;
+      const userMsg = `Policy: ${policy.name} - ${policy.description || "No description"}. Rule: ${rl.resource_type || "any"} ${rl.condition || ""} ${rl.operator || ""} ${rl.value || ""}. Proposed Change: ${change.title} - ${change.description || ""}. Resource Type: ${change.resource_type}. Proposed Configuration: ${JSON.stringify(change.proposed_config)}${diffContext}${envContext}${agentContext}`;
 
       try {
         const result = await callAI(LOVABLE_API_KEY, EVAL_SYSTEM, userMsg);
@@ -157,7 +191,17 @@ serve(async (req) => {
       (e: any) => `- ${e.policyName} (${e.tier}/${e.severity}): ${e.result} — ${e.reasoning}`
     ).join("\n");
 
-    const decisionMsg = `Change Request: ${change.title}\nResource Type: ${change.resource_type}\n\nPolicy Evaluation Results:\n${evalSummary}`;
+    const envDecisionContext = environment
+      ? `\nEnvironment: ${environment.name} (criticality: ${environment.criticality})`
+      : "";
+    const agentDecisionContext = agent
+      ? `\nAgent: ${agent.name} (trust: ${agent.trust_level}, authorized_resources: [${(agent.authorized_resources || []).join(", ")}])`
+      : "";
+    const diffDecisionContext = change.current_config
+      ? `\nNote: This is a MODIFICATION of an existing resource, not a new creation.`
+      : "";
+
+    const decisionMsg = `Change Request: ${change.title}\nResource Type: ${change.resource_type}${envDecisionContext}${agentDecisionContext}${diffDecisionContext}\n\nPolicy Evaluation Results:\n${evalSummary}`;
 
     let finalDecision;
     try {

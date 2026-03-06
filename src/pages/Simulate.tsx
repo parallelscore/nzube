@@ -48,6 +48,7 @@ export default function Simulate() {
   const [agentName, setAgentName] = useState("");
   const [resourceType, setResourceType] = useState("ec2_instance");
   const [configJSON, setConfigJSON] = useState('{\n  "instance_type": "t3.medium",\n  "region": "us-east-1",\n  "encrypted": true,\n  "tags": {\n    "environment": "staging",\n    "cost_center": "engineering"\n  }\n}');
+  const [currentConfigJSON, setCurrentConfigJSON] = useState('');
   const [environmentId, setEnvironmentId] = useState<string>("");
 
   // AI results
@@ -86,11 +87,20 @@ export default function Simulate() {
 
   const runSimulation = async () => {
     let config: Record<string, unknown>;
+    let currentConfig: Record<string, unknown> | null = null;
     try {
       config = JSON.parse(configJSON);
     } catch {
-      toast({ title: "Invalid JSON", description: "Please enter valid JSON configuration.", variant: "destructive" });
+      toast({ title: "Invalid JSON", description: "Please enter valid JSON for proposed configuration.", variant: "destructive" });
       return;
+    }
+    if (currentConfigJSON.trim()) {
+      try {
+        currentConfig = JSON.parse(currentConfigJSON);
+      } catch {
+        toast({ title: "Invalid JSON", description: "Please enter valid JSON for current configuration.", variant: "destructive" });
+        return;
+      }
     }
 
     setEvaluating(true);
@@ -122,7 +132,21 @@ export default function Simulate() {
             description,
             resource_type: resourceType,
             proposed_config: config,
+            ...(currentConfig ? { current_config: currentConfig } : {}),
           },
+          ...(selectedEnv ? {
+            environment: {
+              name: selectedEnv.display_name || selectedEnv.name,
+              criticality: selectedEnv.criticality,
+            },
+          } : {}),
+          ...(source === "agent" && agentName ? {
+            agent: {
+              name: agentName,
+              trust_level: "new",
+              authorized_resources: [],
+            },
+          } : {}),
         },
       });
 
@@ -351,6 +375,16 @@ export default function Simulate() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Current Configuration (JSON, optional)</Label>
+              <p className="text-xs text-muted-foreground">If modifying an existing resource, paste its current config here for diff-based evaluation.</p>
+              <Textarea
+                value={currentConfigJSON}
+                onChange={(e) => setCurrentConfigJSON(e.target.value)}
+                className="bg-secondary font-mono text-xs min-h-[100px]"
+                placeholder='{\n  "instance_type": "t3.small",\n  "encrypted": false\n}'
+              />
             </div>
             <div className="space-y-2">
               <Label>Proposed Configuration (JSON)</Label>

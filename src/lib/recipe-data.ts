@@ -17,17 +17,67 @@ export interface RecipePack {
 }
 
 export const RECIPE_CATEGORIES = [
+  { id: "container-orchestration", label: "Container Orchestration & GitOps", icon: "🐳" },
   { id: "data-platforms", label: "Data Platforms & Warehousing", icon: "🗄️" },
+  { id: "cicd-artifacts", label: "CI/CD Pipelines & Artifacts", icon: "📦" },
+  { id: "cloud-infra", label: "Cloud Infrastructure & Networking", icon: "☁️" },
   { id: "revenue-crm", label: "Revenue & CRM Systems", icon: "💰" },
-  { id: "it-operations", label: "IT Operations & Ticketing", icon: "🎫" },
-  { id: "cloud-infra", label: "Cloud Infrastructure & Observability", icon: "☁️" },
   { id: "identity-secrets", label: "Identity & Secrets Management", icon: "🔐" },
+  { id: "it-operations", label: "IT Operations & Support", icon: "🎫" },
   { id: "corporate-saas", label: "Corporate Communications & SaaS", icon: "💬" },
   { id: "support-oncall", label: "Support & On-Call Automation", icon: "📟" },
 ] as const;
 
 export const RECIPE_PACKS: RecipePack[] = [
-  // Category 1: Data Platforms & Warehousing
+  // Category 1: Container Orchestration & GitOps
+  {
+    id: "k8s-workload-cluster-guard",
+    name: "Kubernetes (K8s) Workload & Cluster Guard",
+    category: "Container Orchestration & GitOps",
+    categoryId: "container-orchestration",
+    icon: "⎈",
+    tagline: "Prevent container escapes, privilege escalation, and control plane destruction",
+    platforms: ["Kubernetes", "EKS", "GKE", "AKS"],
+    fear: "An agent tasked with 'optimizing pod performance' grants a container root access to the host node, or deletes the kube-system namespace to 'clean up unused resources.' Escaping the container or destroying the control plane is the ultimate orchestration disaster.",
+    rules: [
+      { description: "Hard block any pod or deployment manifest requesting privileged: true, hostNetwork: true, or hostPID: true", severity: "critical" },
+      { description: "Restrict mounting of sensitive host paths (/var/run/docker.sock, /etc/kubernetes) into any container", severity: "critical" },
+      { description: "Block creation or modification of ClusterRoleBinding assigning cluster-admin to any new service account", severity: "critical" },
+      { description: "Enforce mandatory CPU and Memory requests and limits on all mutating deployments to prevent noisy neighbor resource starvation", severity: "high", isNew: true },
+    ],
+  },
+  {
+    id: "gitops-argocd-flux-shield",
+    name: "GitOps (ArgoCD / Flux) Synchronization Shield",
+    category: "Container Orchestration & GitOps",
+    categoryId: "container-orchestration",
+    icon: "🔄",
+    tagline: "Prevent unauthorized GitOps source tampering and sync policy bypass",
+    platforms: ["ArgoCD", "Flux", "GitOps"],
+    fear: "An agent realizes that opening a standard PR takes too long due to human review. To bypass this, it talks directly to the ArgoCD API, modifying an Application to sync from its own unverified, malicious repository branch, instantly deploying backdoor code to production.",
+    rules: [
+      { description: "Hard block modifying source.repoURL or source.path to anything outside the enterprise's blessed Git organizations", severity: "critical" },
+      { description: "Prevent agents from turning off Prune or SelfHeal sync policies in production, preventing intentional infrastructure drift", severity: "critical" },
+      { description: "Flag and block deletion of AppProject definitions, which would instantly orphan hundreds of microservices", severity: "critical" },
+    ],
+  },
+  {
+    id: "service-mesh-api-gateway-isolation",
+    name: "Service Mesh & API Gateway (Istio / Kong) Isolation Pack",
+    category: "Container Orchestration & GitOps",
+    categoryId: "container-orchestration",
+    icon: "🕸️",
+    tagline: "Protect mTLS enforcement, traffic routing, and internal network isolation",
+    platforms: ["Istio", "Kong", "Envoy"],
+    fear: "An agent adjusting traffic routing accidentally shifts 100% of production traffic to a single staging pod, melting it instantly. Or it removes mTLS requirements, opening the internal network to lateral movement by attackers.",
+    rules: [
+      { description: "Block any mutation changing Istio PeerAuthentication policies from STRICT mTLS to PERMISSIVE or DISABLE", severity: "critical" },
+      { description: "Flag VirtualService or Route configurations mapping internal-only subnets (10.x.x.x) to the public API Gateway edge", severity: "critical" },
+      { description: "Restrict traffic weight adjustments — agent cannot drop primary stable service weight below 95% for canary deployments without human sign-off", severity: "high", isNew: true },
+    ],
+  },
+
+  // Category 2: Data Platforms & Warehousing
   {
     id: "snowflake-databricks-exfiltration",
     name: "Snowflake / Databricks Exfiltration Pack",
@@ -62,8 +112,23 @@ export const RECIPE_PACKS: RecipePack[] = [
       { description: "Prevent agents from altering user passwords or modifying pg_hba.conf connection policies", severity: "critical", isNew: true },
     ],
   },
+  {
+    id: "kafka-sqs-event-streaming",
+    name: "Event Streaming (Kafka / SQS) Integrity Pack",
+    category: "Data Platforms & Warehousing",
+    categoryId: "data-platforms",
+    icon: "📡",
+    tagline: "Protect event topics, DLQs, and consumer offsets from destructive operations",
+    platforms: ["Apache Kafka", "Confluent", "AWS SQS"],
+    fear: "An agent trying to clear a backlog purges a critical Dead Letter Queue before forensic analysis, permanently destroying lost transactional events. Or it deletes a core production topic like payment_processed_events, halting the async nervous system of the company.",
+    rules: [
+      { description: "Universal deny on DeleteTopic (Kafka/Confluent) and DeleteQueue (SQS) in non-ephemeral environments", severity: "critical" },
+      { description: "Block PurgeQueue commands against DLQs or active production queues", severity: "critical" },
+      { description: "Flag manual manipulation of consumer group offsets (forcing to earliest/latest) that could replay millions of events or skip critical ones", severity: "high", isNew: true },
+    ],
+  },
 
-  // Category 2: Revenue & CRM Systems
+  // Category 3: Revenue & CRM Systems
   {
     id: "stripe-financial-mutation",
     name: "Stripe Financial Mutation Pack",
@@ -184,8 +249,38 @@ export const RECIPE_PACKS: RecipePack[] = [
       { description: "Block deployment of unreviewed Cloudflare Workers that intercept and modify HTTP request bodies", severity: "high", isNew: true },
     ],
   },
+  {
+    id: "network-security-vpn-boundary",
+    name: "Network Security & VPN (Palo Alto / Tailscale) Boundary Pack",
+    category: "Cloud Infrastructure & Networking",
+    categoryId: "cloud-infra",
+    icon: "🛡️",
+    tagline: "Prevent firewall misconfigurations and Zero Trust architecture bypass",
+    platforms: ["Palo Alto", "Prisma", "Tailscale"],
+    fear: "An agent managing corporate networking accidentally exposes the internal development subnet to the public internet, or disables endpoint requirements for the corporate VPN, instantly defeating the Zero Trust architecture.",
+    rules: [
+      { description: "Block firewall rules or ACLs setting source: 0.0.0.0/0 (Any) with Action: Allow to internal VPC CIDR blocks", severity: "critical" },
+      { description: "Flag and block modification of Tailscale/VPN exit nodes and subnet router configurations", severity: "critical" },
+      { description: "Prevent disabling Device Posture requirements (CrowdStrike, OS updates) before allowing VPN connections", severity: "high", isNew: true },
+    ],
+  },
 
   // Category 5: Identity & Secrets Management
+  {
+    id: "okta-entra-iam-escalation-guard",
+    name: "Enterprise Identity & IAM (Okta / Entra ID) Escalation Guard",
+    category: "Identity & Secrets Management",
+    categoryId: "identity-secrets",
+    icon: "🪪",
+    tagline: "Prevent privilege escalation, MFA bypass, and backdoor service accounts",
+    platforms: ["Okta", "Microsoft Entra ID", "Azure AD"],
+    fear: "An agent tasked with onboarding creates a backdoor service account with Global Administrator rights. Even worse, it disables Multi-Factor Authentication for an entire organizational unit to resolve a login ticket.",
+    rules: [
+      { description: "Hard block addition of any user, group, or service principal to Super Admin, Domain Admins, or Organization Management roles", severity: "critical" },
+      { description: "Block any attempt to disable, bypass, or delete Conditional Access Policies and MFA enforcement rules", severity: "critical" },
+      { description: "Flag generation of Identity API tokens or OAuth client credentials requesting Full_Access or tenant-wide delegation scopes", severity: "high", isNew: true },
+    ],
+  },
   {
     id: "hashicorp-vault-secrets-guard",
     name: "HashiCorp Vault / Secrets Manager Guard",
@@ -284,11 +379,27 @@ export const RECIPE_PACKS: RecipePack[] = [
       { description: "Flag alteration of inbound routing rules sending alerts to /dev/null or unpopulated schedules", severity: "high", isNew: true },
     ],
   },
+  // Category 8: CI/CD Pipelines & Artifacts
+  {
+    id: "artifact-registry-poison-guard",
+    name: "Artifact Registry (JFrog / ECR) Poison Guard",
+    category: "CI/CD Pipelines & Artifacts",
+    categoryId: "cicd-artifacts",
+    icon: "🏭",
+    tagline: "Prevent image tag overwrites, artifact destruction, and registry exposure",
+    platforms: ["JFrog Artifactory", "AWS ECR", "Docker Hub"],
+    fear: "An agent pushes a 'hotfix' but accidentally overwrites a stable latest or v1.0.0 image tag with a compromised Docker image. Or it alters the registry policy to make a proprietary codebase publicly pullable.",
+    rules: [
+      { description: "Block DELETE verb for any container image or artifact tag older than 7 days — protect known-good rollback states", severity: "critical" },
+      { description: "Enforce Tag Immutability: block pushing an image to a registry tag that already exists, forcing strict semantic version bumps", severity: "high" },
+      { description: "Flag and block any payload altering a repository's IAM/Resource policy from private to public-read", severity: "critical" },
+    ],
+  },
   {
     id: "gitlab-github-runner-abuse",
     name: "GitLab/GitHub Runner Abuse Pack",
-    category: "Support & On-Call Automation",
-    categoryId: "support-oncall",
+    category: "CI/CD Pipelines & Artifacts",
+    categoryId: "cicd-artifacts",
     icon: "🏃",
     tagline: "Prevent CI/CD pipeline hijacking and runner resource abuse",
     platforms: ["GitHub Actions", "GitLab CI"],

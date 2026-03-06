@@ -2,6 +2,59 @@
 
 Zero-trust infrastructure governance for autonomous AI agents. Nzube acts as the invisible connective tissue between any LLM framework and your cloud infrastructure, enforcing policies, budgets, and audit trails in real time.
 
+## How It Works
+
+Nzube follows a strict lifecycle for every AI agent interaction — no exceptions.
+
+### 1. Provisioning (The HR Onboarding)
+
+A human engineer provisions an agent identity in the Nzube dashboard — e.g. `aws-billing-optimizer`. Nzube issues a scoped `NZUBE_AGENT_API_KEY` tied to that identity, its authorized resource types, environments, trust level, and daily budget.
+
+The agent doesn't register itself. It is **given** an identity it cannot modify.
+
+### 2. Binding (The Badge Scan)
+
+The engineer injects those credentials into the environment where the LLM runs (Cursor, Claude Desktop, LangChain, etc.) via the MCP server configuration. When the agent starts, it wakes up already wearing a corporate ID badge it cannot take off.
+
+```json
+{
+  "mcpServers": {
+    "nzube": {
+      "command": "node",
+      "args": ["/path/to/mcp/dist/index.js"],
+      "env": {
+        "NZUBE_SUPABASE_URL": "https://your-project.supabase.co",
+        "NZUBE_AGENT_API_KEY": "nzube_ak_..."
+      }
+    }
+  }
+}
+```
+
+### 3. Intention (The Ask)
+
+The agent analyzes its workload and decides on an infrastructure change — say, terminating three idle EC2 instances. Because it is bound by the MCP, it **does not have** the actual cloud credentials. It must use the `propose_infrastructure_change` tool, submitting the configuration diff and its semantic reasoning for the cryptographic audit ledger.
+
+```
+resource_type: "ec2_instance"
+proposed_config: { "action": "terminate", "instance_ids": ["i-0a1b2c", "i-3d4e5f", "i-6g7h8i"] }
+intent_reasoning: "Terminating 3 idle EC2 instances identified by CloudWatch metrics showing <2% CPU for 14 days. Estimated savings: $127/month."
+```
+
+### 4. The Gate (Sign-Off)
+
+The request hits Nzube's governance engine. Three outcomes:
+
+| Outcome | When | What Happens |
+|---------|------|-------------|
+| **Auto-approved** | Change matches agent permissions, passes all policies, within budget | Approved instantly. No human needed. You have an autonomous agent, not a high-maintenance intern. |
+| **Flagged for review** | Agent touches a production resource, exceeds trust level, or trips a medium-risk policy | MCP tells the agent: *"Wait. The humans are looking at this."* The agent moves on to its next task. |
+| **Blocked** | Agent hallucinates — e.g. tries to open Port 22 to `0.0.0.0/0` | MCP feeds the **exact policy violation** back into the LLM context window so it can correct its own configuration. |
+
+Every decision — approved, flagged, or blocked — is recorded in the immutable reasoning ledger with a cryptographically signed intent payload.
+
+---
+
 ## Architecture
 
 - **Web Dashboard** — React/Vite/Tailwind app for policy management, agent oversight, approval workflows, and compliance reporting.
@@ -31,9 +84,9 @@ NZUBE_ENVIRONMENT_ID=optional-environment-uuid
 NZUBE_REVIEW_URL=https://intentos.lovable.app/change-requests
 ```
 
-### Cursor Integration
+### Client Integration
 
-Add to your `.cursor/mcp.json`:
+**Cursor** — add to `.cursor/mcp.json`:
 
 ```json
 {
@@ -51,9 +104,7 @@ Add to your `.cursor/mcp.json`:
 }
 ```
 
-### Claude Desktop Integration
-
-Add to your `claude_desktop_config.json`:
+**Claude Desktop** — add to `claude_desktop_config.json`:
 
 ```json
 {

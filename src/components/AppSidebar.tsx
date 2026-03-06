@@ -19,6 +19,7 @@ import {
   Eye,
   Package,
 } from "lucide-react";
+import { NzubeLogo } from "@/components/NzubeLogo";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -70,9 +71,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
       <div className="flex items-center gap-2 px-4 py-4 border-b border-border">
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-          <Shield className="h-4 w-4 text-primary-foreground" />
-        </div>
+        <NzubeLogo size={32} />
         {!collapsed && (
           <span className="text-lg font-bold tracking-tight text-foreground">
             Nzube

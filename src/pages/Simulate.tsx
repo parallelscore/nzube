@@ -17,6 +17,8 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { Beaker, CheckCircle, XCircle, AlertTriangle, Save, Loader2, ShieldAlert, ShieldCheck, ShieldX, Info } from "lucide-react";
 import { evaluatePolicy, classifyRisk, recommendRouting, adjustRiskForEnvironment, type EvaluationResult } from "@/lib/policy-evaluator";
+import { estimateCostDiff } from "@/lib/cost-estimator";
+import { CostDiffDisplay } from "@/components/CostDiffDisplay";
 import type { Database } from "@/integrations/supabase/types";
 
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
@@ -425,6 +427,19 @@ export default function Simulate() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
+                {/* Cost Impact */}
+                {(() => {
+                  try {
+                    const config = JSON.parse(configJSON);
+                    const currentConfig = currentConfigJSON.trim() ? JSON.parse(currentConfigJSON) : null;
+                    const cost = estimateCostDiff(resourceType, config, currentConfig);
+                    if (cost.proposed > 0) {
+                      return <CostDiffDisplay currentCost={cost.current} proposedCost={cost.proposed} diff={cost.diff} />;
+                    }
+                  } catch {}
+                  return null;
+                })()}
+
                 {/* Decision badge */}
                 {decisionBadge(aiDecision.decision)}
 

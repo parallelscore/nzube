@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/StatusBadge";
+import { VerifiedIntentBadge } from "@/components/VerifiedIntentBadge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { TablePagination } from "@/components/TablePagination";
 import { useTableControls } from "@/hooks/useTableControls";
@@ -18,7 +19,11 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 type LedgerEntry = Database["public"]["Tables"]["reasoning_ledger"]["Row"] & {
-  change_requests?: { title: string } | null;
+  change_requests?: { title: string; agent_name?: string } | null;
+  intent_payload?: any;
+  intent_hash?: string | null;
+  intent_signature?: string | null;
+  signing_agent_id?: string | null;
 };
 
 export default function Ledger() {
@@ -31,9 +36,9 @@ export default function Ledger() {
     const fetchLedger = async () => {
       const { data } = await supabase
         .from("reasoning_ledger")
-        .select("*, change_requests(title)")
+        .select("*, change_requests(title, agent_name)")
         .order("created_at", { ascending: false });
-      setEntries((data as LedgerEntry[]) || []);
+      setEntries((data as unknown as LedgerEntry[]) || []);
       setLoading(false);
     };
     fetchLedger();
@@ -146,6 +151,7 @@ export default function Ledger() {
               <TableHead>Evaluated</TableHead>
               <TableHead>Pass/Fail</TableHead>
               <TableHead>Decision</TableHead>
+              <TableHead>Verified</TableHead>
               <TableHead>Execution</TableHead>
               <TableHead>Created</TableHead>
             </TableRow>
@@ -154,13 +160,13 @@ export default function Ledger() {
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i} className="border-border">
-                  {Array.from({ length: 8 }).map((_, j) => (
+                  {Array.from({ length: 9 }).map((_, j) => (
                     <TableCell key={j}><div className="h-4 bg-muted animate-pulse rounded w-full" /></TableCell>
                   ))}
                 </TableRow>
               ))
             ) : entries.length === 0 ? (
-              <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No ledger entries yet</TableCell></TableRow>
+              <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground py-8">No ledger entries yet</TableCell></TableRow>
             ) : (
               paged.map((entry) => {
                 const isOpen = expandedId === entry.id;
@@ -181,6 +187,15 @@ export default function Ledger() {
                             <span className="text-destructive">{entry.policies_failed || 0}</span>
                           </TableCell>
                           <TableCell><StatusBadge value={entry.final_decision} /></TableCell>
+                          <TableCell>
+                            <VerifiedIntentBadge
+                              intentPayload={(entry as any).intent_payload}
+                              intentHash={(entry as any).intent_hash}
+                              intentSignature={(entry as any).intent_signature}
+                              signingAgentId={(entry as any).signing_agent_id}
+                              compact
+                            />
+                          </TableCell>
                           <TableCell><StatusBadge value={entry.execution_status} /></TableCell>
                           <TableCell className="text-muted-foreground text-sm">
                             {format(new Date(entry.created_at), "MMM d, HH:mm")}
@@ -189,8 +204,19 @@ export default function Ledger() {
                       </CollapsibleTrigger>
                       <CollapsibleContent asChild>
                         <TableRow className="border-border bg-secondary/30">
-                          <TableCell colSpan={8}>
+                          <TableCell colSpan={9}>
                             <div className="p-4 space-y-4">
+                              {/* Verified Intent Badge - Flight Data Recorder */}
+                              {((entry as any).intent_hash || (entry as any).intent_payload) && (
+                                <VerifiedIntentBadge
+                                  intentPayload={(entry as any).intent_payload}
+                                  intentHash={(entry as any).intent_hash}
+                                  intentSignature={(entry as any).intent_signature}
+                                  signingAgentId={(entry as any).signing_agent_id}
+                                  agentName={entry.change_requests?.agent_name || undefined}
+                                  timestamp={entry.created_at}
+                                />
+                              )}
                               <div>
                                 <h4 className="text-sm font-medium text-foreground mb-1">Intent Summary</h4>
                                 <p className="text-sm text-muted-foreground">{entry.intent_summary || "—"}</p>

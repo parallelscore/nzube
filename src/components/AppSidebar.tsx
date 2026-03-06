@@ -15,6 +15,7 @@ import {
   GitMerge,
   Webhook,
   HelpCircle,
+  LayoutTemplate,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -50,6 +51,7 @@ const navItems = [
 
 const settingsItems = [
   { title: "Environments", url: "/environments", icon: Server },
+  { title: "Templates", url: "/templates", icon: LayoutTemplate },
   { title: "Approval Chains", url: "/approval-chains", icon: GitMerge },
   { title: "Webhooks", url: "/webhooks", icon: Webhook },
   { title: "Settings", url: "/settings", icon: Settings },

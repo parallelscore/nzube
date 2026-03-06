@@ -26,6 +26,7 @@ import {
   Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ArrowUp, ArrowDown, Download,
 } from "lucide-react";
 import { TablePagination } from "@/components/TablePagination";
+import { AgentBudgetCard } from "@/components/AgentBudgetCard";
 import { exportToCSV } from "@/lib/export-utils";
 import { agentSchema } from "@/lib/validation-schemas";
 import { formatDistanceToNow, subDays } from "date-fns";
@@ -62,6 +63,9 @@ interface Agent {
   trust_score: number;
   trust_score_history: any[];
   auto_trust_enabled: boolean;
+  daily_budget_cents: number;
+  budget_used_today_cents: number;
+  budget_reset_at: string;
 }
 
 function TrustBadge({ level }: { level: string }) {
@@ -468,6 +472,17 @@ function AgentDetailPanel({
               </div>
             )}
           </div>
+
+          {/* Capital Allocation */}
+          <AgentBudgetCard
+            agentId={agent.id}
+            agentName={agent.name}
+            dailyBudgetCents={agent.daily_budget_cents || 0}
+            budgetUsedTodayCents={agent.budget_used_today_cents || 0}
+            budgetResetAt={agent.budget_reset_at || new Date().toISOString()}
+            isAdmin={isAdmin}
+            onRefresh={onRefresh}
+          />
 
           {/* Profile */}
           <div className="space-y-3">

@@ -108,6 +108,45 @@ async function hashKey(key: string): Promise<string> {
   return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function signIntent(payload: Record<string, unknown>, agentKeyHash: string): Promise<{ hash: string; signature: string }> {
+  const encoder = new TextEncoder();
+  const payloadStr = JSON.stringify(payload);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(payloadStr));
+  const hash = Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  // HMAC signature using agent's key hash as the secret
+  const key = await crypto.subtle.importKey("raw", encoder.encode(agentKeyHash), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sigBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(payloadStr));
+  const signature = Array.from(new Uint8Array(sigBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return { hash, signature };
+}
+
+// Simple cost estimation (cents/month)
+function estimateCost(resourceType: string, config: Record<string, unknown>): number {
+  const instanceCosts: Record<string, number> = {
+    "t3.nano": 380, "t3.micro": 760, "t3.small": 1520, "t3.medium": 3040,
+    "t3.large": 6080, "t3.xlarge": 12160, "m5.large": 7000, "m5.xlarge": 14000,
+    "r5.large": 9100, "c5.large": 6200,
+  };
+  const rdsCosts: Record<string, number> = {
+    "db.t3.micro": 1300, "db.t3.small": 2600, "db.t3.medium": 5200,
+    "db.r5.large": 16600, "db.r5.xlarge": 33200,
+  };
+  switch (resourceType) {
+    case "ec2_instance": return instanceCosts[(config.instance_type as string) || "t3.medium"] || 3040;
+    case "rds_instance": {
+      const base = rdsCosts[(config.instance_class as string) || "db.t3.medium"] || 5200;
+      return base * (1 + ((config.read_replicas as number) || 0));
+    }
+    case "s3_bucket": return ((config.estimated_storage_gb as number) || 100) * 2;
+    case "load_balancer": return 1620;
+    case "ecs_service": {
+      const tasks = (config.desired_count as number) || 1;
+      return Math.ceil(tasks * 2919);
+    }
+    default: return 0;
+  }
+}
+
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -213,7 +252,19 @@ serve(async (req) => {
       }
     }
 
-    // ── 4. CREATE CHANGE REQUEST ──
+    // ── 4. BUDGET ENFORCEMENT ──
+    const estimatedCostCents = estimateCost(body.resource_type, body.proposed_config);
+    const currentCostCents = body.current_config ? estimateCost(body.resource_type, body.current_config) : 0;
+    const costDiffCents = estimatedCostCents - currentCostCents;
+
+    const dailyBudget = agent.daily_budget_cents || 0;
+    const budgetUsed = agent.budget_used_today_cents || 0;
+    if (dailyBudget > 0 && costDiffCents > 0 && (budgetUsed + costDiffCents) > dailyBudget) {
+      // Over budget — still create the CR but force pending_review
+      console.log(`Agent ${agent.name} over budget: used=${budgetUsed}, diff=${costDiffCents}, limit=${dailyBudget}`);
+    }
+
+    // ── 5. CREATE CHANGE REQUEST ──
     const { data: cr, error: crError } = await supabase.from("change_requests").insert({
       title: body.title,
       description: body.description || null,
@@ -226,13 +277,14 @@ serve(async (req) => {
       risk_level: "low",
       status: "pending_review",
       environment_id: environmentId,
+      estimated_cost_cents: costDiffCents > 0 ? costDiffCents : null,
     }).select().single();
 
     if (crError || !cr) {
       throw new Error(crError?.message || "Failed to create change request");
     }
 
-    // ── 5. EVALUATE POLICIES ──
+    // ── 6. EVALUATE POLICIES ──
     const { data: policies } = await supabase
       .from("policies")
       .select("*")
@@ -342,12 +394,16 @@ serve(async (req) => {
       }
     }
 
-    // ── 7. AUTO-ROUTE ──
+    // ── 7. AUTO-ROUTE (with budget enforcement) ──
     const hasCriticalFail = evaluations.some((e: any) => e.result === "fail" && e.severity === "critical");
+    const isOverBudget = dailyBudget > 0 && costDiffCents > 0 && (budgetUsed + costDiffCents) > dailyBudget;
     let status: "auto_approved" | "pending_review" | "blocked";
 
     if (hasCriticalFail) {
       status = "blocked";
+    } else if (isOverBudget) {
+      // Over budget always requires human review
+      status = "pending_review";
     } else if (riskLevel === "low" && agent.trust_level === "trusted" && envAutoApprove) {
       status = "auto_approved";
     } else if (riskLevel === "low" && agent.trust_level === "trusted") {
@@ -404,9 +460,31 @@ serve(async (req) => {
       await supabase.from("policy_evaluations").insert(evalInserts);
     }
 
-    // ── 9. CREATE REASONING LEDGER ──
+    // ── 9. CREATE REASONING LEDGER WITH SIGNED INTENT ──
     const passCount = evaluations.filter((e: any) => e.result === "pass").length;
     const failCount = evaluations.filter((e: any) => e.result === "fail").length;
+
+    // Build intent payload for cryptographic signing
+    const intentPayload = {
+      trigger_source: body.intent?.trigger_source || `API submission by ${agent.name}`,
+      objective: body.intent?.objective || body.description || body.title,
+      action: body.intent?.action || `Modify ${body.resource_type}: ${body.title}`,
+      model_version: body.intent?.model_version || "direct-api",
+      timestamp: new Date().toISOString(),
+      agent_id: agent.id,
+      change_request_id: cr.id,
+    };
+
+    // Sign the intent
+    let intentHash: string | null = null;
+    let intentSignature: string | null = null;
+    try {
+      const signed = await signIntent(intentPayload, agent.api_key_hash || agent.id);
+      intentHash = signed.hash;
+      intentSignature = signed.signature;
+    } catch (e) {
+      console.error("Intent signing failed:", e);
+    }
 
     await supabase.from("reasoning_ledger").insert({
       change_request_id: cr.id,
@@ -418,9 +496,13 @@ serve(async (req) => {
       final_decision: status === "blocked" ? "rejected" : status === "auto_approved" ? "approved" : "escalated",
       decision_reasoning: aiDecision.reasoning,
       execution_status: status === "auto_approved" ? "pending" : "pending",
-    });
+      intent_payload: intentPayload,
+      intent_hash: intentHash,
+      intent_signature: intentSignature,
+      signing_agent_id: agent.id,
+    } as any);
 
-    // ── 10. UPDATE AGENT STATS & TRUST SCORE ──
+    // ── 10. UPDATE AGENT STATS, TRUST SCORE & BUDGET ──
     const updates: Record<string, any> = {
       total_requests: agent.total_requests + 1,
       last_active_at: new Date().toISOString(),
@@ -432,6 +514,10 @@ serve(async (req) => {
     }
     if (status === "pending_review" && failCount > 0) {
       updates.total_violations = agent.total_violations + failCount;
+    }
+    // Track budget usage
+    if (costDiffCents > 0 && (status === "auto_approved" || status === "pending_review")) {
+      updates.budget_used_today_cents = budgetUsed + costDiffCents;
     }
 
     await supabase.from("agents").update(updates).eq("id", agent.id);
@@ -557,6 +643,16 @@ serve(async (req) => {
       policies_failed: failCount,
       reasoning_summary: aiDecision.reasoning,
       violations,
+      cost: {
+        estimated_monthly_cents: estimatedCostCents,
+        cost_diff_cents: costDiffCents,
+        over_budget: isOverBudget,
+        budget_remaining_cents: dailyBudget > 0 ? Math.max(0, dailyBudget - budgetUsed - costDiffCents) : null,
+      },
+      intent: {
+        signed: !!intentHash,
+        hash: intentHash,
+      },
     }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },

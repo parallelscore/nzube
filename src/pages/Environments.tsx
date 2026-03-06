@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEnvironment, type Environment } from "@/hooks/useEnvironment";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Server, Eye, Shield } from "lucide-react";
+import { Plus, Pencil, Trash2, Server, Eye, Shield, ShieldOff } from "lucide-react";
 
 export default function Environments() {
   const { environments, refetch } = useEnvironment();
@@ -20,6 +20,27 @@ export default function Environments() {
   const { toast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Environment | null>(null);
+  const [shadowCounts, setShadowCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    const fetchShadowCounts = async () => {
+      const { data } = await supabase
+        .from("change_requests")
+        .select("environment_id")
+        .eq("shadow_mode", true)
+        .not("shadow_original_status", "is", null);
+      if (data) {
+        const counts: Record<string, number> = {};
+        data.forEach((r) => {
+          if (r.environment_id) {
+            counts[r.environment_id] = (counts[r.environment_id] || 0) + 1;
+          }
+        });
+        setShadowCounts(counts);
+      }
+    };
+    fetchShadowCounts();
+  }, [environments]);
 
   // Form state
   const [name, setName] = useState("");
@@ -147,6 +168,15 @@ export default function Environments() {
                 <Badge variant="outline" className="text-xs">
                   Auto-approve: {env.auto_approve_enabled ? "On" : "Off"}
                 </Badge>
+                {env.governance_mode === "shadow" && (shadowCounts[env.id] || 0) > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className="text-xs bg-destructive/15 text-destructive border-destructive/30"
+                  >
+                    <ShieldOff className="h-3 w-3 mr-1" />
+                    {shadowCounts[env.id]} Would Have Blocked
+                  </Badge>
+                )}
               </div>
               {env.require_approval_from && env.require_approval_from.length > 0 && (
                 <p className="text-xs text-muted-foreground">

@@ -1,73 +1,105 @@
-# Welcome to your Lovable project
+# Nzube — AI Governance Platform
 
-## Project info
+Zero-trust infrastructure governance for autonomous AI agents. Nzube acts as the invisible connective tissue between any LLM framework and your cloud infrastructure, enforcing policies, budgets, and audit trails in real time.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Architecture
 
-## How can I edit this code?
+- **Web Dashboard** — React/Vite/Tailwind app for policy management, agent oversight, approval workflows, and compliance reporting.
+- **Backend** — Lovable Cloud (Supabase) for data persistence, auth, edge functions, and real-time subscriptions.
+- **MCP Server** — Standalone Model Context Protocol server that plugs into Cursor, Claude Desktop, LangChain, or any MCP-compatible client.
 
-There are several ways of editing your application.
+## MCP Server (Bring Your Own Agent)
 
-**Use Lovable**
+The `mcp/` directory contains a standalone MCP server that acts as a zero-trust middleware between any LLM and Nzube's governance engine.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Setup
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+cd mcp
+npm install
+npm run build
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### Configuration
 
-# Step 3: Install the necessary dependencies.
-npm i
+Create `mcp/.env` (see `mcp/.env.example`):
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```env
+NZUBE_SUPABASE_URL=https://your-project.supabase.co
+NZUBE_AGENT_API_KEY=your-agent-api-key
+NZUBE_ENVIRONMENT_ID=optional-environment-uuid
+NZUBE_REVIEW_URL=https://intentos.lovable.app/change-requests
+```
+
+### Cursor Integration
+
+Add to your `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "nzube": {
+      "command": "node",
+      "args": ["/absolute/path/to/mcp/dist/index.js"],
+      "env": {
+        "NZUBE_SUPABASE_URL": "https://your-project.supabase.co",
+        "NZUBE_AGENT_API_KEY": "your-agent-api-key",
+        "NZUBE_ENVIRONMENT_ID": ""
+      }
+    }
+  }
+}
+```
+
+### Claude Desktop Integration
+
+Add to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "nzube": {
+      "command": "node",
+      "args": ["/absolute/path/to/mcp/dist/index.js"],
+      "env": {
+        "NZUBE_SUPABASE_URL": "https://your-project.supabase.co",
+        "NZUBE_AGENT_API_KEY": "your-agent-api-key"
+      }
+    }
+  }
+}
+```
+
+### Available Tools
+
+| Tool | Description |
+|------|-------------|
+| `propose_infrastructure_change` | Submit an infrastructure change through Nzube's governance engine. Evaluates against active policies, budget constraints, and agent trust levels. |
+
+### Guardrail Bounce Behavior
+
+The MCP server translates governance decisions into LLM-readable responses:
+
+- **Blocked** → Returns `isError: true` with detailed policy violation explanations and remediation steps. The LLM is instructed to adjust its configuration.
+- **Pending Review** → Returns success with a review URL. The LLM is told to proceed to its next task.
+- **Approved** → Returns success with the audit ID and cost impact.
+
+## Web Dashboard
+
+### Local Development
+
+```sh
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Tech Stack
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- Vite + React + TypeScript
+- Tailwind CSS + shadcn/ui
+- Lovable Cloud (Supabase) for backend
+- Recharts for data visualization
 
-**Use GitHub Codespaces**
+## Deployment
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The web dashboard is deployed via [Lovable](https://lovable.dev). The MCP server is distributed as a local Node.js process that runs alongside any MCP-compatible client.

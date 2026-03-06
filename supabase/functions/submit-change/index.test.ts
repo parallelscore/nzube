@@ -68,3 +68,55 @@ Deno.test("Agent allowed for authorized resource type", async () => {
   // Should pass authorization (not 403)
   assertEquals(response.status, 200);
 });
+
+// ── Environment authorization tests ──────────────────────────────────
+// Agent "E2E Env Test Agent" is authorized ONLY for development env
+// (8989920d-1c21-4e6e-83cf-025c3674f3ea)
+const ENV_TEST_API_KEY = "nzube_e2e_test_key_env_403";
+const PRODUCTION_ENV_ID = "6e97117f-cd19-42bd-8d08-96d5b5821e8c";
+const DEVELOPMENT_ENV_ID = "8989920d-1c21-4e6e-83cf-025c3674f3ea";
+
+Deno.test("Agent blocked from unauthorized environment with 403", async () => {
+  const response = await fetch(SUBMIT_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${ENV_TEST_API_KEY}`,
+      "Content-Type": "application/json",
+      apikey: ANON_KEY,
+    },
+    body: JSON.stringify({
+      title: "Deploy to production",
+      resource_type: "s3_bucket",
+      environment_id: PRODUCTION_ENV_ID,
+      proposed_config: { bucket_name: "prod-data", versioning: true },
+    }),
+  });
+
+  const body = await response.json();
+  console.log("Unauthorized env response:", response.status, JSON.stringify(body));
+
+  assertEquals(response.status, 403);
+  assertEquals(body.error, "unauthorized_environment");
+});
+
+Deno.test("Agent allowed for authorized environment", async () => {
+  const response = await fetch(SUBMIT_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${ENV_TEST_API_KEY}`,
+      "Content-Type": "application/json",
+      apikey: ANON_KEY,
+    },
+    body: JSON.stringify({
+      title: "Deploy to dev",
+      resource_type: "s3_bucket",
+      environment_id: DEVELOPMENT_ENV_ID,
+      proposed_config: { bucket_name: "dev-logs", versioning: false },
+    }),
+  });
+
+  const body = await response.json();
+  console.log("Authorized env response:", response.status, JSON.stringify(body));
+
+  assertEquals(response.status, 200);
+});

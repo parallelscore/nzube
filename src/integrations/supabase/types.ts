@@ -222,12 +222,14 @@ export type Database = {
       }
       change_requests: {
         Row: {
+          agent_id: string | null
           agent_name: string | null
           approval_chain_id: string | null
           approval_status: Json | null
           created_at: string
           created_by: string | null
           current_approval_step: number | null
+          current_config: Json | null
           description: string | null
           environment_id: string | null
           id: string
@@ -242,12 +244,14 @@ export type Database = {
           title: string
         }
         Insert: {
+          agent_id?: string | null
           agent_name?: string | null
           approval_chain_id?: string | null
           approval_status?: Json | null
           created_at?: string
           created_by?: string | null
           current_approval_step?: number | null
+          current_config?: Json | null
           description?: string | null
           environment_id?: string | null
           id?: string
@@ -262,12 +266,14 @@ export type Database = {
           title: string
         }
         Update: {
+          agent_id?: string | null
           agent_name?: string | null
           approval_chain_id?: string | null
           approval_status?: Json | null
           created_at?: string
           created_by?: string | null
           current_approval_step?: number | null
+          current_config?: Json | null
           description?: string | null
           environment_id?: string | null
           id?: string
@@ -282,6 +288,13 @@ export type Database = {
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "change_requests_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "change_requests_approval_chain_id_fkey"
             columns: ["approval_chain_id"]

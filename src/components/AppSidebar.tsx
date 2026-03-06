@@ -17,6 +17,7 @@ import {
   HelpCircle,
   LayoutTemplate,
   Eye,
+  Package,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -39,6 +40,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Policy Registry", url: "/policies", icon: Shield },
+  { title: "Recipe Library", url: "/recipes", icon: Package },
   { title: "Change Requests", url: "/changes", icon: GitPullRequest },
   { title: "Agent Registry", url: "/agents", icon: Bot },
   { title: "Reasoning Ledger", url: "/ledger", icon: BookOpen },

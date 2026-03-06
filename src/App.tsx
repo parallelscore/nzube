@@ -35,6 +35,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Settings from "./pages/Settings";
 import Templates from "./pages/Templates";
 import ShadowDigest from "./pages/ShadowDigest";
+import Recipes from "./pages/Recipes";
 
 const queryClient = new QueryClient();
 
@@ -73,7 +74,8 @@ function AppRoutes() {
       <Route path="/getting-started" element={<ProtectedRoute><GettingStarted /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
       <Route path="/templates" element={<ProtectedRoute><Templates /></ProtectedRoute>} />
-      <Route path="/shadow-digest" element={<ProtectedRoute><ShadowDigest /></ProtectedRoute>} />
+        <Route path="/shadow-digest" element={<ProtectedRoute><ShadowDigest /></ProtectedRoute>} />
+        <Route path="/recipes" element={<ProtectedRoute><Recipes /></ProtectedRoute>} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy" element={<Privacy />} />

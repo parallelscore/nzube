@@ -25,7 +25,7 @@ export default function Security() {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
               <Shield className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
+            <span className="text-lg font-bold tracking-tight">Nzube</span>
           </div>
         </div>
       </nav>
@@ -63,14 +63,14 @@ export default function Security() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">Audit Logging</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Every action within IntentOS — policy changes, agent evaluations, approval decisions, user logins — is recorded in an immutable audit log. These logs are available for export and can be used as evidence for compliance audits.
+              Every action within Nzube — policy changes, agent evaluations, approval decisions, user logins — is recorded in an immutable audit log. These logs are available for export and can be used as evidence for compliance audits.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">Responsible Disclosure</h2>
             <p className="text-muted-foreground leading-relaxed">
-              If you discover a security vulnerability, please report it to <span className="text-foreground">security@intentos.dev</span>. We acknowledge receipt within 24 hours and aim to provide a fix within 72 hours for critical issues. We do not pursue legal action against researchers who follow responsible disclosure practices.
+              If you discover a security vulnerability, please report it to <span className="text-foreground">security@nzube.dev</span>. We acknowledge receipt within 24 hours and aim to provide a fix within 72 hours for critical issues. We do not pursue legal action against researchers who follow responsible disclosure practices.
             </p>
           </section>
         </div>

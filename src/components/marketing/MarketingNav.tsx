@@ -27,7 +27,7 @@ export function MarketingNav() {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
               <Shield className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
+            <span className="text-lg font-bold tracking-tight">Nzube</span>
           </a>
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
@@ -63,7 +63,7 @@ export function MarketingNav() {
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
                 <Shield className="h-4 w-4 text-primary-foreground" />
               </div>
-              <span className="text-lg font-bold tracking-tight">IntentOS</span>
+              <span className="text-lg font-bold tracking-tight">Nzube</span>
             </a>
             <button
               className="p-2 text-muted-foreground hover:text-foreground transition-colors"

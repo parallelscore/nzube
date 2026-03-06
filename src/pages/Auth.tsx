@@ -66,7 +66,7 @@ export default function Auth() {
             </div>
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">IntentOS</h1>
+            <h1 className="text-2xl font-bold text-foreground">Nzube</h1>
             <p className="text-sm text-muted-foreground mt-1">
               {mode === "forgot" ? "Reset your password" : "AI Governance & Orchestration Platform"}
             </p>

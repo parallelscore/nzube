@@ -113,7 +113,7 @@ export function RequestAccessModal({ open, onOpenChange }: RequestAccessModalPro
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold">Request Access to IntentOS</DialogTitle>
+              <DialogTitle className="text-xl font-bold">Request Access to Nzube</DialogTitle>
               <DialogDescription className="text-muted-foreground text-sm">
                 Fill in your details and we'll get you set up.
               </DialogDescription>

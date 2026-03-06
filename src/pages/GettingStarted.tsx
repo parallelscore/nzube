@@ -21,7 +21,7 @@ const workflows = [
 const faqs = [
   {
     q: "How do I connect my Terraform pipeline?",
-    a: "Use the submit-change API endpoint to send infrastructure change requests from your CI/CD pipeline. The API accepts JSON payloads describing the proposed change, and IntentOS evaluates them against your policies.",
+    a: "Use the submit-change API endpoint to send infrastructure change requests from your CI/CD pipeline. The API accepts JSON payloads describing the proposed change, and Nzube evaluates them against your policies.",
     link: "/docs",
   },
   {
@@ -54,7 +54,7 @@ export default function GettingStarted() {
       <div>
         <h1 className="text-2xl font-bold text-foreground">Getting Started</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Quick guides to help you get the most out of IntentOS.
+          Quick guides to help you get the most out of Nzube.
         </p>
       </div>
 
@@ -88,7 +88,7 @@ export default function GettingStarted() {
             </div>
             <div className="flex items-start gap-3">
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-primary text-xs font-bold shrink-0">2</div>
-              <p className="text-sm text-foreground">Click "Run Simulation" — IntentOS evaluates against all active policies using AI.</p>
+              <p className="text-sm text-foreground">Click "Run Simulation" — Nzube evaluates against all active policies using AI.</p>
             </div>
             <div className="flex items-start gap-3">
               <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-primary text-xs font-bold shrink-0">3</div>

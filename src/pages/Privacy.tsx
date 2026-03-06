@@ -16,7 +16,7 @@ export default function Privacy() {
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
               <Shield className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="text-lg font-bold tracking-tight">IntentOS</span>
+            <span className="text-lg font-bold tracking-tight">Nzube</span>
           </div>
         </div>
       </nav>
@@ -51,7 +51,7 @@ export default function Privacy() {
             <h2 className="text-xl font-semibold text-foreground">3. How We Use Your Information</h2>
             <p className="text-muted-foreground leading-relaxed">We use the information we collect to:</p>
             <ul className="list-disc list-inside text-muted-foreground space-y-1.5 ml-2">
-              <li>Provide, maintain, and improve the IntentOS platform</li>
+              <li>Provide, maintain, and improve the Nzube platform</li>
               <li>Evaluate agent actions against your defined policies</li>
               <li>Generate audit trails and compliance reports</li>
               <li>Send you technical notices and support communications</li>
@@ -76,7 +76,7 @@ export default function Privacy() {
               <li>With your consent or at your direction</li>
               <li>With service providers who assist in operating our platform</li>
               <li>To comply with legal obligations or respond to lawful requests</li>
-              <li>To protect the rights, property, or safety of IntentOS and our users</li>
+              <li>To protect the rights, property, or safety of Nzube and our users</li>
             </ul>
           </section>
 
@@ -90,14 +90,14 @@ export default function Privacy() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">7. Your Rights</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Depending on your jurisdiction, you may have rights to access, correct, delete, or port your personal data. You may also have the right to opt out of certain data processing. To exercise these rights, contact us at privacy@intentos.dev.
+              Depending on your jurisdiction, you may have rights to access, correct, delete, or port your personal data. You may also have the right to opt out of certain data processing. To exercise these rights, contact us at privacy@nzube.dev.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-foreground">8. Contact Us</h2>
             <p className="text-muted-foreground leading-relaxed">
-              If you have questions about this Privacy Policy, please contact us at <span className="text-foreground">privacy@intentos.dev</span>.
+              If you have questions about this Privacy Policy, please contact us at <span className="text-foreground">privacy@nzube.dev</span>.
             </p>
           </section>
         </div>

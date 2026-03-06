@@ -248,6 +248,7 @@ serve(async (req) => {
       }
       envCriticality = env.criticality;
       envAutoApprove = env.auto_approve_enabled;
+      var envGovernanceMode: string = env.governance_mode || "enforce";
       const authorizedEnvs: string[] = agent.authorized_environments || [];
       if (authorizedEnvs.length > 0 && !authorizedEnvs.includes(environmentId)) {
         return new Response(JSON.stringify({
@@ -405,11 +406,12 @@ serve(async (req) => {
     const hasCriticalFail = evaluations.some((e: any) => e.result === "fail" && e.severity === "critical");
     const isOverBudget = dailyBudget > 0 && costDiffCents > 0 && (budgetUsed + costDiffCents) > dailyBudget;
     let status: "auto_approved" | "pending_review" | "blocked";
+    // Track what status WOULD have been before shadow mode override
+    let shadowOriginalStatus: string | null = null;
 
     if (hasCriticalFail) {
       status = "blocked";
     } else if (isOverBudget) {
-      // Over budget always requires human review
       status = "pending_review";
     } else if (riskLevel === "low" && agent.trust_level === "trusted" && envAutoApprove) {
       status = "auto_approved";
@@ -421,8 +423,21 @@ serve(async (req) => {
       status = "pending_review";
     }
 
+    // ── 7a. SHADOW MODE OVERRIDE ──
+    // In shadow mode, evaluate everything normally but always return approved
+    const isShadowMode = typeof envGovernanceMode !== "undefined" && envGovernanceMode === "shadow";
+    if (isShadowMode && status !== "auto_approved") {
+      shadowOriginalStatus = status; // Record what WOULD have happened
+      status = "auto_approved";
+    }
+
     await supabase.from("change_requests")
-      .update({ status, risk_level: riskLevel })
+      .update({
+        status,
+        risk_level: riskLevel,
+        shadow_mode: isShadowMode,
+        shadow_original_status: shadowOriginalStatus,
+      } as any)
       .eq("id", cr.id);
 
     // ── 7b. MATCH APPROVAL CHAIN ──
@@ -670,6 +685,8 @@ serve(async (req) => {
       reasoning_summary: aiDecision.reasoning,
       violations,
       ...(policyViolationDetails ? { policy_violation_details: policyViolationDetails } : {}),
+      shadow_mode: isShadowMode,
+      ...(shadowOriginalStatus ? { shadow_original_status: shadowOriginalStatus } : {}),
       cost: {
         estimated_monthly_cents: estimatedCostCents,
         cost_diff_cents: costDiffCents,

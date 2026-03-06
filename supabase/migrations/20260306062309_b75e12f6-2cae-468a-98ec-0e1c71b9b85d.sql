@@ -1,0 +1,1 @@
+ALTER TABLE public.environments ADD COLUMN governance_mode text NOT NULL DEFAULT 'enforce' CHECK (governance_mode IN ('enforce', 'shadow'));

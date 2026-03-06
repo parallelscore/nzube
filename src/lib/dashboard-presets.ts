@@ -20,7 +20,8 @@ export type WidgetType =
   | "top_violated_policies"
   | "policy_health_score"
   | "compliance_summary"
-  | "quick_actions";
+  | "quick_actions"
+  | "shadow_alerts";
 
 export interface WidgetPosition {
   row: number;
@@ -68,6 +69,7 @@ export const WIDGET_CATALOG: WidgetMeta[] = [
   { type: "agent_alerts", label: "Agent Alerts", category: "list", description: "Agents needing attention", defaultWidth: 6, defaultHeight: 2 },
   { type: "recent_policy_changes", label: "Recent Policy Changes", category: "list", description: "Latest policy modifications", defaultWidth: 6, defaultHeight: 2 },
   { type: "top_violated_policies", label: "Top Violated Policies", category: "list", description: "Most frequently failing policies", defaultWidth: 6, defaultHeight: 2 },
+  { type: "shadow_alerts", label: "Shadow Alerts", category: "list", description: "Changes that WOULD have been blocked in shadow mode", defaultWidth: 6, defaultHeight: 2 },
   // Special
   { type: "policy_health_score", label: "Policy Health", category: "special", description: "Overall policy health badge", defaultWidth: 4, defaultHeight: 2 },
   { type: "compliance_summary", label: "Compliance Summary", category: "special", description: "SOC2/ISO adherence snapshot", defaultWidth: 4, defaultHeight: 1 },
@@ -97,6 +99,7 @@ export const DASHBOARD_PRESETS: PresetDashboard[] = [
       { widget_type: "risk_distribution", position: { row: 1, col: 8, width: 4, height: 2 }, config: {} },
       { widget_type: "agent_alerts", position: { row: 3, col: 0, width: 6, height: 2 }, config: {} },
       { widget_type: "top_violated_policies", position: { row: 3, col: 6, width: 6, height: 2 }, config: {} },
+      { widget_type: "shadow_alerts", position: { row: 5, col: 0, width: 6, height: 2 }, config: {} },
     ],
   },
   {

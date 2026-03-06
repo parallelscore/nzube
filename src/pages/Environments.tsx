@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Server } from "lucide-react";
+import { Plus, Pencil, Trash2, Server, Eye, Shield } from "lucide-react";
 
 export default function Environments() {
   const { environments, refetch } = useEnvironment();
@@ -29,12 +29,13 @@ export default function Environments() {
   const [color, setColor] = useState("#6366F1");
   const [icon, setIcon] = useState("🔹");
   const [autoApprove, setAutoApprove] = useState(false);
+  const [governanceMode, setGovernanceMode] = useState<"enforce" | "shadow">("enforce");
   const [approvers, setApprovers] = useState("");
 
   const resetForm = () => {
     setName(""); setDisplayName(""); setDescription("");
     setCriticality("medium"); setColor("#6366F1"); setIcon("🔹");
-    setAutoApprove(false); setApprovers("");
+    setAutoApprove(false); setGovernanceMode("enforce"); setApprovers("");
   };
 
   const openCreate = () => {
@@ -52,6 +53,7 @@ export default function Environments() {
     setColor(env.color || "#6366F1");
     setIcon(env.icon || "🔹");
     setAutoApprove(env.auto_approve_enabled);
+    setGovernanceMode(env.governance_mode || "enforce");
     setApprovers((env.require_approval_from || []).join(", "));
     setDialogOpen(true);
   };
@@ -65,6 +67,7 @@ export default function Environments() {
       color,
       icon,
       auto_approve_enabled: autoApprove,
+      governance_mode: governanceMode,
       require_approval_from: approvers.split(",").map((s) => s.trim()).filter(Boolean),
     };
 
@@ -132,6 +135,12 @@ export default function Environments() {
                 <p className="text-sm text-muted-foreground">{env.description}</p>
               )}
               <div className="flex flex-wrap gap-2">
+                <Badge
+                  variant={env.governance_mode === "shadow" ? "secondary" : "outline"}
+                  className={`text-xs ${env.governance_mode === "shadow" ? "bg-amber-500/15 text-amber-400 border-amber-500/30" : ""}`}
+                >
+                  {env.governance_mode === "shadow" ? <><Eye className="h-3 w-3 mr-1" /> Shadow</> : <><Shield className="h-3 w-3 mr-1" /> Enforce</>}
+                </Badge>
                 <Badge variant="outline" className="text-xs">
                   {env.icon} {env.criticality} criticality
                 </Badge>
@@ -194,6 +203,23 @@ export default function Environments() {
             <div className="flex items-center gap-3">
               <Label>Auto-Approve Low Risk</Label>
               <Switch checked={autoApprove} onCheckedChange={setAutoApprove} />
+            </div>
+            <div className="space-y-2">
+              <Label>Governance Mode</Label>
+              <Select value={governanceMode} onValueChange={(v) => setGovernanceMode(v as "enforce" | "shadow")}>
+                <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="enforce">
+                    <span className="flex items-center gap-2"><Shield className="h-3.5 w-3.5" /> Enforce — Block violations</span>
+                  </SelectItem>
+                  <SelectItem value="shadow">
+                    <span className="flex items-center gap-2"><Eye className="h-3.5 w-3.5" /> Shadow — Observe only</span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              {governanceMode === "shadow" && (
+                <p className="text-xs text-amber-400">Shadow mode evaluates policies but always approves. Violations appear as "Would Have Blocked" alerts in the dashboard.</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label>Required Approvers (comma-separated emails/roles)</Label>

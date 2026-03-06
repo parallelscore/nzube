@@ -19,8 +19,10 @@ import { TablePagination } from "@/components/TablePagination";
 import { useToast } from "@/hooks/use-toast";
 import { exportToCSV, exportToJSON } from "@/lib/export-utils";
 import { format } from "date-fns";
-import { CheckCircle, XCircle, AlertTriangle, Keyboard, GitPullRequest, Download } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Keyboard, GitPullRequest, Download, DollarSign } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
+import { CostDiffDisplay } from "@/components/CostDiffDisplay";
+import { estimateCostDiff } from "@/lib/cost-estimator";
 import type { Database } from "@/integrations/supabase/types";
 
 type ChangeRequest = Database["public"]["Tables"]["change_requests"]["Row"];
@@ -305,6 +307,24 @@ export default function ChangeRequests() {
                     </pre>
                   )}
                 </div>
+
+                {/* Cost Impact */}
+                {selected.proposed_config && selected.resource_type && (
+                  <div>
+                    <h3 className="text-sm font-medium text-muted-foreground mb-2">Cost Impact</h3>
+                    {(() => {
+                      const cost = estimateCostDiff(
+                        selected.resource_type || "",
+                        (selected.proposed_config as Record<string, unknown>) || {},
+                        (selected as any).current_config as Record<string, unknown> | null
+                      );
+                      if (cost.proposed > 0) {
+                        return <CostDiffDisplay currentCost={cost.current} proposedCost={cost.proposed} diff={cost.diff} />;
+                      }
+                      return <p className="text-sm text-muted-foreground">No cost impact (free resource)</p>;
+                    })()}
+                  </div>
+                )}
 
                 <div>
                   <h3 className="text-sm font-medium text-muted-foreground mb-2">Policy Evaluation Results</h3>

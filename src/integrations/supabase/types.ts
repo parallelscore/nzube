@@ -20,7 +20,10 @@ export type Database = {
           authorized_environments: string[] | null
           authorized_resources: string[] | null
           auto_trust_enabled: boolean
+          budget_reset_at: string
+          budget_used_today_cents: number
           created_at: string
+          daily_budget_cents: number
           description: string | null
           id: string
           last_active_at: string | null
@@ -42,7 +45,10 @@ export type Database = {
           authorized_environments?: string[] | null
           authorized_resources?: string[] | null
           auto_trust_enabled?: boolean
+          budget_reset_at?: string
+          budget_used_today_cents?: number
           created_at?: string
+          daily_budget_cents?: number
           description?: string | null
           id?: string
           last_active_at?: string | null
@@ -64,7 +70,10 @@ export type Database = {
           authorized_environments?: string[] | null
           authorized_resources?: string[] | null
           auto_trust_enabled?: boolean
+          budget_reset_at?: string
+          budget_used_today_cents?: number
           created_at?: string
+          daily_budget_cents?: number
           description?: string | null
           id?: string
           last_active_at?: string | null
@@ -220,6 +229,53 @@ export type Database = {
         }
         Relationships: []
       }
+      budget_requests: {
+        Row: {
+          agent_id: string
+          created_at: string
+          current_budget_cents: number
+          id: string
+          reason: string
+          requested_amount_cents: number
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          agent_id: string
+          created_at?: string
+          current_budget_cents?: number
+          id?: string
+          reason: string
+          requested_amount_cents: number
+          requested_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          agent_id?: string
+          created_at?: string
+          current_budget_cents?: number
+          id?: string
+          reason?: string
+          requested_amount_cents?: number
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budget_requests_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       change_requests: {
         Row: {
           agent_id: string | null
@@ -232,6 +288,7 @@ export type Database = {
           current_config: Json | null
           description: string | null
           environment_id: string | null
+          estimated_cost_cents: number | null
           id: string
           proposed_config: Json | null
           resource_type: string | null
@@ -241,6 +298,7 @@ export type Database = {
           risk_level: Database["public"]["Enums"]["risk_level"]
           source: Database["public"]["Enums"]["change_request_source"]
           status: Database["public"]["Enums"]["change_request_status"]
+          template_id: string | null
           title: string
         }
         Insert: {
@@ -254,6 +312,7 @@ export type Database = {
           current_config?: Json | null
           description?: string | null
           environment_id?: string | null
+          estimated_cost_cents?: number | null
           id?: string
           proposed_config?: Json | null
           resource_type?: string | null
@@ -263,6 +322,7 @@ export type Database = {
           risk_level?: Database["public"]["Enums"]["risk_level"]
           source?: Database["public"]["Enums"]["change_request_source"]
           status?: Database["public"]["Enums"]["change_request_status"]
+          template_id?: string | null
           title: string
         }
         Update: {
@@ -276,6 +336,7 @@ export type Database = {
           current_config?: Json | null
           description?: string | null
           environment_id?: string | null
+          estimated_cost_cents?: number | null
           id?: string
           proposed_config?: Json | null
           resource_type?: string | null
@@ -285,6 +346,7 @@ export type Database = {
           risk_level?: Database["public"]["Enums"]["risk_level"]
           source?: Database["public"]["Enums"]["change_request_source"]
           status?: Database["public"]["Enums"]["change_request_status"]
+          template_id?: string | null
           title?: string
         }
         Relationships: [
@@ -307,6 +369,13 @@ export type Database = {
             columns: ["environment_id"]
             isOneToOne: false
             referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_requests_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "infrastructure_templates"
             referencedColumns: ["id"]
           },
         ]
@@ -445,6 +514,65 @@ export type Database = {
         }
         Relationships: []
       }
+      infrastructure_templates: {
+        Row: {
+          active: boolean
+          base_config: Json
+          configurable_fields: Json
+          created_at: string
+          created_by: string | null
+          description: string | null
+          environment_id: string | null
+          estimated_monthly_cost_cents: number
+          id: string
+          locked_fields: Json
+          name: string
+          resource_type: string
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          active?: boolean
+          base_config?: Json
+          configurable_fields?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          environment_id?: string | null
+          estimated_monthly_cost_cents?: number
+          id?: string
+          locked_fields?: Json
+          name: string
+          resource_type: string
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          active?: boolean
+          base_config?: Json
+          configurable_fields?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          environment_id?: string | null
+          estimated_monthly_cost_cents?: number
+          id?: string
+          locked_fields?: Json
+          name?: string
+          resource_type?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "infrastructure_templates_environment_id_fkey"
+            columns: ["environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       policies: {
         Row: {
           applicable_environments: string[] | null
@@ -541,10 +669,14 @@ export type Database = {
           execution_status: Database["public"]["Enums"]["execution_status"]
           final_decision: Database["public"]["Enums"]["final_decision"]
           id: string
+          intent_hash: string | null
+          intent_payload: Json | null
+          intent_signature: string | null
           intent_summary: string | null
           policies_evaluated: number | null
           policies_failed: number | null
           policies_passed: number | null
+          signing_agent_id: string | null
         }
         Insert: {
           agent_plan?: string | null
@@ -554,10 +686,14 @@ export type Database = {
           execution_status?: Database["public"]["Enums"]["execution_status"]
           final_decision: Database["public"]["Enums"]["final_decision"]
           id?: string
+          intent_hash?: string | null
+          intent_payload?: Json | null
+          intent_signature?: string | null
           intent_summary?: string | null
           policies_evaluated?: number | null
           policies_failed?: number | null
           policies_passed?: number | null
+          signing_agent_id?: string | null
         }
         Update: {
           agent_plan?: string | null
@@ -567,10 +703,14 @@ export type Database = {
           execution_status?: Database["public"]["Enums"]["execution_status"]
           final_decision?: Database["public"]["Enums"]["final_decision"]
           id?: string
+          intent_hash?: string | null
+          intent_payload?: Json | null
+          intent_signature?: string | null
           intent_summary?: string | null
           policies_evaluated?: number | null
           policies_failed?: number | null
           policies_passed?: number | null
+          signing_agent_id?: string | null
         }
         Relationships: [
           {
@@ -578,6 +718,13 @@ export type Database = {
             columns: ["change_request_id"]
             isOneToOne: false
             referencedRelation: "change_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reasoning_ledger_signing_agent_id_fkey"
+            columns: ["signing_agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
             referencedColumns: ["id"]
           },
         ]

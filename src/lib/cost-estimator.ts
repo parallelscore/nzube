@@ -46,6 +46,30 @@ export function estimateMonthlyCost(resourceType: string, config: Record<string,
     }
     case "load_balancer":
       return 1620; // ~$16.20/month base
+    // GitHub — free tier, costs are per-seat or actions minutes
+    case "github_repository":
+    case "github_branch_protection":
+      return 0;
+    case "github_action": {
+      const minutes = (config.estimated_monthly_minutes as number) || 0;
+      return Math.ceil(minutes * 0.8); // ~$0.008/min for Linux runners
+    }
+    // Kubernetes — compute-based
+    case "k8s_deployment": {
+      const replicas = (config.replicas as number) || 1;
+      const cpuReq = (config.cpu_request_millicores as number) || 250;
+      const memReq = (config.memory_request_mb as number) || 512;
+      return Math.ceil(replicas * ((cpuReq / 1000) * 2919 + (memReq / 1024) * 320));
+    }
+    case "k8s_pod":
+    case "k8s_service":
+    case "k8s_namespace":
+      return 0;
+    // Stripe — no infrastructure cost
+    case "stripe_api_key":
+    case "stripe_webhook":
+    case "stripe_refund":
+      return 0;
     default:
       return 0;
   }

@@ -23,7 +23,12 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
 
-const RESOURCE_TYPES = ["ec2_instance", "s3_bucket", "rds_instance", "security_group", "iam_role", "vpc", "lambda_function"];
+const RESOURCE_TYPES = [
+  "ec2_instance", "s3_bucket", "rds_instance", "security_group", "iam_role", "vpc", "lambda_function",
+  "github_repository", "github_branch_protection", "github_action",
+  "k8s_deployment", "k8s_pod", "k8s_service", "k8s_namespace",
+  "stripe_api_key", "stripe_webhook", "stripe_refund",
+];
 
 interface AIEvalResult {
   policyId: string;

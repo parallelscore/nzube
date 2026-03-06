@@ -64,7 +64,7 @@ server.tool(
     resource_type: z
       .string()
       .describe(
-        "Infrastructure resource type. One of: ec2_instance, s3_bucket, rds_instance, security_group, iam_role, vpc, lambda_function, ecs_service, load_balancer"
+        "Infrastructure or SaaS resource type. One of: ec2_instance, s3_bucket, rds_instance, security_group, iam_role, vpc, lambda_function, ecs_service, load_balancer, github_repository, github_branch_protection, github_action, k8s_deployment, k8s_pod, k8s_service, k8s_namespace, stripe_api_key, stripe_webhook, stripe_refund"
       ),
     current_config: z
       .string()

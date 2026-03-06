@@ -631,8 +631,27 @@ serve(async (req) => {
       .map((e: any) => ({
         policy: e.policyName,
         result: e.result,
+        reasoning: e.reasoning,
         remediation: e.remediation,
       }));
+
+    // Build plain-English violation details for MCP/LLM consumption
+    let policyViolationDetails: string | null = null;
+    if (status === "blocked" && violations.length > 0) {
+      const failedViolations = violations.filter((v: any) => v.result === "fail");
+      policyViolationDetails = failedViolations
+        .map((v: any, i: number) => {
+          const lines = [`${i + 1}. Policy "${v.policy}" FAILED.`];
+          if (v.reasoning) lines.push(`   Why: ${v.reasoning}`);
+          if (v.remediation) lines.push(`   Fix: ${v.remediation}`);
+          return lines.join("\n");
+        })
+        .join("\n\n");
+
+      if (isOverBudget) {
+        policyViolationDetails += `\n\n${failedViolations.length + 1}. BUDGET EXCEEDED. This change adds $${(costDiffCents / 100).toFixed(2)}/month but the agent's daily budget only has $${(Math.max(0, dailyBudget - budgetUsed) / 100).toFixed(2)} remaining. Reduce resource size or request a budget increase.`;
+      }
+    }
 
     return new Response(JSON.stringify({
       change_request_id: cr.id,
@@ -643,6 +662,7 @@ serve(async (req) => {
       policies_failed: failCount,
       reasoning_summary: aiDecision.reasoning,
       violations,
+      ...(policyViolationDetails ? { policy_violation_details: policyViolationDetails } : {}),
       cost: {
         estimated_monthly_cents: estimatedCostCents,
         cost_diff_cents: costDiffCents,

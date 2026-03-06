@@ -11,6 +11,7 @@ export interface Environment {
   icon: string | null;
   auto_approve_enabled: boolean;
   require_approval_from: string[] | null;
+  governance_mode: "enforce" | "shadow";
   created_at: string;
 }
 

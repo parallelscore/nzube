@@ -5,6 +5,7 @@ import { type DashboardData } from "@/hooks/useDashboardData";
 import { type WidgetType } from "@/lib/dashboard-presets";
 import { formatDistanceToNow, subDays } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { Eye } from "lucide-react";
 
 interface Props {
   widgetType: WidgetType;
@@ -119,6 +120,34 @@ export function ListWidget({ widgetType, data }: Props) {
               </div>
             ))}
             {ranked.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">No violations</p>}
+          </CardContent>
+        </Card>
+      );
+    }
+
+    case "shadow_alerts": {
+      const shadowCRs = filteredCRs.filter((cr: any) => cr.shadow_mode && cr.shadow_original_status);
+      return (
+        <Card className="bg-card border-border h-full flex flex-col">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-foreground text-sm flex items-center gap-2">
+              <Eye className="h-4 w-4 text-amber-400" />
+              Would Have Blocked — {shadowCRs.length}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 overflow-auto space-y-1">
+            {shadowCRs.slice(0, 10).map(cr => (
+              <div key={cr.id} className="flex items-center justify-between py-2 px-2 rounded bg-amber-500/10 border border-amber-500/20 cursor-pointer hover:bg-amber-500/20 transition-colors" onClick={() => navigate("/changes")}>
+                <div className="min-w-0 flex-1 mr-2">
+                  <p className="text-sm font-medium text-foreground truncate">{cr.title}</p>
+                  <p className="text-xs text-muted-foreground">{cr.agent_name || "Manual"} · {formatDistanceToNow(new Date(cr.created_at), { addSuffix: true })}</p>
+                </div>
+                <span className="text-xs font-medium text-amber-400 whitespace-nowrap">
+                  {(cr as any).shadow_original_status === "blocked" ? "BLOCKED" : "REVIEW"}
+                </span>
+              </div>
+            ))}
+            {shadowCRs.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">No shadow alerts — all clear</p>}
           </CardContent>
         </Card>
       );

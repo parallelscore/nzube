@@ -41,6 +41,8 @@ interface SubmitChangeResponse {
     hash: string | null;
   };
   policy_violation_details?: string;
+  shadow_mode?: boolean;
+  shadow_original_status?: string;
 }
 
 interface ErrorResponse {
@@ -251,6 +253,10 @@ server.tool(
     }
 
     // APPROVED — return success
+    const shadowNote = result.shadow_mode && result.shadow_original_status
+      ? `\n⚠ SHADOW MODE: This environment is in observation mode. In enforce mode, this change would have been ${result.shadow_original_status === "blocked" ? "BLOCKED" : "FLAGGED FOR REVIEW"}.`
+      : "";
+
     return {
       content: [
         {
@@ -268,6 +274,7 @@ server.tool(
             ``,
             `Audit ID: ${result.change_request_id}`,
             `Intent Signature: ${result.intent.signed ? "Verified ✓" : "Unsigned"}`,
+            shadowNote,
           ]
             .filter(Boolean)
             .join("\n"),

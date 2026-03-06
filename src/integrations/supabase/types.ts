@@ -296,6 +296,8 @@ export type Database = {
           reviewed_at: string | null
           reviewed_by: string | null
           risk_level: Database["public"]["Enums"]["risk_level"]
+          shadow_mode: boolean
+          shadow_original_status: string | null
           source: Database["public"]["Enums"]["change_request_source"]
           status: Database["public"]["Enums"]["change_request_status"]
           template_id: string | null
@@ -320,6 +322,8 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           risk_level?: Database["public"]["Enums"]["risk_level"]
+          shadow_mode?: boolean
+          shadow_original_status?: string | null
           source?: Database["public"]["Enums"]["change_request_source"]
           status?: Database["public"]["Enums"]["change_request_status"]
           template_id?: string | null
@@ -344,6 +348,8 @@ export type Database = {
           reviewed_at?: string | null
           reviewed_by?: string | null
           risk_level?: Database["public"]["Enums"]["risk_level"]
+          shadow_mode?: boolean
+          shadow_original_status?: string | null
           source?: Database["public"]["Enums"]["change_request_source"]
           status?: Database["public"]["Enums"]["change_request_status"]
           template_id?: string | null
@@ -453,6 +459,7 @@ export type Database = {
           criticality: Database["public"]["Enums"]["environment_criticality"]
           description: string | null
           display_name: string | null
+          governance_mode: string
           icon: string | null
           id: string
           name: string
@@ -465,6 +472,7 @@ export type Database = {
           criticality?: Database["public"]["Enums"]["environment_criticality"]
           description?: string | null
           display_name?: string | null
+          governance_mode?: string
           icon?: string | null
           id?: string
           name: string
@@ -477,6 +485,7 @@ export type Database = {
           criticality?: Database["public"]["Enums"]["environment_criticality"]
           description?: string | null
           display_name?: string | null
+          governance_mode?: string
           icon?: string | null
           id?: string
           name?: string
@@ -1036,6 +1045,7 @@ export type Database = {
         | "policy_health_score"
         | "compliance_summary"
         | "quick_actions"
+        | "shadow_alerts"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1229,6 +1239,7 @@ export const Constants = {
         "policy_health_score",
         "compliance_summary",
         "quick_actions",
+        "shadow_alerts",
       ],
     },
   },

@@ -136,6 +136,94 @@ export function evaluatePolicy(
       }
       break;
     }
+    // ── GitHub conditions ──
+    case "must_not_be_public_repo": {
+      const visibility = config.visibility as string;
+      if (visibility === "public") {
+        result = "fail";
+        reasoning = `Repository visibility is "public". Policy requires private repositories.`;
+      } else {
+        reasoning = `Repository visibility is "${visibility || "private"}". Policy passes.`;
+      }
+      break;
+    }
+    case "must_have_branch_protection": {
+      const branchProtection = config.required_pull_request_reviews === true ||
+        config.enforce_admins === true ||
+        config.required_status_checks === true;
+      if (!branchProtection) {
+        result = "fail";
+        reasoning = `Branch protection rules are not configured. Policy requires pull request reviews, admin enforcement, or status checks.`;
+      } else {
+        reasoning = `Branch protection rules detected. Policy passes.`;
+      }
+      break;
+    }
+    case "must_not_bypass_branch_protection": {
+      const allowBypass = config.allow_force_pushes === true || config.allow_deletions === true;
+      if (allowBypass) {
+        result = "fail";
+        reasoning = `Branch protection bypass detected (allow_force_pushes or allow_deletions enabled).`;
+      } else {
+        reasoning = `No branch protection bypass detected. Policy passes.`;
+      }
+      break;
+    }
+    // ── Kubernetes conditions ──
+    case "must_not_be_privileged": {
+      const privileged = config.privileged === true ||
+        (config.security_context as Record<string, unknown>)?.privileged === true;
+      if (privileged) {
+        result = "fail";
+        reasoning = `Container is running in privileged mode. Policy prohibits privileged containers.`;
+      } else {
+        reasoning = `Container is not privileged. Policy passes.`;
+      }
+      break;
+    }
+    case "must_not_use_host_network": {
+      const hostNetwork = config.host_network === true || config.hostNetwork === true;
+      if (hostNetwork) {
+        result = "fail";
+        reasoning = `Pod is using host network. Policy prohibits hostNetwork: true.`;
+      } else {
+        reasoning = `Pod is not using host network. Policy passes.`;
+      }
+      break;
+    }
+    case "must_have_resource_limits": {
+      const limits = (config.resources as Record<string, unknown>)?.limits;
+      if (!limits) {
+        result = "fail";
+        reasoning = `No resource limits configured. Policy requires CPU and memory limits on all containers.`;
+      } else {
+        reasoning = `Resource limits are configured. Policy passes.`;
+      }
+      break;
+    }
+    // ── Stripe conditions ──
+    case "must_not_be_live_key": {
+      const keyType = config.key_type as string;
+      const isLive = keyType === "live" || config.livemode === true;
+      if (isLive) {
+        result = "fail";
+        reasoning = `Live API key generation detected. Policy requires review before generating live keys.`;
+      } else {
+        reasoning = `Test key mode. Policy passes.`;
+      }
+      break;
+    }
+    case "must_limit_refund_amount": {
+      const amount = config.amount as number;
+      const maxCents = parseInt(value) || 50000; // default $500
+      if (amount && amount > maxCents) {
+        result = "fail";
+        reasoning = `Refund amount ${amount} cents exceeds maximum allowed ${maxCents} cents ($${(maxCents/100).toFixed(2)}).`;
+      } else {
+        reasoning = `Refund amount ${amount || 0} cents is within limit. Policy passes.`;
+      }
+      break;
+    }
     default:
       reasoning = `Condition "${condition}" evaluated. No specific violation found.`;
   }

@@ -19,8 +19,15 @@ import { formatCents } from "@/lib/cost-estimator";
 import { LayoutTemplate, Plus, Lock, Unlock, DollarSign } from "lucide-react";
 
 const RESOURCE_TYPES = [
+  // AWS
   "ec2_instance", "s3_bucket", "rds_instance", "security_group",
   "iam_role", "vpc", "lambda_function", "ecs_service", "load_balancer",
+  // GitHub
+  "github_repository", "github_branch_protection", "github_action",
+  // Kubernetes
+  "k8s_deployment", "k8s_pod", "k8s_service", "k8s_namespace",
+  // Stripe
+  "stripe_api_key", "stripe_webhook", "stripe_refund",
 ];
 
 interface Template {

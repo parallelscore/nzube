@@ -35,12 +35,18 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "rec
 const RESOURCE_TYPES = [
   "ec2_instance", "s3_bucket", "rds_instance", "security_group",
   "iam_role", "vpc", "lambda_function", "ecs_service", "load_balancer",
+  "github_repository", "github_branch_protection", "github_action",
+  "k8s_deployment", "k8s_pod", "k8s_service", "k8s_namespace",
+  "stripe_api_key", "stripe_webhook", "stripe_refund",
 ];
 
 const RESOURCE_LABELS: Record<string, string> = {
   ec2_instance: "EC2 Instance", s3_bucket: "S3 Bucket", rds_instance: "RDS Instance",
   security_group: "Security Group", iam_role: "IAM Role", vpc: "VPC",
   lambda_function: "Lambda Function", ecs_service: "ECS Service", load_balancer: "Load Balancer",
+  github_repository: "GitHub Repo", github_branch_protection: "Branch Protection", github_action: "GitHub Action",
+  k8s_deployment: "K8s Deployment", k8s_pod: "K8s Pod", k8s_service: "K8s Service", k8s_namespace: "K8s Namespace",
+  stripe_api_key: "Stripe API Key", stripe_webhook: "Stripe Webhook", stripe_refund: "Stripe Refund",
 };
 
 interface Agent {

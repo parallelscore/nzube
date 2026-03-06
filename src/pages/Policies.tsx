@@ -28,8 +28,18 @@ import { format } from "date-fns";
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
 type PolicyInsert = Database["public"]["Tables"]["policies"]["Insert"];
 
-const RESOURCE_TYPES = ["ec2_instance", "s3_bucket", "rds_instance", "security_group", "iam_role", "vpc", "lambda_function"];
-const CONDITIONS = ["must_have_tag", "must_not_be_public", "must_be_encrypted", "must_be_in_region", "must_have_backup", "max_instance_size"];
+const RESOURCE_TYPES = [
+  "ec2_instance", "s3_bucket", "rds_instance", "security_group", "iam_role", "vpc", "lambda_function",
+  "github_repository", "github_branch_protection", "github_action",
+  "k8s_deployment", "k8s_pod", "k8s_service", "k8s_namespace",
+  "stripe_api_key", "stripe_webhook", "stripe_refund",
+];
+const CONDITIONS = [
+  "must_have_tag", "must_not_be_public", "must_be_encrypted", "must_be_in_region", "must_have_backup", "max_instance_size",
+  "must_not_be_public_repo", "must_have_branch_protection", "must_not_bypass_branch_protection",
+  "must_not_be_privileged", "must_not_use_host_network", "must_have_resource_limits",
+  "must_not_be_live_key", "must_limit_refund_amount",
+];
 const OPERATORS = ["equals", "not_equals", "contains", "greater_than", "less_than"];
 
 function PolicyForm({

@@ -186,7 +186,7 @@ function StatusIcon({ status }: { status: string }) {
 const FIELDS = [
   { name: "title", type: "string", required: true, desc: "Short title describing the infrastructure change" },
   { name: "description", type: "string", required: false, desc: "Detailed description of the change and its purpose" },
-  { name: "resource_type", type: "string", required: true, desc: "One of: ec2_instance, s3_bucket, rds_instance, security_group, iam_role, vpc, lambda_function, ecs_service, load_balancer" },
+  { name: "resource_type", type: "string", required: true, desc: "One of: ec2_instance, s3_bucket, rds_instance, security_group, iam_role, vpc, lambda_function, ecs_service, load_balancer, github_repository, github_branch_protection, github_action, k8s_deployment, k8s_pod, k8s_service, k8s_namespace, stripe_api_key, stripe_webhook, stripe_refund" },
   { name: "proposed_config", type: "object", required: true, desc: "JSON object with the proposed resource configuration" },
 ];
 

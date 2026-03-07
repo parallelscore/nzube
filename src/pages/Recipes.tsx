@@ -12,8 +12,12 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import {
   Search, Download, Shield, ShieldAlert, ShieldCheck, AlertTriangle,
-  ChevronRight, Sparkles, Package, CheckCircle2, Loader2,
+  ChevronRight, Sparkles, Package, CheckCircle2, Loader2, Trash2,
 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const severityConfig = {
   critical: { icon: ShieldAlert, className: "bg-destructive/15 text-destructive border-destructive/30" },
@@ -29,6 +33,8 @@ export default function Recipes() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedPack, setSelectedPack] = useState<RecipePack | null>(null);
   const [installing, setInstalling] = useState<string | null>(null);
+  const [uninstalling, setUninstalling] = useState<string | null>(null);
+  const [confirmUninstall, setConfirmUninstall] = useState<RecipePack | null>(null);
   const [installed, setInstalled] = useState<Set<string>>(new Set());
 
   const filtered = useMemo(() => {
@@ -76,6 +82,33 @@ export default function Recipes() {
       toast({ title: "Installation failed", description: err.message, variant: "destructive" });
     } finally {
       setInstalling(null);
+    }
+  };
+
+  const handleUninstall = async (pack: RecipePack) => {
+    setUninstalling(pack.id);
+    try {
+      const { error } = await supabase
+        .from("policies")
+        .delete()
+        .eq("status", "draft")
+        .contains("rule_logic", { source: "recipe-library", pack_id: pack.id } as any);
+      if (error) throw error;
+
+      setInstalled((prev) => {
+        const next = new Set(prev);
+        next.delete(pack.id);
+        return next;
+      });
+      setConfirmUninstall(null);
+      toast({
+        title: "Pack removed",
+        description: `All draft policies from "${pack.name}" have been deleted.`,
+      });
+    } catch (err: any) {
+      toast({ title: "Removal failed", description: err.message, variant: "destructive" });
+    } finally {
+      setUninstalling(null);
     }
   };
 
@@ -273,32 +306,73 @@ export default function Recipes() {
             </ScrollArea>
 
             {isAdmin && (
-              <div className="flex justify-end gap-2 pt-3 border-t border-border">
-                <Button variant="outline" onClick={() => setSelectedPack(null)}>
-                  Close
-                </Button>
-                {installed.has(selectedPack.id) ? (
-                  <Button disabled className="gap-2">
-                    <CheckCircle2 className="h-4 w-4" /> Installed
+              <div className="flex justify-between gap-2 pt-3 border-t border-border">
+                <div>
+                  {installed.has(selectedPack.id) && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="gap-2"
+                      onClick={() => setConfirmUninstall(selectedPack)}
+                    >
+                      <Trash2 className="h-4 w-4" /> Remove Pack
+                    </Button>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setSelectedPack(null)}>
+                    Close
                   </Button>
-                ) : (
-                  <Button
-                    className="gap-2"
-                    onClick={() => handleInstall(selectedPack)}
-                    disabled={installing === selectedPack.id}
-                  >
-                    {installing === selectedPack.id ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Installing...</>
-                    ) : (
-                      <><Download className="h-4 w-4" /> Install as Draft Policies</>
-                    )}
-                  </Button>
-                )}
+                  {installed.has(selectedPack.id) ? (
+                    <Button disabled className="gap-2">
+                      <CheckCircle2 className="h-4 w-4" /> Installed
+                    </Button>
+                  ) : (
+                    <Button
+                      className="gap-2"
+                      onClick={() => handleInstall(selectedPack)}
+                      disabled={installing === selectedPack.id}
+                    >
+                      {installing === selectedPack.id ? (
+                        <><Loader2 className="h-4 w-4 animate-spin" /> Installing...</>
+                      ) : (
+                        <><Download className="h-4 w-4" /> Install as Draft Policies</>
+                      )}
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
           </DialogContent>
         )}
       </Dialog>
+
+      {/* Uninstall Confirmation */}
+      <AlertDialog open={!!confirmUninstall} onOpenChange={(o) => !o && setConfirmUninstall(null)}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove "{confirmUninstall?.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete all <strong>draft</strong> policies created from this pack.
+              Active or inactive policies from this pack will not be affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2"
+              onClick={() => confirmUninstall && handleUninstall(confirmUninstall)}
+              disabled={uninstalling === confirmUninstall?.id}
+            >
+              {uninstalling === confirmUninstall?.id ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> Removing...</>
+              ) : (
+                <><Trash2 className="h-4 w-4" /> Remove Pack</>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

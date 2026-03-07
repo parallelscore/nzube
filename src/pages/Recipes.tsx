@@ -12,8 +12,12 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import {
   Search, Download, Shield, ShieldAlert, ShieldCheck, AlertTriangle,
-  ChevronRight, Sparkles, Package, CheckCircle2, Loader2,
+  ChevronRight, Sparkles, Package, CheckCircle2, Loader2, Trash2,
 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const severityConfig = {
   critical: { icon: ShieldAlert, className: "bg-destructive/15 text-destructive border-destructive/30" },

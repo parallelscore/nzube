@@ -306,32 +306,73 @@ export default function Recipes() {
             </ScrollArea>
 
             {isAdmin && (
-              <div className="flex justify-end gap-2 pt-3 border-t border-border">
-                <Button variant="outline" onClick={() => setSelectedPack(null)}>
-                  Close
-                </Button>
-                {installed.has(selectedPack.id) ? (
-                  <Button disabled className="gap-2">
-                    <CheckCircle2 className="h-4 w-4" /> Installed
+              <div className="flex justify-between gap-2 pt-3 border-t border-border">
+                <div>
+                  {installed.has(selectedPack.id) && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="gap-2"
+                      onClick={() => setConfirmUninstall(selectedPack)}
+                    >
+                      <Trash2 className="h-4 w-4" /> Remove Pack
+                    </Button>
+                  )}
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setSelectedPack(null)}>
+                    Close
                   </Button>
-                ) : (
-                  <Button
-                    className="gap-2"
-                    onClick={() => handleInstall(selectedPack)}
-                    disabled={installing === selectedPack.id}
-                  >
-                    {installing === selectedPack.id ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Installing...</>
-                    ) : (
-                      <><Download className="h-4 w-4" /> Install as Draft Policies</>
-                    )}
-                  </Button>
-                )}
+                  {installed.has(selectedPack.id) ? (
+                    <Button disabled className="gap-2">
+                      <CheckCircle2 className="h-4 w-4" /> Installed
+                    </Button>
+                  ) : (
+                    <Button
+                      className="gap-2"
+                      onClick={() => handleInstall(selectedPack)}
+                      disabled={installing === selectedPack.id}
+                    >
+                      {installing === selectedPack.id ? (
+                        <><Loader2 className="h-4 w-4 animate-spin" /> Installing...</>
+                      ) : (
+                        <><Download className="h-4 w-4" /> Install as Draft Policies</>
+                      )}
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
           </DialogContent>
         )}
       </Dialog>
+
+      {/* Uninstall Confirmation */}
+      <AlertDialog open={!!confirmUninstall} onOpenChange={(o) => !o && setConfirmUninstall(null)}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove "{confirmUninstall?.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete all <strong>draft</strong> policies created from this pack.
+              Active or inactive policies from this pack will not be affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2"
+              onClick={() => confirmUninstall && handleUninstall(confirmUninstall)}
+              disabled={uninstalling === confirmUninstall?.id}
+            >
+              {uninstalling === confirmUninstall?.id ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> Removing...</>
+              ) : (
+                <><Trash2 className="h-4 w-4" /> Remove Pack</>
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

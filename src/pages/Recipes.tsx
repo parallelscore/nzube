@@ -112,6 +112,7 @@ export default function Recipes() {
     }
   };
 
+  const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     RECIPE_PACKS.forEach((p) => {
       counts[p.categoryId] = (counts[p.categoryId] || 0) + 1;

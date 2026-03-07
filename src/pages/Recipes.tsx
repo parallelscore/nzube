@@ -85,7 +85,33 @@ export default function Recipes() {
     }
   };
 
-  const categoryCounts = useMemo(() => {
+  const handleUninstall = async (pack: RecipePack) => {
+    setUninstalling(pack.id);
+    try {
+      const { error } = await supabase
+        .from("policies")
+        .delete()
+        .eq("status", "draft")
+        .contains("rule_logic", { source: "recipe-library", pack_id: pack.id } as any);
+      if (error) throw error;
+
+      setInstalled((prev) => {
+        const next = new Set(prev);
+        next.delete(pack.id);
+        return next;
+      });
+      setConfirmUninstall(null);
+      toast({
+        title: "Pack removed",
+        description: `All draft policies from "${pack.name}" have been deleted.`,
+      });
+    } catch (err: any) {
+      toast({ title: "Removal failed", description: err.message, variant: "destructive" });
+    } finally {
+      setUninstalling(null);
+    }
+  };
+
     const counts: Record<string, number> = {};
     RECIPE_PACKS.forEach((p) => {
       counts[p.categoryId] = (counts[p.categoryId] || 0) + 1;

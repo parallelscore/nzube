@@ -33,6 +33,8 @@ export default function Recipes() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedPack, setSelectedPack] = useState<RecipePack | null>(null);
   const [installing, setInstalling] = useState<string | null>(null);
+  const [uninstalling, setUninstalling] = useState<string | null>(null);
+  const [confirmUninstall, setConfirmUninstall] = useState<RecipePack | null>(null);
   const [installed, setInstalled] = useState<Set<string>>(new Set());
 
   const filtered = useMemo(() => {

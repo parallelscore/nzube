@@ -195,11 +195,19 @@ serve(async (req: Request) => {
 
     // Send confirmation email to the applicant (fire-and-forget)
     try {
+      // Generate unsubscribe token
+      const unsubToken = crypto.randomUUID();
+      await supabase.from('email_unsubscribe_tokens').insert({
+        email: cleanEmail,
+        token: unsubToken,
+      });
+      const unsubscribeUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/email-unsubscribe?token=${unsubToken}`;
+
       const confirmHtml = await renderAsync(
-        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName })
+        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName, unsubscribeUrl })
       );
       const confirmText = await renderAsync(
-        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName }),
+        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName, unsubscribeUrl }),
         { plainText: true }
       );
 

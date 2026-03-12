@@ -9,6 +9,7 @@ import {
   Heading,
   Html,
   Img,
+  Link,
   Preview,
   Text,
   Hr,
@@ -17,10 +18,12 @@ import {
 
 interface WaitlistConfirmationProps {
   fullName: string
+  unsubscribeUrl: string
 }
 
 export const WaitlistConfirmationEmail = ({
   fullName,
+  unsubscribeUrl,
 }: WaitlistConfirmationProps) => {
   const firstName = fullName.split(' ')[0] || fullName
 
@@ -56,6 +59,9 @@ export const WaitlistConfirmationEmail = ({
           <Hr style={divider} />
           <Text style={footer}>
             Nzube — Governance for autonomous infrastructure
+          </Text>
+          <Text style={unsubscribeText}>
+            <Link href={unsubscribeUrl} style={unsubscribeLink}>Unsubscribe</Link> from future emails.
           </Text>
         </Container>
       </Body>
@@ -101,3 +107,5 @@ const divider = {
   margin: '20px 0',
 }
 const footer = { fontSize: '12px', color: '#a1a1aa', margin: '8px 0 0' }
+const unsubscribeText = { fontSize: '11px', color: '#a1a1aa', margin: '8px 0 0' }
+const unsubscribeLink = { color: '#a1a1aa', textDecoration: 'underline' as const }

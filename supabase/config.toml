@@ -21,3 +21,7 @@ project_id = "acorrovcxrzgauyosqcc"
     verify_jwt = false
   [functions.update-trust-score]
     verify_jwt = false
+  [functions.email-unsubscribe]
+    verify_jwt = false
+  [functions.waitlist-submit]
+    verify_jwt = false

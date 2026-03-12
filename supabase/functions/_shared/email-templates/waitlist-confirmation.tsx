@@ -18,6 +18,7 @@ import {
 
 interface WaitlistConfirmationProps {
   fullName: string
+  unsubscribeUrl: string
 }
 
 export const WaitlistConfirmationEmail = ({

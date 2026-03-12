@@ -13,6 +13,14 @@ const ALLOWED_ORIGINS = [
   'https://nzube.xyz',
 ];
 
+// Also allow *.lovableproject.com preview domains
+function isAllowedOrigin(origin: string): boolean {
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.lovableproject\.com$/.test(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(origin)) return true;
+  return false;
+}
+
 const NOTIFICATION_EMAIL = 'cu3126@gmail.com';
 const SITE_NAME = 'Nzube';
 const SENDER_DOMAIN = 'notify.nzube.xyz';

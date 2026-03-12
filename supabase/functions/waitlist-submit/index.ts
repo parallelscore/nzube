@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import * as React from "npm:react@18.3.1";
 import { renderAsync } from "npm:@react-email/components@0.0.22";
 import { WaitlistNotificationEmail } from "../_shared/email-templates/waitlist-notification.tsx";
+import { WaitlistConfirmationEmail } from "../_shared/email-templates/waitlist-confirmation.tsx";
 
 const ALLOWED_ORIGINS = [
   'https://intentos.lovable.app',

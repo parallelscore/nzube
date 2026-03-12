@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import * as React from "npm:react@18.3.1";
 import { renderAsync } from "npm:@react-email/components@0.0.22";
 import { WaitlistNotificationEmail } from "../_shared/email-templates/waitlist-notification.tsx";
+import { WaitlistConfirmationEmail } from "../_shared/email-templates/waitlist-confirmation.tsx";
 
 const ALLOWED_ORIGINS = [
   'https://intentos.lovable.app',
@@ -190,6 +191,46 @@ serve(async (req: Request) => {
     } catch (emailErr) {
       // Don't fail the waitlist submission if email fails
       console.error('Failed to send waitlist notification email', emailErr);
+    }
+
+    // Send confirmation email to the applicant (fire-and-forget)
+    try {
+      const confirmHtml = await renderAsync(
+        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName })
+      );
+      const confirmText = await renderAsync(
+        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName }),
+        { plainText: true }
+      );
+
+      const confirmMessageId = crypto.randomUUID();
+
+      await supabase.from('email_send_log').insert({
+        message_id: confirmMessageId,
+        template_name: 'waitlist_confirmation',
+        recipient_email: cleanEmail,
+        status: 'pending',
+      });
+
+      await supabase.rpc('enqueue_email', {
+        queue_name: 'transactional_emails',
+        payload: {
+          message_id: confirmMessageId,
+          to: cleanEmail,
+          from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+          sender_domain: SENDER_DOMAIN,
+          subject: `You're on the list — welcome to Nzube`,
+          html: confirmHtml,
+          text: confirmText,
+          purpose: 'transactional',
+          label: 'waitlist_confirmation',
+          queued_at: new Date().toISOString(),
+        },
+      });
+
+      console.log('Waitlist confirmation enqueued', { to: cleanEmail, name: cleanName });
+    } catch (confirmErr) {
+      console.error('Failed to send waitlist confirmation email', confirmErr);
     }
 
     return new Response(JSON.stringify({ success: true }), {

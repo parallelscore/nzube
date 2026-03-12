@@ -193,6 +193,46 @@ serve(async (req: Request) => {
       console.error('Failed to send waitlist notification email', emailErr);
     }
 
+    // Send confirmation email to the applicant (fire-and-forget)
+    try {
+      const confirmHtml = await renderAsync(
+        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName })
+      );
+      const confirmText = await renderAsync(
+        React.createElement(WaitlistConfirmationEmail, { fullName: cleanName }),
+        { plainText: true }
+      );
+
+      const confirmMessageId = crypto.randomUUID();
+
+      await supabase.from('email_send_log').insert({
+        message_id: confirmMessageId,
+        template_name: 'waitlist_confirmation',
+        recipient_email: cleanEmail,
+        status: 'pending',
+      });
+
+      await supabase.rpc('enqueue_email', {
+        queue_name: 'transactional_emails',
+        payload: {
+          message_id: confirmMessageId,
+          to: cleanEmail,
+          from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+          sender_domain: SENDER_DOMAIN,
+          subject: `You're on the list — welcome to Nzube`,
+          html: confirmHtml,
+          text: confirmText,
+          purpose: 'transactional',
+          label: 'waitlist_confirmation',
+          queued_at: new Date().toISOString(),
+        },
+      });
+
+      console.log('Waitlist confirmation enqueued', { to: cleanEmail, name: cleanName });
+    } catch (confirmErr) {
+      console.error('Failed to send waitlist confirmation email', confirmErr);
+    }
+
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

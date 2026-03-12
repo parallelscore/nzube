@@ -36,6 +36,7 @@ import Settings from "./pages/Settings";
 import Templates from "./pages/Templates";
 import ShadowDigest from "./pages/ShadowDigest";
 import Recipes from "./pages/Recipes";
+import Waitlist from "./pages/Waitlist";
 
 const queryClient = new QueryClient();
 

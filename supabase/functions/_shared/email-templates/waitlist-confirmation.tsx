@@ -23,6 +23,7 @@ interface WaitlistConfirmationProps {
 
 export const WaitlistConfirmationEmail = ({
   fullName,
+  unsubscribeUrl,
 }: WaitlistConfirmationProps) => {
   const firstName = fullName.split(' ')[0] || fullName
 

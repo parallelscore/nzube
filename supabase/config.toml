@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.shadow-digest]
 verify_jwt = false
+
+[functions.process-email-queue]
+verify_jwt = false

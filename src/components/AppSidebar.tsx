@@ -18,6 +18,7 @@ import {
   LayoutTemplate,
   Eye,
   Package,
+  ClipboardList,
 } from "lucide-react";
 import { NzubeLogo } from "@/components/NzubeLogo";
 import { NavLink } from "@/components/NavLink";

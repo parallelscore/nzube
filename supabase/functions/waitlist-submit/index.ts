@@ -1,12 +1,22 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import * as React from "npm:react@18.3.1";
+import { renderAsync } from "npm:@react-email/components@0.0.22";
+import { WaitlistNotificationEmail } from "../_shared/email-templates/waitlist-notification.tsx";
 
 const ALLOWED_ORIGINS = [
   'https://intentos.lovable.app',
   'https://id-preview--19dca20f-66af-4d3b-8f96-f9a2df8c75e5.lovable.app',
   'http://localhost:5173',
   'http://localhost:8080',
+  'https://www.nzube.xyz',
+  'https://nzube.xyz',
 ];
+
+const NOTIFICATION_EMAIL = 'cu3126@gmail.com';
+const SITE_NAME = 'Nzube';
+const SENDER_DOMAIN = 'notify.nzube.xyz';
+const FROM_DOMAIN = 'nzube.xyz';
 
 function getCorsHeaders(req: Request) {
   const origin = req.headers.get('origin') || '';
@@ -110,6 +120,68 @@ serve(async (req: Request) => {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // Send notification email to team (fire-and-forget, don't block the response)
+    try {
+      const submittedAt = new Date().toLocaleString('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'America/New_York',
+      });
+
+      const html = await renderAsync(
+        React.createElement(WaitlistNotificationEmail, {
+          fullName: cleanName,
+          workEmail: cleanEmail,
+          company: cleanCompany,
+          role: cleanRole,
+          agentCount: cleanAgentCount,
+          submittedAt,
+        })
+      );
+
+      const text = await renderAsync(
+        React.createElement(WaitlistNotificationEmail, {
+          fullName: cleanName,
+          workEmail: cleanEmail,
+          company: cleanCompany,
+          role: cleanRole,
+          agentCount: cleanAgentCount,
+          submittedAt,
+        }),
+        { plainText: true }
+      );
+
+      const messageId = crypto.randomUUID();
+
+      await supabase.from('email_send_log').insert({
+        message_id: messageId,
+        template_name: 'waitlist_notification',
+        recipient_email: NOTIFICATION_EMAIL,
+        status: 'pending',
+      });
+
+      await supabase.rpc('enqueue_email', {
+        queue_name: 'auth_emails',
+        payload: {
+          message_id: messageId,
+          to: NOTIFICATION_EMAIL,
+          from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+          sender_domain: SENDER_DOMAIN,
+          subject: `New waitlist request: ${cleanName} @ ${cleanCompany}`,
+          html,
+          text,
+          purpose: 'transactional',
+          label: 'waitlist_notification',
+          queued_at: new Date().toISOString(),
+        },
+      });
+
+      console.log('Waitlist notification enqueued', { to: NOTIFICATION_EMAIL, name: cleanName });
+    } catch (emailErr) {
+      // Don't fail the waitlist submission if email fails
+      console.error('Failed to send waitlist notification email', emailErr);
     }
 
     return new Response(JSON.stringify({ success: true }), {

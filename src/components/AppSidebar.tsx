@@ -60,6 +60,7 @@ const settingsItems = [
   { title: "Templates", url: "/templates", icon: LayoutTemplate },
   { title: "Approval Chains", url: "/approval-chains", icon: GitMerge },
   { title: "Webhooks", url: "/webhooks", icon: Webhook },
+  { title: "Waitlist", url: "/waitlist", icon: ClipboardList },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 

@@ -107,3 +107,5 @@ const divider = {
   margin: '20px 0',
 }
 const footer = { fontSize: '12px', color: '#a1a1aa', margin: '8px 0 0' }
+const unsubscribeText = { fontSize: '11px', color: '#a1a1aa', margin: '8px 0 0' }
+const unsubscribeLink = { color: '#a1a1aa', textDecoration: 'underline' as const }

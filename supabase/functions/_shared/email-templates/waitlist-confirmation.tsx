@@ -60,6 +60,9 @@ export const WaitlistConfirmationEmail = ({
           <Text style={footer}>
             Nzube — Governance for autonomous infrastructure
           </Text>
+          <Text style={unsubscribeText}>
+            <Link href={unsubscribeUrl} style={unsubscribeLink}>Unsubscribe</Link> from future emails.
+          </Text>
         </Container>
       </Body>
     </Html>

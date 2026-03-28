@@ -375,7 +375,7 @@ export default function Product() {
         <div className="max-w-7xl mx-auto px-6 pt-24">
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground mb-6">CORE MODULES</p>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Four systems working as one</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Five systems working as one</h2>
           </FadeIn>
         </div>
 
@@ -384,23 +384,22 @@ export default function Product() {
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn>
               <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">01 — POLICY REGISTRY</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">01 — POLICY MESH</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
-                  Write governance in English.{" "}
-                  <em className="not-italic text-primary">Enforce it everywhere.</em>
+                  Hierarchical governance that{" "}
+                  <em className="not-italic text-primary">inherits and adapts.</em>
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Traditional policy-as-code tools force engineers to learn proprietary DSLs. Nzube lets you
-                  describe policies in natural language — "No database should be publicly accessible unless tagged
-                  as public-api" — and translates them into enforceable rules automatically. Ship with 15+ pre-built
-                  templates for SOC2, HIPAA, and cloud security hygiene. Scope policies to specific environments,
-                  teams, and resource types.
+                  Traditional policy-as-code tools force flat, duplicated rules across environments. Nzube's Policy Mesh
+                  introduces hierarchical inheritance: global safety policies propagate to every child environment automatically.
+                  Compliance rules can be tightened locally but never loosened. Culture policies — like brand voice or team conventions
+                  — can be freely overridden by child environments. Write governance once, enforce it everywhere.
                 </p>
                 <div className="space-y-1 pt-2">
+                  <FeatureBullet text="Parent → child environment inheritance with conflict resolution" />
+                  <FeatureBullet text="Safety: Global always wins · Compliance: Can tighten, never loosen · Culture: Local overrides" />
                   <FeatureBullet text="Natural language to structured rule via LLM" />
-                  <FeatureBullet text="15+ pre-built compliance templates" />
-                  <FeatureBullet text="Environment-scoped enforcement" />
-                  <FeatureBullet text="Automatic conflict detection across policies" />
+                  <FeatureBullet text="23+ pre-built Day-Zero governance packs" />
                 </div>
               </div>
             </FadeIn>

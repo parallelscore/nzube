@@ -293,6 +293,14 @@ function AgentDetailPanel({
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [overrideLevel, setOverrideLevel] = useState<string>("new");
   const [overrideReason, setOverrideReason] = useState("");
+  const [didDoc, setDidDoc] = useState<any>(null);
+  const [didLoading, setDidLoading] = useState(false);
+  const [credentials, setCredentials] = useState<any[]>([]);
+  const [loanDialogOpen, setLoanDialogOpen] = useState(false);
+  const [loanTargetEnv, setLoanTargetEnv] = useState<string>("");
+  const [loanSourceEnv, setLoanSourceEnv] = useState<string>("");
+  const [loanExpiry, setLoanExpiry] = useState("24");
+  const { environments } = useEnvironment();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -304,6 +312,24 @@ function AgentDetailPanel({
         .order("created_at", { ascending: false })
         .limit(10)
         .then(({ data }) => setRecentCRs(data || []));
+
+      // Fetch DID document
+      supabase
+        .from("agent_did_documents")
+        .select("*")
+        .eq("agent_id", agent.id)
+        .single()
+        .then(({ data }) => {
+          setDidDoc(data);
+        });
+
+      // Fetch VCs
+      supabase
+        .from("verifiable_credentials")
+        .select("*")
+        .eq("agent_id", agent.id)
+        .eq("status", "active")
+        .then(({ data }) => setCredentials(data || []));
     }
   }, [agent, open]);
 

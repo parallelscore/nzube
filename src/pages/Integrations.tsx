@@ -11,10 +11,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { evaluatePolicy, classifyRisk, recommendRouting, type EvaluationResult } from "@/lib/policy-evaluator";
-import { CheckCircle, XCircle, AlertTriangle, Cloud, Shield, Bell, AlertOctagon, GitBranch, Plug, Beaker } from "lucide-react";
-import type { Database } from "@/integrations/supabase/types";
-
-type Policy = Database["public"]["Tables"]["policies"]["Row"];
+import { Cloud, Shield, Bell, AlertOctagon, GitBranch, Plug } from "lucide-react";
+import { TerraformApplySimulator } from "@/components/integrations/TerraformApplySimulator";
 
 interface Integration {
   id: string;
@@ -62,61 +60,6 @@ const INTEGRATIONS: Integration[] = [
   },
 ];
 
-const SAMPLE_TF_PLAN = `{
-  "resource_changes": [
-    {
-      "type": "aws_s3_bucket",
-      "name": "data_lake",
-      "change": {
-        "actions": ["create"],
-        "after": {
-          "bucket": "company-data-lake-prod",
-          "acl": "public-read",
-          "tags": {
-            "environment": "production"
-          },
-          "server_side_encryption_configuration": null
-        }
-      }
-    }
-  ]
-}`;
-
-function mapTerraformToConfig(tfPlan: any): { resourceType: string; config: Record<string, unknown> }[] {
-  const changes = tfPlan.resource_changes || [];
-  return changes.map((rc: any) => {
-    const after = rc.change?.after || {};
-    const tfType = rc.type || "";
-
-    let resourceType = "ec2_instance";
-    if (tfType.includes("s3")) resourceType = "s3_bucket";
-    else if (tfType.includes("rds") || tfType.includes("db_instance")) resourceType = "rds_instance";
-    else if (tfType.includes("security_group")) resourceType = "security_group";
-    else if (tfType.includes("iam")) resourceType = "iam_role";
-    else if (tfType.includes("vpc")) resourceType = "vpc";
-    else if (tfType.includes("lambda")) resourceType = "lambda_function";
-
-    const config: Record<string, unknown> = { ...after };
-    // Map Terraform ACL to our public_access flag
-    if (after.acl === "public-read" || after.acl === "public-read-write") {
-      config.public_access = true;
-    }
-    // Map encryption
-    if (after.server_side_encryption_configuration) {
-      config.encrypted = true;
-    } else if (after.server_side_encryption_configuration === null) {
-      config.encrypted = false;
-    }
-    if (after.storage_encrypted !== undefined) {
-      config.encrypted = after.storage_encrypted;
-    }
-    // Map tags
-    if (after.tags) config.tags = after.tags;
-    if (after.tags_all) config.tags = { ...after.tags, ...after.tags_all };
-
-    return { resourceType, config };
-  });
-}
 
 export default function Integrations() {
   const [configOpen, setConfigOpen] = useState<string | null>(null);

@@ -391,6 +391,67 @@ function AgentDetailPanel({
     onRefresh();
   };
 
+  const handleGenerateDID = async () => {
+    setDidLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-identity`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            agent_id: agent.id,
+            compliance_certs: [],
+            policy_lineage: { lastGovernedBy: "did:nzube:org:default", policyVersion: "v1", governanceMode: "enforce" },
+          }),
+        }
+      );
+      const result = await resp.json();
+      if (!resp.ok) throw new Error(result.error);
+      setDidDoc({ did: result.did, did_document: result.did_document });
+      toast({ title: "Sovereign Identity generated", description: result.did });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setDidLoading(false);
+    }
+  };
+
+  const handleIssueLoanVC = async () => {
+    if (!loanSourceEnv || !loanTargetEnv) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-identity`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            action: "issue_credential",
+            agent_id: agent.id,
+            source_environment_id: loanSourceEnv,
+            target_environment_id: loanTargetEnv,
+            expires_hours: parseInt(loanExpiry) || 24,
+          }),
+        }
+      );
+      const result = await resp.json();
+      if (!resp.ok) throw new Error(result.error);
+      setCredentials((prev) => [...prev, result.credential]);
+      setLoanDialogOpen(false);
+      toast({ title: "Loan credential issued" });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    }
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-xl overflow-auto bg-card border-border">

@@ -494,7 +494,58 @@ export default function Product() {
           </div>
         </div>
 
-        {/* Module 4: Trust Scoring (swapped) */}
+        {/* Module 4: Sovereign Identity */}
+        <div id="sovereign-identity" className="py-24 border-t border-border/50">
+          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <FadeIn className="order-2 lg:order-1">
+              <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+                <p className="text-xs font-mono text-muted-foreground">AGENT SOVEREIGN PASSPORT</p>
+                <div className="p-4 rounded-lg bg-secondary border border-border space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 text-success" />
+                    <code className="text-xs font-mono text-foreground">did:nzube:agent:infra-prod-01</code>
+                  </div>
+                  <div className="flex gap-1 flex-wrap mt-2">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">SOC2-Type-II</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">ISO-27001</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Trust: 87</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-primary font-mono">
+                  <ArrowRight className="h-3 w-3" /> Verifiable Credential Issued
+                </div>
+                <div className="p-4 rounded-lg bg-secondary border border-border">
+                  <p className="text-xs font-mono text-muted-foreground">Marketing → Sales loan</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">Trust score and compliance certs shared.</p>
+                  <p className="text-[10px] text-muted-foreground">Private training weights: <span className="text-destructive font-bold">NEVER EXPOSED</span></p>
+                </div>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200} className="order-1 lg:order-2">
+              <div className="space-y-6">
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">04 — SOVEREIGN IDENTITY</p>
+                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+                  Every agent carries a{" "}
+                  <em className="not-italic text-primary">cryptographic passport.</em>
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Moving from ephemeral agents to persistent, sovereign entities. Each agent gets a W3C-compliant
+                  Decentralized Identifier (DID) document — a portable identity that carries trust score, compliance
+                  certifications, and policy lineage across organizational boundaries. Loan agents between teams
+                  using Verifiable Credentials that expose governance metadata without revealing private configuration.
+                </p>
+                <div className="space-y-1 pt-2">
+                  <FeatureBullet text="W3C DID-compliant agent identity documents" />
+                  <FeatureBullet text="Verifiable Credentials for cross-environment agent loans" />
+                  <FeatureBullet text="Compliance certs and trust score travel with the agent" />
+                  <FeatureBullet text="Zero-knowledge: training weights never exposed" />
+                </div>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+
+        {/* Module 5: Trust Scoring (swapped) */}
         <div id="trust-scoring" className="py-24 border-t border-border/50">
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn className="order-2 lg:order-1">
@@ -502,7 +553,7 @@ export default function Product() {
             </FadeIn>
             <FadeIn delay={200} className="order-1 lg:order-2">
               <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-warning">04 — TRUST SCORING</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-warning">05 — TRUST SCORING</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
                   Agents earn autonomy.{" "}
                   <em className="not-italic text-warning">They don't just get it.</em>

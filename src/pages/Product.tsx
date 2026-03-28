@@ -313,8 +313,9 @@ export default function Product() {
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-3 mt-10">
               {[
-                { label: "POLICY ENGINE", icon: Shield, anchor: "policy-registry" },
+                { label: "POLICY MESH", icon: Shield, anchor: "policy-registry" },
                 { label: "AGENT GATEWAY", icon: Lock, anchor: "agent-gateway" },
+                { label: "SOVEREIGN IDENTITY", icon: Bot, anchor: "sovereign-identity" },
                 { label: "REASONING LEDGER", icon: FileText, anchor: "reasoning-ledger" },
                 { label: "TRUST SCORING", icon: TrendingUp, anchor: "trust-scoring" },
               ].map(b => (

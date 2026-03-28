@@ -53,7 +53,7 @@ function PolicyForm({
 }) {
   const [name, setName] = useState(initial?.name || "");
   const [description, setDescription] = useState(initial?.description || "");
-  const [tier, setTier] = useState<"safety" | "compliance">(initial?.tier || "compliance");
+  const [tier, setTier] = useState<"safety" | "compliance" | "culture">(initial?.tier || "compliance");
   const [severity, setSeverity] = useState<"critical" | "high" | "medium" | "low">(initial?.severity || "medium");
   const [status, setStatus] = useState<"active" | "draft">(
     initial?.status === "active" ? "active" : "draft"

@@ -59,6 +59,7 @@ function AppRoutes() {
       <Route path="/auth" element={session ? <Navigate to="/dashboard" replace /> : <Auth />} />
       <Route path="/product" element={<Product />} />
       <Route path="/use-cases" element={<UseCases />} />
+      <Route path="/sandbox" element={<Sandbox />} />
       <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/policies" element={<ProtectedRoute><Policies /></ProtectedRoute>} />

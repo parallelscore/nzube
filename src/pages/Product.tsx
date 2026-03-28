@@ -313,8 +313,9 @@ export default function Product() {
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-3 mt-10">
               {[
-                { label: "POLICY ENGINE", icon: Shield, anchor: "policy-registry" },
+                { label: "POLICY MESH", icon: Shield, anchor: "policy-registry" },
                 { label: "AGENT GATEWAY", icon: Lock, anchor: "agent-gateway" },
+                { label: "SOVEREIGN IDENTITY", icon: Bot, anchor: "sovereign-identity" },
                 { label: "REASONING LEDGER", icon: FileText, anchor: "reasoning-ledger" },
                 { label: "TRUST SCORING", icon: TrendingUp, anchor: "trust-scoring" },
               ].map(b => (
@@ -374,7 +375,7 @@ export default function Product() {
         <div className="max-w-7xl mx-auto px-6 pt-24">
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground mb-6">CORE MODULES</p>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Four systems working as one</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Five systems working as one</h2>
           </FadeIn>
         </div>
 
@@ -383,23 +384,22 @@ export default function Product() {
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn>
               <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">01 — POLICY REGISTRY</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">01 — POLICY MESH</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
-                  Write governance in English.{" "}
-                  <em className="not-italic text-primary">Enforce it everywhere.</em>
+                  Hierarchical governance that{" "}
+                  <em className="not-italic text-primary">inherits and adapts.</em>
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Traditional policy-as-code tools force engineers to learn proprietary DSLs. Nzube lets you
-                  describe policies in natural language — "No database should be publicly accessible unless tagged
-                  as public-api" — and translates them into enforceable rules automatically. Ship with 15+ pre-built
-                  templates for SOC2, HIPAA, and cloud security hygiene. Scope policies to specific environments,
-                  teams, and resource types.
+                  Traditional policy-as-code tools force flat, duplicated rules across environments. Nzube's Policy Mesh
+                  introduces hierarchical inheritance: global safety policies propagate to every child environment automatically.
+                  Compliance rules can be tightened locally but never loosened. Culture policies — like brand voice or team conventions
+                  — can be freely overridden by child environments. Write governance once, enforce it everywhere.
                 </p>
                 <div className="space-y-1 pt-2">
+                  <FeatureBullet text="Parent → child environment inheritance with conflict resolution" />
+                  <FeatureBullet text="Safety: Global always wins · Compliance: Can tighten, never loosen · Culture: Local overrides" />
                   <FeatureBullet text="Natural language to structured rule via LLM" />
-                  <FeatureBullet text="15+ pre-built compliance templates" />
-                  <FeatureBullet text="Environment-scoped enforcement" />
-                  <FeatureBullet text="Automatic conflict detection across policies" />
+                  <FeatureBullet text="23+ pre-built Day-Zero governance packs" />
                 </div>
               </div>
             </FadeIn>
@@ -470,20 +470,21 @@ export default function Product() {
               <div className="space-y-6">
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success">03 — REASONING LEDGER</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
-                  The audit trail that makes compliance teams{" "}
-                  <em className="not-italic text-success">weep with joy.</em>
+                  Tamper-evident audit chain with{" "}
+                  <em className="not-italic text-success">cryptographic proof.</em>
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Every decision — approve, block, or escalate — generates an immutable reasoning trace. What was
-                  requested. Which policies were evaluated. Why each passed or failed. Who reviewed it. When it was
-                  executed. Exportable as JSON for your SIEM, formatted as PDF for your auditor, visible in
-                  real-time on your dashboard.
+                  Every decision generates a Proof of Intent block — a SHA-256 hash of the full context window,
+                  linked to the previous block in a tamper-evident chain. PII is automatically detected and recorded
+                  in a redaction manifest for HIPAA/SOC2 compliance. Intent payloads are HMAC-signed by the submitting
+                  agent, creating mathematically verifiable proof of origin. Exportable as JSON for your SIEM, formatted
+                  as PDF for your auditor.
                 </p>
                 <div className="space-y-1 pt-2">
-                  <FeatureBullet text="Immutable, append-only audit log" />
-                  <FeatureBullet text="Full reasoning trace for every decision" />
+                  <FeatureBullet text="Tamper-evident block chain with SHA-256 hashing" />
+                  <FeatureBullet text="Automatic PII detection and redaction manifest" />
+                  <FeatureBullet text="HMAC-signed intent payloads per agent" />
                   <FeatureBullet text="One-click SOC2 and ISO 27001 report generation" />
-                  <FeatureBullet text="SIEM-ready export (JSON, webhook)" />
                 </div>
               </div>
             </FadeIn>
@@ -493,7 +494,58 @@ export default function Product() {
           </div>
         </div>
 
-        {/* Module 4: Trust Scoring (swapped) */}
+        {/* Module 4: Sovereign Identity */}
+        <div id="sovereign-identity" className="py-24 border-t border-border/50">
+          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <FadeIn className="order-2 lg:order-1">
+              <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+                <p className="text-xs font-mono text-muted-foreground">AGENT SOVEREIGN PASSPORT</p>
+                <div className="p-4 rounded-lg bg-secondary border border-border space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-3.5 w-3.5 text-success" />
+                    <code className="text-xs font-mono text-foreground">did:nzube:agent:infra-prod-01</code>
+                  </div>
+                  <div className="flex gap-1 flex-wrap mt-2">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">SOC2-Type-II</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">ISO-27001</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Trust: 87</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-primary font-mono">
+                  <ArrowRight className="h-3 w-3" /> Verifiable Credential Issued
+                </div>
+                <div className="p-4 rounded-lg bg-secondary border border-border">
+                  <p className="text-xs font-mono text-muted-foreground">Marketing → Sales loan</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">Trust score and compliance certs shared.</p>
+                  <p className="text-[10px] text-muted-foreground">Private training weights: <span className="text-destructive font-bold">NEVER EXPOSED</span></p>
+                </div>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200} className="order-1 lg:order-2">
+              <div className="space-y-6">
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">04 — SOVEREIGN IDENTITY</p>
+                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+                  Every agent carries a{" "}
+                  <em className="not-italic text-primary">cryptographic passport.</em>
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Moving from ephemeral agents to persistent, sovereign entities. Each agent gets a W3C-compliant
+                  Decentralized Identifier (DID) document — a portable identity that carries trust score, compliance
+                  certifications, and policy lineage across organizational boundaries. Loan agents between teams
+                  using Verifiable Credentials that expose governance metadata without revealing private configuration.
+                </p>
+                <div className="space-y-1 pt-2">
+                  <FeatureBullet text="W3C DID-compliant agent identity documents" />
+                  <FeatureBullet text="Verifiable Credentials for cross-environment agent loans" />
+                  <FeatureBullet text="Compliance certs and trust score travel with the agent" />
+                  <FeatureBullet text="Zero-knowledge: training weights never exposed" />
+                </div>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+
+        {/* Module 5: Trust Scoring (swapped) */}
         <div id="trust-scoring" className="py-24 border-t border-border/50">
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn className="order-2 lg:order-1">
@@ -501,7 +553,7 @@ export default function Product() {
             </FadeIn>
             <FadeIn delay={200} className="order-1 lg:order-2">
               <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-warning">04 — TRUST SCORING</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-warning">05 — TRUST SCORING</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
                   Agents earn autonomy.{" "}
                   <em className="not-italic text-warning">They don't just get it.</em>

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Server, Eye, Shield, ShieldOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Server, Eye, Shield, ShieldOff, GitBranch } from "lucide-react";
 
 export default function Environments() {
   const { environments, refetch } = useEnvironment();
@@ -52,11 +52,13 @@ export default function Environments() {
   const [autoApprove, setAutoApprove] = useState(false);
   const [governanceMode, setGovernanceMode] = useState<"enforce" | "shadow">("enforce");
   const [approvers, setApprovers] = useState("");
+  const [parentEnvironmentId, setParentEnvironmentId] = useState<string | null>(null);
 
   const resetForm = () => {
     setName(""); setDisplayName(""); setDescription("");
     setCriticality("medium"); setColor("#6366F1"); setIcon("🔹");
     setAutoApprove(false); setGovernanceMode("enforce"); setApprovers("");
+    setParentEnvironmentId(null);
   };
 
   const openCreate = () => {
@@ -76,6 +78,7 @@ export default function Environments() {
     setAutoApprove(env.auto_approve_enabled);
     setGovernanceMode(env.governance_mode || "enforce");
     setApprovers((env.require_approval_from || []).join(", "));
+    setParentEnvironmentId(env.parent_environment_id || null);
     setDialogOpen(true);
   };
 
@@ -90,6 +93,7 @@ export default function Environments() {
       auto_approve_enabled: autoApprove,
       governance_mode: governanceMode,
       require_approval_from: approvers.split(",").map((s) => s.trim()).filter(Boolean),
+      parent_environment_id: parentEnvironmentId || null,
     };
 
     if (editing) {

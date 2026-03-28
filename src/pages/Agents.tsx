@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Bot, Search, Plus, Users, Activity, ShieldAlert, TrendingUp, TrendingDown,
   Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ArrowUp, ArrowDown, Download,
+  Fingerprint, Send, ShieldCheck,
 } from "lucide-react";
 import { TablePagination } from "@/components/TablePagination";
 import { AgentBudgetCard } from "@/components/AgentBudgetCard";
@@ -292,6 +293,14 @@ function AgentDetailPanel({
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [overrideLevel, setOverrideLevel] = useState<string>("new");
   const [overrideReason, setOverrideReason] = useState("");
+  const [didDoc, setDidDoc] = useState<any>(null);
+  const [didLoading, setDidLoading] = useState(false);
+  const [credentials, setCredentials] = useState<any[]>([]);
+  const [loanDialogOpen, setLoanDialogOpen] = useState(false);
+  const [loanTargetEnv, setLoanTargetEnv] = useState<string>("");
+  const [loanSourceEnv, setLoanSourceEnv] = useState<string>("");
+  const [loanExpiry, setLoanExpiry] = useState("24");
+  const { environments } = useEnvironment();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -303,6 +312,24 @@ function AgentDetailPanel({
         .order("created_at", { ascending: false })
         .limit(10)
         .then(({ data }) => setRecentCRs(data || []));
+
+      // Fetch DID document
+      supabase
+        .from("agent_did_documents")
+        .select("*")
+        .eq("agent_id", agent.id)
+        .single()
+        .then(({ data }) => {
+          setDidDoc(data);
+        });
+
+      // Fetch VCs
+      supabase
+        .from("verifiable_credentials")
+        .select("*")
+        .eq("agent_id", agent.id)
+        .eq("status", "active")
+        .then(({ data }) => setCredentials(data || []));
     }
   }, [agent, open]);
 
@@ -362,6 +389,67 @@ function AgentDetailPanel({
     navigator.clipboard.writeText(apiKey);
     toast({ title: "New API key generated and copied to clipboard. Save it now!" });
     onRefresh();
+  };
+
+  const handleGenerateDID = async () => {
+    setDidLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-identity`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            agent_id: agent.id,
+            compliance_certs: [],
+            policy_lineage: { lastGovernedBy: "did:nzube:org:default", policyVersion: "v1", governanceMode: "enforce" },
+          }),
+        }
+      );
+      const result = await resp.json();
+      if (!resp.ok) throw new Error(result.error);
+      setDidDoc({ did: result.did, did_document: result.did_document });
+      toast({ title: "Sovereign Identity generated", description: result.did });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setDidLoading(false);
+    }
+  };
+
+  const handleIssueLoanVC = async () => {
+    if (!loanSourceEnv || !loanTargetEnv) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const resp = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/agent-identity`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${session?.access_token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            action: "issue_credential",
+            agent_id: agent.id,
+            source_environment_id: loanSourceEnv,
+            target_environment_id: loanTargetEnv,
+            expires_hours: parseInt(loanExpiry) || 24,
+          }),
+        }
+      );
+      const result = await resp.json();
+      if (!resp.ok) throw new Error(result.error);
+      setCredentials((prev) => [...prev, result.credential]);
+      setLoanDialogOpen(false);
+      toast({ title: "Loan credential issued" });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    }
   };
 
   return (
@@ -509,7 +597,119 @@ function AgentDetailPanel({
             </div>
           </div>
 
-          {/* Performance */}
+          {/* Sovereign Identity (DID) */}
+          {isAdmin && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <Fingerprint className="h-4 w-4 text-primary" />
+                  Sovereign Identity
+                </h3>
+                {!didDoc && (
+                  <Button size="sm" variant="outline" onClick={handleGenerateDID} disabled={didLoading} className="text-xs gap-1">
+                    <Fingerprint className="h-3 w-3" />
+                    {didLoading ? "Generating..." : "Generate DID"}
+                  </Button>
+                )}
+              </div>
+
+              {didDoc ? (
+                <div className="space-y-2">
+                  <div className="p-3 rounded-lg bg-secondary border border-border space-y-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                      <code className="text-xs font-mono text-foreground">{didDoc.did}</code>
+                    </div>
+                    {didDoc.did_document?.["nzube:complianceCerts"]?.length > 0 && (
+                      <div className="flex gap-1 flex-wrap">
+                        {didDoc.did_document["nzube:complianceCerts"].map((cert: string) => (
+                          <Badge key={cert} variant="outline" className="text-xs">{cert}</Badge>
+                        ))}
+                      </div>
+                    )}
+                    {didDoc.did_document?.["nzube:policyLineage"] && (
+                      <p className="text-xs text-muted-foreground">
+                        Governed by: <span className="text-foreground">{didDoc.did_document["nzube:policyLineage"].lastGovernedBy}</span>
+                        {" · "}Policy {didDoc.did_document["nzube:policyLineage"].policyVersion}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Verifiable Credentials */}
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-medium text-muted-foreground">Loan Credentials ({credentials.length})</h4>
+                    <Button size="sm" variant="ghost" onClick={() => setLoanDialogOpen(true)} className="text-xs gap-1 h-6">
+                      <Send className="h-3 w-3" /> Loan Agent
+                    </Button>
+                  </div>
+                  {credentials.length > 0 && (
+                    <div className="space-y-1">
+                      {credentials.map((vc: any) => {
+                        const srcEnv = environments.find(e => e.id === vc.source_environment_id);
+                        const tgtEnv = environments.find(e => e.id === vc.target_environment_id);
+                        return (
+                          <div key={vc.id} className="flex items-center gap-2 text-xs p-2 rounded bg-secondary">
+                            <Badge variant="outline" className="text-[10px]">{vc.credential_type}</Badge>
+                            <span className="text-muted-foreground">
+                              {srcEnv?.display_name || srcEnv?.name || "?"} → {tgtEnv?.display_name || tgtEnv?.name || "?"}
+                            </span>
+                            {vc.expires_at && (
+                              <span className="text-muted-foreground/60 ml-auto text-[10px]">
+                                Expires {formatDistanceToNow(new Date(vc.expires_at), { addSuffix: true })}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">No sovereign identity provisioned. Generate a W3C DID document to enable cross-environment agent loans.</p>
+              )}
+
+              {/* Loan Dialog */}
+              <Dialog open={loanDialogOpen} onOpenChange={setLoanDialogOpen}>
+                <DialogContent className="max-w-sm bg-card border-border">
+                  <DialogHeader>
+                    <DialogTitle className="text-sm">Loan Agent to Environment</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Source Environment</Label>
+                      <Select value={loanSourceEnv} onValueChange={setLoanSourceEnv}>
+                        <SelectTrigger className="h-8 text-xs bg-secondary"><SelectValue placeholder="Select source..." /></SelectTrigger>
+                        <SelectContent>
+                          {environments.map(e => (
+                            <SelectItem key={e.id} value={e.id}>{e.display_name || e.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Target Environment</Label>
+                      <Select value={loanTargetEnv} onValueChange={setLoanTargetEnv}>
+                        <SelectTrigger className="h-8 text-xs bg-secondary"><SelectValue placeholder="Select target..." /></SelectTrigger>
+                        <SelectContent>
+                          {environments.filter(e => e.id !== loanSourceEnv).map(e => (
+                            <SelectItem key={e.id} value={e.id}>{e.display_name || e.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Expires In (hours)</Label>
+                      <Input value={loanExpiry} onChange={e => setLoanExpiry(e.target.value)} className="h-8 text-xs bg-secondary" type="number" />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">A Verifiable Credential will be issued exposing trust score and compliance certs — not training weights or private config.</p>
+                    <Button size="sm" onClick={handleIssueLoanVC} disabled={!loanSourceEnv || !loanTargetEnv} className="w-full">Issue Loan Credential</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+
+
           <div className="space-y-3">
             <h3 className="text-sm font-medium text-foreground">Performance</h3>
             <div className="grid grid-cols-2 gap-3">

@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_did_documents: {
+        Row: {
+          agent_id: string
+          compliance_certs: string[] | null
+          created_at: string
+          did: string
+          did_document: Json
+          id: string
+          policy_lineage: Json | null
+          public_key_multibase: string | null
+          updated_at: string
+        }
+        Insert: {
+          agent_id: string
+          compliance_certs?: string[] | null
+          created_at?: string
+          did: string
+          did_document?: Json
+          id?: string
+          policy_lineage?: Json | null
+          public_key_multibase?: string | null
+          updated_at?: string
+        }
+        Update: {
+          agent_id?: string
+          compliance_certs?: string[] | null
+          created_at?: string
+          did?: string
+          did_document?: Json
+          id?: string
+          policy_lineage?: Json | null
+          public_key_multibase?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_did_documents_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: true
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agents: {
         Row: {
           api_key_hash: string | null
@@ -1044,6 +1088,76 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      verifiable_credentials: {
+        Row: {
+          agent_id: string
+          claims: Json
+          credential_type: string
+          expires_at: string | null
+          id: string
+          issued_at: string
+          issuer_did: string
+          proof: Json
+          revoked_at: string | null
+          source_environment_id: string | null
+          status: string
+          subject_did: string
+          target_environment_id: string | null
+        }
+        Insert: {
+          agent_id: string
+          claims?: Json
+          credential_type?: string
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issuer_did: string
+          proof?: Json
+          revoked_at?: string | null
+          source_environment_id?: string | null
+          status?: string
+          subject_did: string
+          target_environment_id?: string | null
+        }
+        Update: {
+          agent_id?: string
+          claims?: Json
+          credential_type?: string
+          expires_at?: string | null
+          id?: string
+          issued_at?: string
+          issuer_did?: string
+          proof?: Json
+          revoked_at?: string | null
+          source_environment_id?: string | null
+          status?: string
+          subject_did?: string
+          target_environment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verifiable_credentials_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verifiable_credentials_source_environment_id_fkey"
+            columns: ["source_environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "verifiable_credentials_target_environment_id_fkey"
+            columns: ["target_environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       waitlist: {
         Row: {

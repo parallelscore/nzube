@@ -143,19 +143,19 @@ export default function Landing() {
 
   const features = [
     {
-      tag: "POLICY REGISTRY",
-      title: "Write governance in English, not YAML",
-      desc: "Describe your policy in plain language. Nzube translates it into enforceable rules that apply across every agent, every pipeline, every environment.",
+      tag: "POLICY MESH",
+      title: "Hierarchical governance that inherits and adapts",
+      desc: "Define global security policies that propagate to every environment. Child environments inherit safety rules automatically, tighten compliance locally, and override culture policies as needed — no duplication, no gaps.",
     },
     {
-      tag: "GATEKEEPER",
-      title: "Every agent action evaluated before execution",
-      desc: "AI agents submit proposed infrastructure changes. Nzube evaluates each one against your full policy set, classifies risk, and routes automatically — approve, escalate, or block.",
+      tag: "SOVEREIGN IDENTITY",
+      title: "Every agent carries a cryptographic passport",
+      desc: "Each AI agent gets a W3C-compliant Decentralized Identifier (DID) with verifiable trust scores, compliance certifications, and policy lineage. Loan agents across teams without exposing private configuration.",
     },
     {
-      tag: "REASONING LEDGER",
-      title: "The audit trail your compliance team dreams about",
-      desc: "Every decision gets a full reasoning trace: what was requested, what was evaluated, why it was approved or blocked. Exportable. Immutable. SOC2-ready.",
+      tag: "PROOF OF INTENT",
+      title: "Tamper-evident audit chain for every decision",
+      desc: "Every governance decision generates a cryptographically chained block — context window hash, PII redaction manifest, and a link to the previous block. Immutable. HIPAA-ready. SOC2-compliant by design.",
     },
   ];
 
@@ -302,37 +302,49 @@ export default function Landing() {
 
               {activeFeature === 0 && (
                 <div className="space-y-4">
-                  <p className="text-xs font-mono text-muted-foreground">Natural Language Input</p>
-                  <div className="p-4 rounded-lg bg-secondary border border-border">
-                    <p className="text-sm italic text-foreground">"No database should be publicly accessible unless tagged as public-api"</p>
+                  <p className="text-xs font-mono text-muted-foreground">Policy Mesh — Hierarchical Inheritance</p>
+                  <div className="space-y-2">
+                    <div className="p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-destructive">
+                      <p className="text-xs font-mono text-destructive font-bold">🔒 GLOBAL (SAFETY)</p>
+                      <p className="text-sm text-foreground mt-1">$MAX_SPEND = 500 · No public access · Encryption required</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Inherited by all children. Cannot be overridden.</p>
+                    </div>
+                    <div className="ml-6 p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-primary">
+                      <p className="text-xs font-mono text-primary font-bold">├── PRODUCTION (COMPLIANCE)</p>
+                      <p className="text-sm text-muted-foreground mt-1">Inherits global + adds: 7-day backup retention</p>
+                    </div>
+                    <div className="ml-6 p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-info">
+                      <p className="text-xs font-mono text-info font-bold">├── MARKETING (CULTURE)</p>
+                      <p className="text-sm text-muted-foreground mt-1">Inherits global security + overrides: $BRAND_VOICE = "casual"</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-primary font-mono">
-                    <ArrowRight className="h-3 w-3" /> Generated Rule
-                  </div>
-                  <pre className="p-4 rounded-lg bg-secondary border border-border text-xs font-mono text-muted-foreground overflow-x-auto">
-{`{
-  tier: "safety",
-  severity: "critical",
-  resource: "rds_instance",
-  condition: "must_not_be_public",
-  exception: "tag:public-api"
-}`}
-                  </pre>
                 </div>
               )}
 
               {activeFeature === 1 && (
-                <div className="space-y-3">
-                  <PolicyEvalCard name="No Public S3 Buckets" result="pass" delay={0} />
-                  <PolicyEvalCard name="Encryption at Rest Required" result="pass" delay={100} />
-                  <PolicyEvalCard name="No Public RDS Access" result="fail" delay={200} />
-                  <PolicyEvalCard name="Tag Requirements" result="pass" delay={300} />
-                  <PolicyEvalCard name="Region Restrictions" result="warning" delay={400} />
-                  <div className="mt-4 flex items-center gap-3 p-4 rounded-lg bg-destructive/10 border border-destructive/30">
-                    <XCircle className="h-5 w-5 text-destructive shrink-0" />
+                <div className="space-y-4">
+                  <p className="text-xs font-mono text-muted-foreground">Agent Sovereign Identity (DID)</p>
+                  <pre className="p-4 rounded-lg bg-secondary border border-border text-xs font-mono text-muted-foreground overflow-x-auto">
+{`{
+  "id": "did:nzube:agent:infra-prod-01",
+  "nzube:trustScore": 87,
+  "nzube:trustLevel": "trusted",
+  "nzube:complianceCerts": ["SOC2-Type-II"],
+  "nzube:policyLineage": {
+    "lastGovernedBy": "did:nzube:org:acme",
+    "governanceMode": "enforce"
+  },
+  "nzube:authorizedScopes": {
+    "resources": ["ec2_instance", "rds_instance"],
+    "environments": ["did:nzube:env:production"]
+  }
+}`}
+                  </pre>
+                  <div className="flex items-center gap-2 p-3 rounded-lg bg-success/10 border border-success/30">
+                    <CheckCircle className="h-4 w-4 text-success" />
                     <div>
-                      <p className="text-sm font-semibold text-destructive">BLOCKED — High Risk</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Critical policy violation detected. Escalated for human review.</p>
+                      <p className="text-xs font-medium text-success">Loan Credential Verified</p>
+                      <p className="text-[10px] text-muted-foreground">Trust score and compliance certs shared. Training weights remain private.</p>
                     </div>
                   </div>
                 </div>
@@ -340,24 +352,23 @@ export default function Landing() {
 
               {activeFeature === 2 && (
                 <div className="space-y-2 font-mono text-sm">
-                  <p className="text-muted-foreground">// Reasoning Trace — CR-0847</p>
-                  <p className="text-muted-foreground">// Generated 2026-03-03T14:23:17Z</p>
+                  <p className="text-muted-foreground">// Proof of Intent Block — CR-0847</p>
                   <div className="mt-4 space-y-3">
                     <div>
-                      <p className="text-xs text-primary font-bold">INTENT:</p>
-                      <p className="text-foreground ml-4">"Provision production RDS instance for user service"</p>
+                      <p className="text-xs text-primary font-bold">CONTEXT HASH:</p>
+                      <p className="text-foreground ml-4 text-xs">sha256:a3f2e7b1…</p>
                     </div>
                     <div>
-                      <p className="text-xs text-info font-bold">EVALUATED:</p>
-                      <p className="text-muted-foreground ml-4">14 policies in 1.2s • 13 passed • 1 failed</p>
+                      <p className="text-xs text-info font-bold">PREVIOUS BLOCK:</p>
+                      <p className="text-muted-foreground ml-4 text-xs">sha256:e7b1c4d9… ← tamper-evident chain</p>
                     </div>
                     <div>
-                      <p className="text-xs text-destructive font-bold">VIOLATION:</p>
-                      <p className="text-muted-foreground ml-4">"No Public Access" — publicly_accessible: true</p>
+                      <p className="text-xs text-warning font-bold">PII REDACTED:</p>
+                      <p className="text-muted-foreground ml-4 text-xs">proposed_config.email, current_config.patient_name</p>
                     </div>
                     <div>
-                      <p className="text-xs text-success font-bold">DECISION:</p>
-                      <p className="text-muted-foreground ml-4">Blocked. Escalated to platform-eng-lead.<br />Full trace exported to audit log.</p>
+                      <p className="text-xs text-success font-bold">SIGNATURE:</p>
+                      <p className="text-muted-foreground ml-4 text-xs">HMAC-SHA256 verified ✓ · Agent: infra-agent-prod</p>
                     </div>
                   </div>
                 </div>

@@ -12,6 +12,7 @@ export interface Environment {
   auto_approve_enabled: boolean;
   require_approval_from: string[] | null;
   governance_mode: "enforce" | "shadow";
+  parent_environment_id: string | null;
   created_at: string;
 }
 

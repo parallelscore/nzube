@@ -8,7 +8,7 @@ import { RequestAccessModal } from "./RequestAccessModal";
 const navLinks = [
   { label: "Product", path: "/product" },
   { label: "Use Cases", path: "/use-cases" },
-  { label: "Docs", path: "#" },
+  { label: "Sandbox", path: "/sandbox" },
   { label: "Pricing", path: "/pricing" },
 ];
 

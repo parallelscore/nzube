@@ -37,6 +37,7 @@ import Templates from "./pages/Templates";
 import ShadowDigest from "./pages/ShadowDigest";
 import Recipes from "./pages/Recipes";
 import Waitlist from "./pages/Waitlist";
+import Sandbox from "./pages/Sandbox";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ function AppRoutes() {
       <Route path="/auth" element={session ? <Navigate to="/dashboard" replace /> : <Auth />} />
       <Route path="/product" element={<Product />} />
       <Route path="/use-cases" element={<UseCases />} />
+      <Route path="/sandbox" element={<Sandbox />} />
       <Route path="/setup" element={<ProtectedRoute><Setup /></ProtectedRoute>} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/policies" element={<ProtectedRoute><Policies /></ProtectedRoute>} />

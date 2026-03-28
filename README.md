@@ -61,6 +61,12 @@ Every decision — approved, flagged, or blocked — is recorded in the immutabl
 - **Backend** — Lovable Cloud (Supabase) for data persistence, auth, edge functions, and real-time subscriptions.
 - **MCP Server** — Standalone Model Context Protocol server that plugs into Cursor, Claude Desktop, LangChain, or any MCP-compatible client.
 
+### Pillar I: Governance of the Decentralized Workforce
+
+- **Policy Mesh** — Hierarchical environment inheritance with conflict resolution (Safety: Global > Local, Compliance: tighten only, Culture: Local > Global). Environments support `parent_environment_id` for tree-based propagation.
+- **Sovereign Identity** — W3C-compliant DID documents (`did:nzube:agent:<uuid>`) with ECDSA P-256 keys, compliance certs, and policy lineage. Cross-environment agent loans via Verifiable Credentials that expose trust metadata without private config.
+- **Proof of Intent** — Tamper-evident block chain on the reasoning ledger. Each entry includes a SHA-256 `context_window_hash`, a `previous_block_hash` link, and a `redaction_manifest` for HIPAA/SOC2 PII compliance.
+
 ## MCP Server (Bring Your Own Agent)
 
 The `mcp/` directory contains a standalone MCP server that acts as a zero-trust middleware between any LLM and Nzube's governance engine.

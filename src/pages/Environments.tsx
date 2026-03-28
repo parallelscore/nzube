@@ -160,6 +160,12 @@ export default function Environments() {
                 <p className="text-sm text-muted-foreground">{env.description}</p>
               )}
               <div className="flex flex-wrap gap-2">
+                {env.parent_environment_id && (
+                  <Badge variant="outline" className="text-xs">
+                    <GitBranch className="h-3 w-3 mr-1" />
+                    Inherits from: {environments.find(e => e.id === env.parent_environment_id)?.display_name || environments.find(e => e.id === env.parent_environment_id)?.name || "Unknown"}
+                  </Badge>
+                )}
                 <Badge
                   variant={env.governance_mode === "shadow" ? "secondary" : "outline"}
                   className={`text-xs ${env.governance_mode === "shadow" ? "bg-amber-500/15 text-amber-400 border-amber-500/30" : ""}`}

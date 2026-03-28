@@ -269,3 +269,123 @@ export function adjustRiskForEnvironment(
   }
   return risk;
 }
+
+// ── Policy Mesh: Cross-Environment Inheritance ──
+
+interface EnvironmentNode {
+  id: string;
+  parent_environment_id: string | null;
+  criticality: "critical" | "high" | "medium" | "low";
+}
+
+interface InheritablePolicy {
+  id: string;
+  name: string;
+  tier: "safety" | "compliance" | "culture";
+  applicable_environments: string[] | null;
+  [key: string]: unknown;
+}
+
+/**
+ * Resolve the full policy set for an environment by walking the parent chain.
+ * Conflict resolution:
+ *   - safety:     Global > Local (always enforced, cannot be overridden)
+ *   - compliance: Global > Local (can be tightened locally, never loosened)
+ *   - culture:    Local > Global (local overrides parent)
+ */
+export function resolveInheritedPolicies(
+  targetEnvironmentId: string,
+  allEnvironments: EnvironmentNode[],
+  allPolicies: InheritablePolicy[]
+): InheritablePolicy[] {
+  // Build ancestor chain (child → parent → grandparent → ...)
+  const chain: string[] = [];
+  let currentId: string | null = targetEnvironmentId;
+  const visited = new Set<string>();
+
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    chain.push(currentId);
+    const env = allEnvironments.find((e) => e.id === currentId);
+    currentId = env?.parent_environment_id || null;
+  }
+
+  // Collect policies per tier, respecting hierarchy
+  const safetyPolicies = new Map<string, InheritablePolicy>();
+  const compliancePolicies = new Map<string, InheritablePolicy>();
+  const culturePolicies = new Map<string, InheritablePolicy>();
+
+  // Walk from root → child (reverse of chain) so parents are added first
+  for (const envId of [...chain].reverse()) {
+    const envPolicies = allPolicies.filter(
+      (p) =>
+        !p.applicable_environments ||
+        p.applicable_environments.length === 0 ||
+        p.applicable_environments.includes(envId)
+    );
+
+    for (const policy of envPolicies) {
+      switch (policy.tier) {
+        case "safety":
+          // Global > Local: parent safety policies always win, child can add but not remove
+          safetyPolicies.set(policy.id, policy);
+          break;
+        case "compliance":
+          // Global > Local: parent compliance policies persist, child can add stricter ones
+          compliancePolicies.set(policy.id, policy);
+          break;
+        case "culture":
+          // Local > Global: child culture policies override parent ones with same name
+          culturePolicies.set(policy.id, policy);
+          break;
+      }
+    }
+  }
+
+  // For culture: re-walk child→parent to let local override by name
+  const cultureByName = new Map<string, InheritablePolicy>();
+  for (const envId of chain) {
+    const envPolicies = allPolicies.filter(
+      (p) =>
+        p.tier === "culture" &&
+        (!p.applicable_environments ||
+          p.applicable_environments.length === 0 ||
+          p.applicable_environments.includes(envId))
+    );
+    for (const policy of envPolicies) {
+      // Local (child) overrides parent with same name
+      cultureByName.set(policy.name, policy);
+    }
+  }
+
+  return [
+    ...safetyPolicies.values(),
+    ...compliancePolicies.values(),
+    ...cultureByName.values(),
+  ];
+}
+
+/**
+ * Get the full ancestor chain for an environment (including itself).
+ */
+export function getEnvironmentAncestors(
+  environmentId: string,
+  allEnvironments: EnvironmentNode[]
+): EnvironmentNode[] {
+  const chain: EnvironmentNode[] = [];
+  let currentId: string | null = environmentId;
+  const visited = new Set<string>();
+
+  while (currentId && !visited.has(currentId)) {
+    visited.add(currentId);
+    const env = allEnvironments.find((e) => e.id === currentId);
+    if (env) {
+      chain.push(env);
+      currentId = env.parent_environment_id;
+    } else {
+      break;
+    }
+  }
+
+  return chain;
+}

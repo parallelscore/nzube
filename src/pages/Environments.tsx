@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Server, Eye, Shield, ShieldOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Server, Eye, Shield, ShieldOff, GitBranch } from "lucide-react";
 
 export default function Environments() {
   const { environments, refetch } = useEnvironment();
@@ -52,11 +52,13 @@ export default function Environments() {
   const [autoApprove, setAutoApprove] = useState(false);
   const [governanceMode, setGovernanceMode] = useState<"enforce" | "shadow">("enforce");
   const [approvers, setApprovers] = useState("");
+  const [parentEnvironmentId, setParentEnvironmentId] = useState<string | null>(null);
 
   const resetForm = () => {
     setName(""); setDisplayName(""); setDescription("");
     setCriticality("medium"); setColor("#6366F1"); setIcon("🔹");
     setAutoApprove(false); setGovernanceMode("enforce"); setApprovers("");
+    setParentEnvironmentId(null);
   };
 
   const openCreate = () => {
@@ -76,6 +78,7 @@ export default function Environments() {
     setAutoApprove(env.auto_approve_enabled);
     setGovernanceMode(env.governance_mode || "enforce");
     setApprovers((env.require_approval_from || []).join(", "));
+    setParentEnvironmentId(env.parent_environment_id || null);
     setDialogOpen(true);
   };
 
@@ -90,6 +93,7 @@ export default function Environments() {
       auto_approve_enabled: autoApprove,
       governance_mode: governanceMode,
       require_approval_from: approvers.split(",").map((s) => s.trim()).filter(Boolean),
+      parent_environment_id: parentEnvironmentId || null,
     };
 
     if (editing) {
@@ -156,6 +160,12 @@ export default function Environments() {
                 <p className="text-sm text-muted-foreground">{env.description}</p>
               )}
               <div className="flex flex-wrap gap-2">
+                {env.parent_environment_id && (
+                  <Badge variant="outline" className="text-xs">
+                    <GitBranch className="h-3 w-3 mr-1" />
+                    Inherits from: {environments.find(e => e.id === env.parent_environment_id)?.display_name || environments.find(e => e.id === env.parent_environment_id)?.name || "Unknown"}
+                  </Badge>
+                )}
                 <Badge
                   variant={env.governance_mode === "shadow" ? "secondary" : "outline"}
                   className={`text-xs ${env.governance_mode === "shadow" ? "bg-amber-500/15 text-amber-400 border-amber-500/30" : ""}`}
@@ -250,6 +260,28 @@ export default function Environments() {
               {governanceMode === "shadow" && (
                 <p className="text-xs text-amber-400">Shadow mode evaluates policies but always approves. Violations appear as "Would Have Blocked" alerts in the dashboard.</p>
               )}
+            </div>
+            <div className="space-y-2">
+              <Label>Parent Environment (inherits policies)</Label>
+              <Select value={parentEnvironmentId || "none"} onValueChange={(v) => setParentEnvironmentId(v === "none" ? null : v)}>
+                <SelectTrigger className="bg-secondary"><SelectValue placeholder="None (root)" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None (root environment)</SelectItem>
+                  {environments
+                    .filter((e) => e.id !== editing?.id)
+                    .map((e) => (
+                      <SelectItem key={e.id} value={e.id}>
+                        <span className="flex items-center gap-2">
+                          <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: e.color || "#6366F1" }} />
+                          {e.display_name || e.name}
+                        </span>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Child environments inherit safety and compliance policies from their parent. Culture policies can be overridden locally.
+              </p>
             </div>
             <div className="space-y-2">
               <Label>Required Approvers (comma-separated emails/roles)</Label>

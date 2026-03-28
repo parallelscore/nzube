@@ -53,7 +53,7 @@ function PolicyForm({
 }) {
   const [name, setName] = useState(initial?.name || "");
   const [description, setDescription] = useState(initial?.description || "");
-  const [tier, setTier] = useState<"safety" | "compliance">(initial?.tier || "compliance");
+  const [tier, setTier] = useState<"safety" | "compliance" | "culture">(initial?.tier || "compliance");
   const [severity, setSeverity] = useState<"critical" | "high" | "medium" | "low">(initial?.severity || "medium");
   const [status, setStatus] = useState<"active" | "draft">(
     initial?.status === "active" ? "active" : "draft"
@@ -119,11 +119,12 @@ function PolicyForm({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Tier</Label>
-              <Select value={tier} onValueChange={(v) => setTier(v as "safety" | "compliance")}>
+              <Select value={tier} onValueChange={(v) => setTier(v as "safety" | "compliance" | "culture")}>
                 <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="safety">Safety</SelectItem>
                   <SelectItem value="compliance">Compliance</SelectItem>
+                  <SelectItem value="culture">Culture</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -325,11 +326,12 @@ export default function Policies() {
         </div>
         <Select value={filterTier} onValueChange={setFilterTier}>
           <SelectTrigger className="w-36 bg-secondary"><SelectValue placeholder="Tier" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Tiers</SelectItem>
-            <SelectItem value="safety">Safety</SelectItem>
-            <SelectItem value="compliance">Compliance</SelectItem>
-          </SelectContent>
+           <SelectContent>
+             <SelectItem value="all">All Tiers</SelectItem>
+             <SelectItem value="safety">Safety</SelectItem>
+             <SelectItem value="compliance">Compliance</SelectItem>
+             <SelectItem value="culture">Culture</SelectItem>
+           </SelectContent>
         </Select>
         <Select value={filterSeverity} onValueChange={setFilterSeverity}>
           <SelectTrigger className="w-36 bg-secondary"><SelectValue placeholder="Severity" /></SelectTrigger>

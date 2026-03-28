@@ -577,6 +577,7 @@ export type Database = {
           icon: string | null
           id: string
           name: string
+          parent_environment_id: string | null
           require_approval_from: string[] | null
         }
         Insert: {
@@ -590,6 +591,7 @@ export type Database = {
           icon?: string | null
           id?: string
           name: string
+          parent_environment_id?: string | null
           require_approval_from?: string[] | null
         }
         Update: {
@@ -603,9 +605,18 @@ export type Database = {
           icon?: string | null
           id?: string
           name?: string
+          parent_environment_id?: string | null
           require_approval_from?: string[] | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "environments_parent_environment_id_fkey"
+            columns: ["parent_environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       generated_reports: {
         Row: {
@@ -1226,7 +1237,7 @@ export type Database = {
       final_decision: "approved" | "rejected" | "escalated"
       policy_severity: "critical" | "high" | "medium" | "low"
       policy_status: "active" | "inactive" | "draft"
-      policy_tier: "safety" | "compliance"
+      policy_tier: "safety" | "compliance" | "culture"
       report_template_type: "soc2" | "iso27001" | "custom"
       risk_level: "low" | "medium" | "high"
       team_member_role: "member" | "lead" | "admin"
@@ -1420,7 +1431,7 @@ export const Constants = {
       final_decision: ["approved", "rejected", "escalated"],
       policy_severity: ["critical", "high", "medium", "low"],
       policy_status: ["active", "inactive", "draft"],
-      policy_tier: ["safety", "compliance"],
+      policy_tier: ["safety", "compliance", "culture"],
       report_template_type: ["soc2", "iso27001", "custom"],
       risk_level: ["low", "medium", "high"],
       team_member_role: ["member", "lead", "admin"],

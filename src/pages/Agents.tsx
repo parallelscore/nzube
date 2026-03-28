@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Bot, Search, Plus, Users, Activity, ShieldAlert, TrendingUp, TrendingDown,
   Copy, AlertTriangle, CheckCircle, Ban, RefreshCw, ArrowUp, ArrowDown, Download,
+  Fingerprint, Send, ShieldCheck,
 } from "lucide-react";
 import { TablePagination } from "@/components/TablePagination";
 import { AgentBudgetCard } from "@/components/AgentBudgetCard";

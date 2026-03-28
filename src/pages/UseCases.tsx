@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Shield, ArrowRight, ChevronRight, CheckCircle, AlertTriangle, XCircle,
   Layers, ShieldAlert, GitBranch, Webhook, LayoutDashboard, PackageOpen,
-  Bot, Clock, FileText, TrendingUp, TrendingDown, Minus, Lock
+  Bot, Clock, FileText, TrendingUp, TrendingDown, Minus, Lock, Fingerprint, Send
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
@@ -380,6 +380,60 @@ export default function UseCases() {
         </div>
       </section>
 
+      {/* ═══ USE CASE 4: CROSS-ENVIRONMENT AGENT LOANS ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">USE CASE 04</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
+              Loan agents across teams without losing governance
+            </h2>
+          </FadeIn>
+
+          <div className="grid lg:grid-cols-2 gap-12 mt-12">
+            <FadeIn delay={100}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Marketing built a great content-optimization agent. Sales wants to borrow it for outbound campaigns.
+                  But how do you verify the agent's compliance history without exposing its private training data?
+                  How do you enforce Sales' budget constraints on an agent that was built for Marketing's environment?
+                  Today, you either rebuild the agent from scratch or accept the risk of running it ungoverned.
+                </p>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Every agent has a Sovereign Identity — a W3C-compliant DID document carrying trust score, compliance
+                  certifications, and policy lineage. When Marketing loans an agent to Sales, Nzube issues a Verifiable
+                  Credential that proves the agent's governance history without exposing private configuration. The
+                  receiving environment applies its own policies via the Policy Mesh. Zero-knowledge. Full accountability.
+                </p>
+              </div>
+            </FadeIn>
+          </div>
+
+          <FadeIn delay={300}>
+            <div className="mt-16">
+              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT THIS LOOKS LIKE IN PRACTICE</p>
+              <div className="flex flex-wrap gap-y-6">
+                <TimelineStep step={1} label="Admin selects agent 'content-optimizer' and initiates cross-env loan" dotColor="bg-muted-foreground" />
+                <TimelineStep step={2} label="Nzube issues Verifiable Credential: trust score 87, SOC2 compliant" dotColor="bg-primary" />
+                <TimelineStep step={3} label="Sales environment validates credential against DID document" dotColor="bg-info" />
+                <TimelineStep step={4} label="Sales' Policy Mesh applies local budget + compliance rules" dotColor="bg-warning" />
+                <TimelineStep step={5} label="Agent operates in Sales with full governance. Credential expires in 24h." dotColor="bg-success" isLast />
+              </div>
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={400}>
+            <MetricBox items={["Zero private data exposed", "Full governance in receiving environment", "Cryptographically verifiable trust"]} accentClass="text-primary" />
+          </FadeIn>
+        </div>
+      </section>
+
       {/* ═══ SECONDARY USE CASES ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
@@ -392,12 +446,12 @@ export default function UseCases() {
 
           <FadeIn delay={200}>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-16">
-              <SecondaryCard icon={Layers} title="Multi-Environment Policy Scoping" desc="Different rules for production, staging, and dev. Policies are environment-aware so your dev teams move fast while production stays locked down." accentColor="#D4AF37" />
+              <SecondaryCard icon={Layers} title="Hierarchical Policy Mesh" desc="Global safety rules propagate automatically. Compliance tightens locally. Culture policies override freely. One governance tree, zero duplication." accentColor="#D4AF37" />
               <SecondaryCard icon={ShieldAlert} title="Automated Incident Prevention" desc="When an agent's trust score drops below threshold, Nzube automatically restricts its permissions and escalates pending requests. Incidents prevented, not responded to." accentColor="#F87171" />
+              <SecondaryCard icon={Fingerprint} title="Sovereign Agent Identity" desc="W3C-compliant DID documents carry trust scores, compliance certs, and policy lineage across organizational boundaries. Every agent has a cryptographic passport." accentColor="#818CF8" />
               <SecondaryCard icon={GitBranch} title="Cross-Team Approval Workflows" desc="High-risk changes in production require sign-off from both the requesting team's lead and a security reviewer. Approval chains are configurable per environment and risk level." accentColor="#60A5FA" />
               <SecondaryCard icon={Webhook} title="Webhook-Driven Alerting" desc="Pipe every governance event into Slack, PagerDuty, or Datadog via outbound webhooks. Get notified the moment an agent is blocked or a policy is violated." accentColor="#FBBF24" />
-              <SecondaryCard icon={PackageOpen} title="Intent Templates for Repeatable Deploys" desc="Bundle common infrastructure patterns — 'Deploy a Microservice', 'Provision a Database' — into reusable templates that evaluate all resources against policies in one pass." accentColor="#34D399" />
-              <SecondaryCard icon={LayoutDashboard} title="Executive Governance Dashboard" desc="CISOs and engineering leaders get a configurable dashboard showing agent fleet health, compliance adherence, policy coverage, and risk trends — without needing to dig into logs." accentColor="#A78BFA" />
+              <SecondaryCard icon={Send} title="Tamper-Evident Proof of Intent" desc="Every decision generates a SHA-256 chained block with context hash, PII redaction manifest, and HMAC-signed intent. Immutable. HIPAA-ready. SOC2-compliant." accentColor="#34D399" />
             </div>
           </FadeIn>
         </div>

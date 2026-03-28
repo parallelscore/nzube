@@ -470,20 +470,21 @@ export default function Product() {
               <div className="space-y-6">
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success">03 — REASONING LEDGER</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
-                  The audit trail that makes compliance teams{" "}
-                  <em className="not-italic text-success">weep with joy.</em>
+                  Tamper-evident audit chain with{" "}
+                  <em className="not-italic text-success">cryptographic proof.</em>
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  Every decision — approve, block, or escalate — generates an immutable reasoning trace. What was
-                  requested. Which policies were evaluated. Why each passed or failed. Who reviewed it. When it was
-                  executed. Exportable as JSON for your SIEM, formatted as PDF for your auditor, visible in
-                  real-time on your dashboard.
+                  Every decision generates a Proof of Intent block — a SHA-256 hash of the full context window,
+                  linked to the previous block in a tamper-evident chain. PII is automatically detected and recorded
+                  in a redaction manifest for HIPAA/SOC2 compliance. Intent payloads are HMAC-signed by the submitting
+                  agent, creating mathematically verifiable proof of origin. Exportable as JSON for your SIEM, formatted
+                  as PDF for your auditor.
                 </p>
                 <div className="space-y-1 pt-2">
-                  <FeatureBullet text="Immutable, append-only audit log" />
-                  <FeatureBullet text="Full reasoning trace for every decision" />
+                  <FeatureBullet text="Tamper-evident block chain with SHA-256 hashing" />
+                  <FeatureBullet text="Automatic PII detection and redaction manifest" />
+                  <FeatureBullet text="HMAC-signed intent payloads per agent" />
                   <FeatureBullet text="One-click SOC2 and ISO 27001 report generation" />
-                  <FeatureBullet text="SIEM-ready export (JSON, webhook)" />
                 </div>
               </div>
             </FadeIn>

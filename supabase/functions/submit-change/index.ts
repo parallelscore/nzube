@@ -292,19 +292,58 @@ serve(async (req) => {
       throw new Error(crError?.message || "Failed to create change request");
     }
 
-    // ── 6. EVALUATE POLICIES ──
+    // ── 6. EVALUATE POLICIES (with Policy Mesh inheritance) ──
     const { data: policies } = await supabase
       .from("policies")
       .select("*")
       .eq("status", "active");
 
-    // Filter policies by environment
+    // Resolve inherited policies via parent environment chain
     let activePolicies = policies || [];
     if (environmentId) {
-      activePolicies = activePolicies.filter((p: any) => {
-        const envs = p.applicable_environments as string[] | null;
-        return !envs || envs.length === 0 || envs.includes(environmentId!);
-      });
+      const { data: allEnvs } = await supabase.from("environments").select("id, name, parent_environment_id, criticality");
+      const envNodes = (allEnvs || []) as Array<{ id: string; parent_environment_id: string | null; criticality: string }>;
+
+      // Walk ancestor chain: child → parent → grandparent
+      const chain: string[] = [];
+      let walkId: string | null = environmentId;
+      const visited = new Set<string>();
+      while (walkId && !visited.has(walkId)) {
+        visited.add(walkId);
+        chain.push(walkId);
+        const node = envNodes.find(e => e.id === walkId);
+        walkId = node?.parent_environment_id || null;
+      }
+
+      // Collect policies per tier with conflict resolution
+      const safetyById = new Map<string, any>();
+      const complianceById = new Map<string, any>();
+      const cultureByName = new Map<string, any>();
+
+      // Walk root → child so parents are added first
+      for (const envId of [...chain].reverse()) {
+        const envPolicies = (policies || []).filter((p: any) => {
+          const envs = p.applicable_environments as string[] | null;
+          return !envs || envs.length === 0 || envs.includes(envId);
+        });
+        for (const p of envPolicies) {
+          if (p.tier === "safety") safetyById.set(p.id, p);
+          else if (p.tier === "compliance") complianceById.set(p.id, p);
+          else if (p.tier === "culture") cultureByName.set(p.name, p); // local overrides parent by name
+        }
+      }
+
+      // For culture: re-walk child→parent so local wins
+      for (const envId of chain) {
+        const envPolicies = (policies || []).filter((p: any) => {
+          return p.tier === "culture" && (!p.applicable_environments || p.applicable_environments.length === 0 || p.applicable_environments.includes(envId));
+        });
+        for (const p of envPolicies) {
+          cultureByName.set(p.name, p);
+        }
+      }
+
+      activePolicies = [...safetyById.values(), ...complianceById.values(), ...cultureByName.values()];
     }
     let evaluations: any[] = [];
     let aiDecision: any = null;

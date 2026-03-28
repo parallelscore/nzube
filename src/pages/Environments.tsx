@@ -262,6 +262,28 @@ export default function Environments() {
               )}
             </div>
             <div className="space-y-2">
+              <Label>Parent Environment (inherits policies)</Label>
+              <Select value={parentEnvironmentId || "none"} onValueChange={(v) => setParentEnvironmentId(v === "none" ? null : v)}>
+                <SelectTrigger className="bg-secondary"><SelectValue placeholder="None (root)" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None (root environment)</SelectItem>
+                  {environments
+                    .filter((e) => e.id !== editing?.id)
+                    .map((e) => (
+                      <SelectItem key={e.id} value={e.id}>
+                        <span className="flex items-center gap-2">
+                          <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: e.color || "#6366F1" }} />
+                          {e.display_name || e.name}
+                        </span>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Child environments inherit safety and compliance policies from their parent. Culture policies can be overridden locally.
+              </p>
+            </div>
+            <div className="space-y-2">
               <Label>Required Approvers (comma-separated emails/roles)</Label>
               <Input value={approvers} onChange={(e) => setApprovers(e.target.value)} className="bg-secondary" placeholder="admin, security@company.com" />
             </div>

@@ -597,7 +597,119 @@ function AgentDetailPanel({
             </div>
           </div>
 
-          {/* Performance */}
+          {/* Sovereign Identity (DID) */}
+          {isAdmin && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <Fingerprint className="h-4 w-4 text-primary" />
+                  Sovereign Identity
+                </h3>
+                {!didDoc && (
+                  <Button size="sm" variant="outline" onClick={handleGenerateDID} disabled={didLoading} className="text-xs gap-1">
+                    <Fingerprint className="h-3 w-3" />
+                    {didLoading ? "Generating..." : "Generate DID"}
+                  </Button>
+                )}
+              </div>
+
+              {didDoc ? (
+                <div className="space-y-2">
+                  <div className="p-3 rounded-lg bg-secondary border border-border space-y-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                      <code className="text-xs font-mono text-foreground">{didDoc.did}</code>
+                    </div>
+                    {didDoc.did_document?.["nzube:complianceCerts"]?.length > 0 && (
+                      <div className="flex gap-1 flex-wrap">
+                        {didDoc.did_document["nzube:complianceCerts"].map((cert: string) => (
+                          <Badge key={cert} variant="outline" className="text-xs">{cert}</Badge>
+                        ))}
+                      </div>
+                    )}
+                    {didDoc.did_document?.["nzube:policyLineage"] && (
+                      <p className="text-xs text-muted-foreground">
+                        Governed by: <span className="text-foreground">{didDoc.did_document["nzube:policyLineage"].lastGovernedBy}</span>
+                        {" · "}Policy {didDoc.did_document["nzube:policyLineage"].policyVersion}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Verifiable Credentials */}
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-medium text-muted-foreground">Loan Credentials ({credentials.length})</h4>
+                    <Button size="sm" variant="ghost" onClick={() => setLoanDialogOpen(true)} className="text-xs gap-1 h-6">
+                      <Send className="h-3 w-3" /> Loan Agent
+                    </Button>
+                  </div>
+                  {credentials.length > 0 && (
+                    <div className="space-y-1">
+                      {credentials.map((vc: any) => {
+                        const srcEnv = environments.find(e => e.id === vc.source_environment_id);
+                        const tgtEnv = environments.find(e => e.id === vc.target_environment_id);
+                        return (
+                          <div key={vc.id} className="flex items-center gap-2 text-xs p-2 rounded bg-secondary">
+                            <Badge variant="outline" className="text-[10px]">{vc.credential_type}</Badge>
+                            <span className="text-muted-foreground">
+                              {srcEnv?.display_name || srcEnv?.name || "?"} → {tgtEnv?.display_name || tgtEnv?.name || "?"}
+                            </span>
+                            {vc.expires_at && (
+                              <span className="text-muted-foreground/60 ml-auto text-[10px]">
+                                Expires {formatDistanceToNow(new Date(vc.expires_at), { addSuffix: true })}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">No sovereign identity provisioned. Generate a W3C DID document to enable cross-environment agent loans.</p>
+              )}
+
+              {/* Loan Dialog */}
+              <Dialog open={loanDialogOpen} onOpenChange={setLoanDialogOpen}>
+                <DialogContent className="max-w-sm bg-card border-border">
+                  <DialogHeader>
+                    <DialogTitle className="text-sm">Loan Agent to Environment</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs">Source Environment</Label>
+                      <Select value={loanSourceEnv} onValueChange={setLoanSourceEnv}>
+                        <SelectTrigger className="h-8 text-xs bg-secondary"><SelectValue placeholder="Select source..." /></SelectTrigger>
+                        <SelectContent>
+                          {environments.map(e => (
+                            <SelectItem key={e.id} value={e.id}>{e.display_name || e.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Target Environment</Label>
+                      <Select value={loanTargetEnv} onValueChange={setLoanTargetEnv}>
+                        <SelectTrigger className="h-8 text-xs bg-secondary"><SelectValue placeholder="Select target..." /></SelectTrigger>
+                        <SelectContent>
+                          {environments.filter(e => e.id !== loanSourceEnv).map(e => (
+                            <SelectItem key={e.id} value={e.id}>{e.display_name || e.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Expires In (hours)</Label>
+                      <Input value={loanExpiry} onChange={e => setLoanExpiry(e.target.value)} className="h-8 text-xs bg-secondary" type="number" />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">A Verifiable Credential will be issued exposing trust score and compliance certs — not training weights or private config.</p>
+                    <Button size="sm" onClick={handleIssueLoanVC} disabled={!loanSourceEnv || !loanTargetEnv} className="w-full">Issue Loan Credential</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+
+
           <div className="space-y-3">
             <h3 className="text-sm font-medium text-foreground">Performance</h3>
             <div className="grid grid-cols-2 gap-3">

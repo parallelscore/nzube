@@ -798,6 +798,7 @@ export type Database = {
         Row: {
           agent_plan: string | null
           change_request_id: string
+          context_window_hash: string | null
           created_at: string
           decision_reasoning: string | null
           execution_status: Database["public"]["Enums"]["execution_status"]
@@ -810,11 +811,14 @@ export type Database = {
           policies_evaluated: number | null
           policies_failed: number | null
           policies_passed: number | null
+          previous_block_hash: string | null
+          redaction_manifest: Json | null
           signing_agent_id: string | null
         }
         Insert: {
           agent_plan?: string | null
           change_request_id: string
+          context_window_hash?: string | null
           created_at?: string
           decision_reasoning?: string | null
           execution_status?: Database["public"]["Enums"]["execution_status"]
@@ -827,11 +831,14 @@ export type Database = {
           policies_evaluated?: number | null
           policies_failed?: number | null
           policies_passed?: number | null
+          previous_block_hash?: string | null
+          redaction_manifest?: Json | null
           signing_agent_id?: string | null
         }
         Update: {
           agent_plan?: string | null
           change_request_id?: string
+          context_window_hash?: string | null
           created_at?: string
           decision_reasoning?: string | null
           execution_status?: Database["public"]["Enums"]["execution_status"]
@@ -844,6 +851,8 @@ export type Database = {
           policies_evaluated?: number | null
           policies_failed?: number | null
           policies_passed?: number | null
+          previous_block_hash?: string | null
+          redaction_manifest?: Json | null
           signing_agent_id?: string | null
         }
         Relationships: [

@@ -5,12 +5,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/StatusBadge";
+import { Badge } from "@/components/ui/badge";
 import { VerifiedIntentBadge } from "@/components/VerifiedIntentBadge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { TablePagination } from "@/components/TablePagination";
 import { useTableControls } from "@/hooks/useTableControls";
 import { exportToCSV, exportToJSON } from "@/lib/export-utils";
-import { Download, ChevronDown, ChevronRight, FileText } from "lucide-react";
+import { Download, ChevronDown, ChevronRight, FileText, Link2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { logAuditEvent } from "@/lib/audit";
@@ -216,6 +217,47 @@ export default function Ledger() {
                                   agentName={entry.change_requests?.agent_name || undefined}
                                   timestamp={entry.created_at}
                                 />
+                              )}
+                              {/* Proof of Intent Block */}
+                              {((entry as any).context_window_hash || (entry as any).previous_block_hash) && (
+                                <div className="rounded-md border border-border bg-background p-3 space-y-2">
+                                  <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+                                    <Link2 className="h-3.5 w-3.5 text-primary" />
+                                    Proof of Intent Block
+                                  </h4>
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+                                    {(entry as any).context_window_hash && (
+                                      <div>
+                                        <span className="text-muted-foreground">Context Hash: </span>
+                                        <code className="text-foreground font-mono bg-muted px-1 py-0.5 rounded">
+                                          {(entry as any).context_window_hash.slice(0, 24)}…
+                                        </code>
+                                      </div>
+                                    )}
+                                    {(entry as any).previous_block_hash && (
+                                      <div className="flex items-center gap-1">
+                                        <ShieldCheck className="h-3 w-3 text-success" />
+                                        <span className="text-muted-foreground">Prev Block: </span>
+                                        <code className="text-foreground font-mono bg-muted px-1 py-0.5 rounded">
+                                          {(entry as any).previous_block_hash.slice(0, 24)}…
+                                        </code>
+                                      </div>
+                                    )}
+                                    {!(entry as any).previous_block_hash && (
+                                      <div className="flex items-center gap-1">
+                                        <Badge variant="outline" className="text-xs">Genesis Block</Badge>
+                                      </div>
+                                    )}
+                                  </div>
+                                  {(entry as any).redaction_manifest && (entry as any).redaction_manifest.length > 0 && (
+                                    <div className="flex items-center gap-2 text-xs">
+                                      <AlertTriangle className="h-3 w-3 text-amber-400" />
+                                      <span className="text-amber-400">
+                                        PII redacted: {(entry as any).redaction_manifest.join(", ")}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
                               )}
                               <div>
                                 <h4 className="text-sm font-medium text-foreground mb-1">Intent Summary</h4>

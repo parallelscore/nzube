@@ -508,6 +508,44 @@ serve(async (req) => {
       console.error("Intent signing failed:", e);
     }
 
+    // ── Proof of Intent: compute context window hash & chain ──
+    const PII_FIELDS = ["email", "ssn", "phone", "address", "name", "patient", "dob", "date_of_birth", "credit_card", "password"];
+    const redactionManifest: string[] = [];
+
+    function scanForPII(obj: unknown, path = ""): void {
+      if (!obj || typeof obj !== "object") return;
+      for (const [key, val] of Object.entries(obj as Record<string, unknown>)) {
+        const fullPath = path ? `${path}.${key}` : key;
+        if (PII_FIELDS.some(f => key.toLowerCase().includes(f))) {
+          redactionManifest.push(fullPath);
+        }
+        if (val && typeof val === "object") scanForPII(val, fullPath);
+      }
+    }
+    scanForPII(body.proposed_config);
+    scanForPII(body.current_config);
+
+    // Hash the full context window (configs + intent + evaluations) without PII
+    const contextWindow = JSON.stringify({
+      proposed_config: body.proposed_config,
+      current_config: body.current_config || null,
+      intent: intentPayload,
+      evaluations: evaluations.map((e: any) => ({ policy: e.policy_name, result: e.result })),
+      redacted_fields: redactionManifest,
+    });
+    const contextWindowHash = await hashKey(contextWindow);
+
+    // Fetch previous block hash for tamper-evident chain
+    const { data: prevBlock } = await supabase
+      .from("reasoning_ledger")
+      .select("intent_hash, context_window_hash")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+    const previousBlockHash = prevBlock
+      ? await hashKey(`${prevBlock.intent_hash || ""}:${prevBlock.context_window_hash || ""}`)
+      : null;
+
     await supabase.from("reasoning_ledger").insert({
       change_request_id: cr.id,
       intent_summary: body.description || body.title,
@@ -522,6 +560,9 @@ serve(async (req) => {
       intent_hash: intentHash,
       intent_signature: intentSignature,
       signing_agent_id: agent.id,
+      context_window_hash: `sha256:${contextWindowHash}`,
+      previous_block_hash: previousBlockHash ? `sha256:${previousBlockHash}` : null,
+      redaction_manifest: redactionManifest,
     } as any);
 
     // ── 10. UPDATE AGENT STATS, TRUST SCORE & BUDGET ──

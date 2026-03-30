@@ -490,14 +490,14 @@ export default function Landing() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              Take control of your{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">autonomous future</span>.
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Nzube is in private beta with select technical teams scaling autonomous agents.
-              See what governance-first AI looks like.
+              Nzube is in private beta with teams where humans and agents share high-stakes decisions.
+              See what unified governance looks like.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

@@ -279,12 +279,12 @@ export default function Landing() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE SOLUTION</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              One governance layer.{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">Two superpowers.</span>
+              Unified governance for the{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce.</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-xl">
-              Nzube sits between your agents and your operations. Permissions control access.
-              Culture shapes behavior. Every decision generates tamper-evident proof.
+              Nzube creates a single governance layer where humans and agents operate under
+              the same policies, the same cultural norms, and the same audit trail.
             </p>
           </FadeIn>
 

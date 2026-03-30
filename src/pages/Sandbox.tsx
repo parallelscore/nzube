@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
-import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shield, Zap, Eye, ArrowRight, UserCheck, Server } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shield, Zap, Eye, ArrowRight, UserCheck, Server, DollarSign, GitBranch, Users } from "lucide-react";
 import { evaluatePolicy, classifyRisk, recommendRouting, type EvaluationResult } from "@/lib/policy-evaluator";
 import { AgentTrustDemo } from "@/components/sandbox/AgentTrustDemo";
 import { EnvironmentEscalationDemo } from "@/components/sandbox/EnvironmentEscalationDemo";

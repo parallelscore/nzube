@@ -158,9 +158,9 @@ export default function Landing() {
 
             <FadeIn delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-                Ship 50 autonomous agents.{" "}
+                One governance layer for your{" "}
                 <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                  Sleep at night.
+                  entire workforce.
                 </span>
               </h1>
             </FadeIn>

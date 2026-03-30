@@ -158,19 +158,19 @@ export default function Landing() {
 
             <FadeIn delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-                Ship 50 autonomous agents.{" "}
+                One governance layer for your{" "}
                 <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                  Sleep at night.
+                  entire workforce.
                 </span>
               </h1>
             </FadeIn>
 
             <FadeIn delay={200}>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                You're scaling autonomous agents across your org. Nzube gives you
-                a single governance layer to enforce permissions, embed your team's culture,
-                and generate a complete audit trail for every action{" "}
-                <span className="text-foreground font-medium">before it executes</span>.
+                When agents act alongside your team, every action needs the same
+                accountability, transparency, and cultural alignment you expect from people.
+                Nzube makes that possible{" "}
+                <span className="text-foreground font-medium">before anything executes</span>.
               </p>
             </FadeIn>
 
@@ -228,13 +228,14 @@ export default function Landing() {
           </FadeIn>
           <FadeIn delay={100}>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Your agents are fast. But are they{" "}
-              <span className="italic text-primary">governed</span>?
+              The{" "}
+              <span className="italic text-primary">accountability gap</span>{" "}
+              is growing.
             </h2>
           </FadeIn>
           <FadeIn delay={200}>
             <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
-              Agents fail in two ways. Most governance tools only address one.
+              Humans and agents are making decisions side by side. But only one side has guardrails, audit trails, and cultural norms.
             </p>
           </FadeIn>
 
@@ -245,18 +246,18 @@ export default function Landing() {
                 iconColor: "text-primary",
                 bgColor: "bg-primary/5",
                 borderColor: "border-primary/20",
-                title: "The Permissions Gap",
-                desc: "Agents provision resources, modify configs, and burn through budgets without proper authorization. You can't audit what you can't see.",
-                stat: "73% of enterprises can't fully audit autonomous agent actions",
+                title: "No shared rules",
+                desc: "Humans follow policies, norms, and escalation paths. Agents don't. The result is two workforces operating under different standards.",
+                stat: "Same org. Different rules. No accountability.",
               },
               {
                 icon: BookOpen,
                 iconColor: "text-info",
                 bgColor: "bg-info/5",
                 borderColor: "border-info/20",
-                title: "The Culture Gap",
-                desc: "Agents execute correctly but ignore brand voice, team methodology, seniority protocols, and the unwritten rules that make your company yours.",
-                stat: "The Alignment Gap — where speed meets cultural blindness",
+                title: "No shared visibility",
+                desc: "When agents act, there's no audit trail, no reasoning trace, no proof of intent. Stakeholders, auditors, and regulators can't see what happened or why.",
+                stat: "If you can't trace it, you can't trust it.",
               },
             ].map((item, i) => (
               <FadeIn key={i} delay={300 + i * 100}>
@@ -278,12 +279,12 @@ export default function Landing() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE SOLUTION</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              One governance layer.{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">Two superpowers.</span>
+              Unified governance for the{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce.</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-xl">
-              Nzube sits between your agents and your operations. Permissions control access.
-              Culture shapes behavior. Every decision generates tamper-evident proof.
+              Nzube creates a single governance layer where humans and agents operate under
+              the same policies, the same cultural norms, and the same audit trail.
             </p>
           </FadeIn>
 
@@ -445,10 +446,10 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR TECHNICAL LEADERS</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR HIGH-STAKES TEAMS</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              You're scaling agents.{" "}
-              <span className="italic text-primary">Nzube makes that safe.</span>
+              When the stakes are high,{" "}
+              <span className="italic text-primary">governance isn't optional.</span>
             </h2>
           </FadeIn>
 
@@ -456,8 +457,8 @@ export default function Landing() {
             {[
               {
                 role: "CTO / Technical Founders",
-                pain: "\"We're deploying 50 agents this quarter. I need to know they're authorized AND culturally aligned.\"",
-                gain: "Single governance layer with permissions guardrails and cultural playbook. Full visibility, full auditability.",
+                pain: "\"We have agents and humans making decisions side by side. I need one governance model for both.\"",
+                gain: "A single accountability layer that applies the same policies, culture, and audit standards to your entire workforce.",
               },
               {
                 role: "Security & Compliance",
@@ -466,8 +467,8 @@ export default function Landing() {
               },
               {
                 role: "Engineering Leadership",
-                pain: "\"Agents are fast but they don't follow our team's methodology or escalation norms.\"",
-                gain: "SCL encodes your unwritten rules. Social Graph routes decisions based on seniority. Skill Certification validates capabilities.",
+                pain: "\"Agents should follow the same team norms as everyone else. Right now, they don't.\"",
+                gain: "SCL encodes your unwritten rules into enforceable constraints. Social Graph routes decisions by seniority. Skill Certification gates capabilities.",
               },
             ].map((item, i) => (
               <FadeIn key={i} delay={i * 150}>
@@ -489,14 +490,14 @@ export default function Landing() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              Take control of your{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">autonomous future</span>.
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Nzube is in private beta with select technical teams scaling autonomous agents.
-              See what governance-first AI looks like.
+              Nzube is in private beta with teams where humans and agents share high-stakes decisions.
+              See what unified governance looks like.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

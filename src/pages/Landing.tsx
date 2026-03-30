@@ -143,19 +143,19 @@ export default function Landing() {
 
   const features = [
     {
-      tag: "POLICY MESH",
-      title: "Hierarchical governance that inherits and adapts",
-      desc: "Define global security policies that propagate to every environment. Child environments inherit safety rules automatically, tighten compliance locally, and override culture policies as needed — no duplication, no gaps.",
+      tag: "PERMISSIONS",
+      title: "Control what your agents can do",
+      desc: "Policy Mesh, environment scoping, budget guardrails, and approval chains ensure agents never exceed their authority. Every action is evaluated against hierarchical rules before it executes — unauthorized actions are blocked instantly.",
     },
     {
-      tag: "SOVEREIGN IDENTITY",
-      title: "Every agent carries a cryptographic passport",
-      desc: "Each AI agent gets a W3C-compliant Decentralized Identifier (DID) with verifiable trust scores, compliance certifications, and policy lineage. Loan agents across teams without exposing private configuration.",
+      tag: "CULTURE",
+      title: "Shape how they do it",
+      desc: "Skill certification, soft-constraint language (SCL), and social graph context ensure agents act the way your team would. Brand voice, methodology, seniority-aware routing — your unwritten rules, enforced at machine speed.",
     },
     {
-      tag: "PROOF OF INTENT",
-      title: "Tamper-evident audit chain for every decision",
-      desc: "Every governance decision generates a cryptographically chained block — context window hash, PII redaction manifest, and a link to the previous block. Immutable. HIPAA-ready. SOC2-compliant by design.",
+      tag: "FOUNDATION",
+      title: "Tamper-evident audit for every decision",
+      desc: "Sovereign identity, reasoning ledger, and cryptographic proof-of-intent ensure every governance decision is traceable, immutable, and compliance-ready. SOC2, HIPAA, ISO 27001 — evidence generated automatically.",
     },
   ];
 
@@ -180,18 +180,18 @@ export default function Landing() {
 
             <FadeIn delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-                Your AI agents{" "}
+                Control what agents can do.{" "}
                 <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                  answer to you
+                  Shape how they do it.
                 </span>
-                .
               </h1>
             </FadeIn>
 
             <FadeIn delay={200}>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                Nzube is the governance layer for autonomous infrastructure.
-                Define what should happen. Every agent action is evaluated, traced, and controlled
+                Nzube is the governance OS for autonomous agents.
+                Two pillars — Permissions and Culture — ensure every agent action is
+                authorized, culturally aligned, and fully traceable
                 — <span className="text-foreground font-medium">before it executes</span>.
               </p>
             </FadeIn>
@@ -230,34 +230,33 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE PROBLEM</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE ALIGNMENT GAP</p>
           </FadeIn>
           <FadeIn delay={100}>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Your AI agents are getting{" "}
-              <span className="italic text-primary">extraordinarily efficient</span>{" "}
-              at doing the wrong things.
+              Two failure modes.{" "}
+              <span className="italic text-primary">One governance OS.</span>
             </h2>
           </FadeIn>
           <FadeIn delay={200}>
             <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
-              Models are getting smarter every quarter. But smarter doesn't mean aligned.
-              Without a governance layer, autonomous agents optimize for speed while
-              quietly eroding your security, compliance, and strategic intent.
+              Agents fail in two ways: they do things they shouldn't (unauthorized actions),
+              or they do things wrong (culturally misaligned). Most tools address one side.
+              Nzube addresses both.
             </p>
           </FadeIn>
 
-          <div className="grid sm:grid-cols-3 gap-6 mt-16">
+          <div className="grid sm:grid-cols-2 gap-6 mt-16">
             {[
-              { num: "73%", label: "of enterprises have autonomous agents they can't fully audit", icon: "🔓" },
-              { num: "2.4x", label: "increase in shadow AI incidents in the last 12 months", icon: "📈" },
-              { num: "$4.1M", label: "average cost of a compliance failure triggered by automation", icon: "💰" },
+              { num: "Permissions Gap", label: "Agents provision resources, modify configs, and spend budgets without proper authorization checks", icon: "🔓", sub: "73% of enterprises can't fully audit their autonomous agents" },
+              { num: "Culture Gap", label: "Agents execute correctly but ignore brand voice, team methodology, seniority protocols, and unwritten rules", icon: "🎭", sub: "The Alignment Gap — where efficiency meets cultural blindness" },
             ].map((item, i) => (
               <FadeIn key={i} delay={300 + i * 100}>
                 <div className="p-6 rounded-xl border border-border bg-card/50 hover:border-primary/30 transition-colors">
                   <span className="text-2xl mb-3 block">{item.icon}</span>
-                  <p className="text-3xl font-bold text-foreground">{item.num}</p>
+                  <p className="text-xl font-bold text-foreground">{item.num}</p>
                   <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.label}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-3 italic">{item.sub}</p>
                 </div>
               </FadeIn>
             ))}
@@ -269,13 +268,13 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE SOLUTION</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">TWO PILLARS</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              One governance layer.<br />Every agent. Every action.
+              Permissions + Culture.<br />One governance OS.
             </h2>
             <p className="text-muted-foreground mt-4 max-w-xl">
-              Nzube sits between your AI agents and your infrastructure.
-              Nothing executes without being evaluated, traced, and governed.
+              Nzube sits between your AI agents and your operations.
+              The Guardrails control access. The Playbook shapes behavior. Together, they close the Alignment Gap.
             </p>
           </FadeIn>
 

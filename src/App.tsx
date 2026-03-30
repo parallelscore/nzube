@@ -38,6 +38,9 @@ import ShadowDigest from "./pages/ShadowDigest";
 import Recipes from "./pages/Recipes";
 import Waitlist from "./pages/Waitlist";
 import Sandbox from "./pages/Sandbox";
+import Skills from "./pages/Skills";
+import SCLCompiler from "./pages/SCLCompiler";
+import SocialGraph from "./pages/SocialGraph";
 
 const queryClient = new QueryClient();
 
@@ -80,6 +83,9 @@ function AppRoutes() {
         <Route path="/shadow-digest" element={<ProtectedRoute><ShadowDigest /></ProtectedRoute>} />
         <Route path="/recipes" element={<ProtectedRoute><Recipes /></ProtectedRoute>} />
         <Route path="/waitlist" element={<ProtectedRoute><Waitlist /></ProtectedRoute>} />
+        <Route path="/skills" element={<ProtectedRoute><Skills /></ProtectedRoute>} />
+        <Route path="/scl" element={<ProtectedRoute><SCLCompiler /></ProtectedRoute>} />
+        <Route path="/social-graph" element={<ProtectedRoute><SocialGraph /></ProtectedRoute>} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy" element={<Privacy />} />

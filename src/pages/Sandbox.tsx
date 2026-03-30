@@ -6,13 +6,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
-import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shield, Zap, Eye, ArrowRight, UserCheck, Server, DollarSign, GitBranch, Users } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shield, Zap, Eye, ArrowRight, UserCheck, Server, DollarSign, GitBranch, Users, Sparkles, Brain } from "lucide-react";
 import { evaluatePolicy, classifyRisk, recommendRouting, type EvaluationResult } from "@/lib/policy-evaluator";
 import { AgentTrustDemo } from "@/components/sandbox/AgentTrustDemo";
 import { EnvironmentEscalationDemo } from "@/components/sandbox/EnvironmentEscalationDemo";
 import { CostGuardrailDemo } from "@/components/sandbox/CostGuardrailDemo";
 import { PolicyConflictDemo } from "@/components/sandbox/PolicyConflictDemo";
 import { ApprovalChainDemo } from "@/components/sandbox/ApprovalChainDemo";
+import { SkillCertificationDemo } from "@/components/sandbox/SkillCertificationDemo";
+import { CulturalTranslationDemo } from "@/components/sandbox/CulturalTranslationDemo";
+import { SCLCompilerDemo } from "@/components/sandbox/SCLCompilerDemo";
 
 // ── Demo policies (no auth required) ──
 const DEMO_POLICIES = [

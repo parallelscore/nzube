@@ -10,6 +10,9 @@ import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shi
 import { evaluatePolicy, classifyRisk, recommendRouting, type EvaluationResult } from "@/lib/policy-evaluator";
 import { AgentTrustDemo } from "@/components/sandbox/AgentTrustDemo";
 import { EnvironmentEscalationDemo } from "@/components/sandbox/EnvironmentEscalationDemo";
+import { CostGuardrailDemo } from "@/components/sandbox/CostGuardrailDemo";
+import { PolicyConflictDemo } from "@/components/sandbox/PolicyConflictDemo";
+import { ApprovalChainDemo } from "@/components/sandbox/ApprovalChainDemo";
 
 // ── Demo policies (no auth required) ──
 const DEMO_POLICIES = [

@@ -304,10 +304,11 @@ export default function Sandbox() {
         <div className="text-center mb-12">
           <Badge className="mb-4 bg-primary/10 text-primary border-primary/20">Interactive Demo</Badge>
           <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            See the <span className="text-primary">Guardrail Bounce</span> in Action
+            Control what agents can do.<br />
+            <span className="text-primary">Shape how they do it.</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Watch how Nzube catches AI hallucinations in real-time. No account required — try it with your own Terraform configs or follow our guided walkthrough.
+            Explore both sides of agent governance — Permissions (guardrails) and Culture (playbook) — in real-time. No account required.
           </p>
         </div>
 

@@ -916,6 +916,50 @@ export type Database = {
           },
         ]
       }
+      scl_rules: {
+        Row: {
+          active: boolean
+          applies_to_tiers: string[] | null
+          compiled_constraint: Json | null
+          created_at: string
+          created_by: string | null
+          department_scope: string[] | null
+          id: string
+          natural_language: string
+          skill_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          applies_to_tiers?: string[] | null
+          compiled_constraint?: Json | null
+          created_at?: string
+          created_by?: string | null
+          department_scope?: string[] | null
+          id?: string
+          natural_language: string
+          skill_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          applies_to_tiers?: string[] | null
+          compiled_constraint?: Json | null
+          created_at?: string
+          created_by?: string | null
+          department_scope?: string[] | null
+          id?: string
+          natural_language?: string
+          skill_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scl_rules_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       setup_status: {
         Row: {
           created_at: string
@@ -988,6 +1032,141 @@ export type Database = {
           total_shadow_violations?: number
           total_would_have_blocked?: number
           trigger_type?: string
+        }
+        Relationships: []
+      }
+      skill_certifications: {
+        Row: {
+          agent_id: string
+          certified_at: string
+          certified_by: string | null
+          evidence: Json | null
+          expires_at: string | null
+          id: string
+          skill_id: string
+          status: Database["public"]["Enums"]["certification_status"]
+        }
+        Insert: {
+          agent_id: string
+          certified_at?: string
+          certified_by?: string | null
+          evidence?: Json | null
+          expires_at?: string | null
+          id?: string
+          skill_id: string
+          status?: Database["public"]["Enums"]["certification_status"]
+        }
+        Update: {
+          agent_id?: string
+          certified_at?: string
+          certified_by?: string | null
+          evidence?: Json | null
+          expires_at?: string | null
+          id?: string
+          skill_id?: string
+          status?: Database["public"]["Enums"]["certification_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skill_certifications_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "skill_certifications_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      skills: {
+        Row: {
+          behavior_rules: Json | null
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          environment_scope: string[] | null
+          id: string
+          linked_policy_ids: string[] | null
+          name: string
+          owner_id: string | null
+          status: Database["public"]["Enums"]["skill_status"]
+          team_scope: string[] | null
+          tier: Database["public"]["Enums"]["skill_tier"]
+          updated_at: string
+        }
+        Insert: {
+          behavior_rules?: Json | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          environment_scope?: string[] | null
+          id?: string
+          linked_policy_ids?: string[] | null
+          name: string
+          owner_id?: string | null
+          status?: Database["public"]["Enums"]["skill_status"]
+          team_scope?: string[] | null
+          tier?: Database["public"]["Enums"]["skill_tier"]
+          updated_at?: string
+        }
+        Update: {
+          behavior_rules?: Json | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          environment_scope?: string[] | null
+          id?: string
+          linked_policy_ids?: string[] | null
+          name?: string
+          owner_id?: string | null
+          status?: Database["public"]["Enums"]["skill_status"]
+          team_scope?: string[] | null
+          tier?: Database["public"]["Enums"]["skill_tier"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      social_graph_context: {
+        Row: {
+          created_at: string
+          department: string | null
+          display_name: string
+          id: string
+          reports_to: string | null
+          seniority_level: Database["public"]["Enums"]["seniority_level"]
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          department?: string | null
+          display_name: string
+          id?: string
+          reports_to?: string | null
+          seniority_level?: Database["public"]["Enums"]["seniority_level"]
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          department?: string | null
+          display_name?: string
+          id?: string
+          reports_to?: string | null
+          seniority_level?: Database["public"]["Enums"]["seniority_level"]
+          title?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1347,6 +1526,7 @@ export type Database = {
         | "user_login"
         | "user_logout"
       audit_actor_type: "user" | "agent" | "system"
+      certification_status: "active" | "revoked" | "expired"
       change_request_source: "agent" | "manual"
       change_request_status:
         | "pending_review"
@@ -1363,6 +1543,16 @@ export type Database = {
       policy_tier: "safety" | "compliance" | "culture"
       report_template_type: "soc2" | "iso27001" | "custom"
       risk_level: "low" | "medium" | "high"
+      seniority_level:
+        | "executive"
+        | "director"
+        | "manager"
+        | "senior"
+        | "mid"
+        | "junior"
+        | "intern"
+      skill_status: "draft" | "active" | "archived"
+      skill_tier: "org" | "methodology" | "personal"
       team_member_role: "member" | "lead" | "admin"
       widget_type:
         | "total_change_requests"
@@ -1540,6 +1730,7 @@ export const Constants = {
         "user_logout",
       ],
       audit_actor_type: ["user", "agent", "system"],
+      certification_status: ["active", "revoked", "expired"],
       change_request_source: ["agent", "manual"],
       change_request_status: [
         "pending_review",
@@ -1557,6 +1748,17 @@ export const Constants = {
       policy_tier: ["safety", "compliance", "culture"],
       report_template_type: ["soc2", "iso27001", "custom"],
       risk_level: ["low", "medium", "high"],
+      seniority_level: [
+        "executive",
+        "director",
+        "manager",
+        "senior",
+        "mid",
+        "junior",
+        "intern",
+      ],
+      skill_status: ["draft", "active", "archived"],
+      skill_tier: ["org", "methodology", "personal"],
       team_member_role: ["member", "lead", "admin"],
       widget_type: [
         "total_change_requests",

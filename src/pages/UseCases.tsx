@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import {
   Shield, ArrowRight, ChevronRight, CheckCircle, AlertTriangle, XCircle,
   Layers, ShieldAlert, GitBranch, Webhook, LayoutDashboard, PackageOpen,
-  Bot, Clock, FileText, TrendingUp, TrendingDown, Minus, Lock, Fingerprint, Send
+  Bot, Clock, FileText, TrendingUp, TrendingDown, Minus, Lock, Fingerprint, Send,
+  BookOpen, Users, MessageSquare, Gauge, Brain, Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
@@ -181,6 +182,72 @@ function ComplianceReportPreview() {
   );
 }
 
+// ── SCL Rule Preview ───────────────────────────────────────────
+
+function SCLRulePreview() {
+  const rules = [
+    { input: "On our team, we never push to production on Fridays.", output: "DENY deployment WHERE day_of_week = 'friday' AND environment = 'production'", scope: "Engineering → Deployment Skill" },
+    { input: "Customer-facing emails must be reviewed by marketing before sending.", output: "REQUIRE approval FROM role = 'marketing_lead' WHERE skill = 'email_send' AND audience = 'external'", scope: "All Teams → Communication Skill" },
+    { input: "Junior engineers can only provision dev resources under $50/month.", output: "ALLOW provision WHERE seniority ≤ 'junior' AND environment = 'dev' AND cost_monthly ≤ 5000", scope: "Engineering → Provisioning Skill" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {rules.map((r, i) => (
+        <div key={i} className="rounded-xl border border-border bg-card/50 overflow-hidden">
+          <div className="px-5 py-3 border-b border-border/50">
+            <p className="text-[10px] font-mono font-bold tracking-wider text-muted-foreground">NATURAL LANGUAGE INPUT</p>
+            <p className="text-sm text-foreground mt-1 italic">"{r.input}"</p>
+          </div>
+          <div className="px-5 py-3 bg-secondary/20">
+            <p className="text-[10px] font-mono font-bold tracking-wider text-muted-foreground">COMPILED CONSTRAINT</p>
+            <p className="text-xs font-mono text-primary mt-1">{r.output}</p>
+          </div>
+          <div className="px-5 py-2 border-t border-border/50">
+            <p className="text-[10px] text-muted-foreground">Scope: <span className="text-foreground font-medium">{r.scope}</span></p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Seniority Routing Preview ──────────────────────────────────
+
+function SeniorityRoutingPreview() {
+  const scenarios = [
+    { requester: "VP of Product", seniority: "executive", action: "Deploy feature flag to production", result: "Auto-approved", resultColor: "text-success", reason: "Executive override — logged to audit trail" },
+    { requester: "Senior Engineer", seniority: "senior", action: "Deploy feature flag to production", result: "Requires 1 peer review", resultColor: "text-warning", reason: "Standard approval chain for production" },
+    { requester: "Junior Developer", seniority: "junior", action: "Deploy feature flag to production", result: "Blocked → Escalated to lead", resultColor: "text-destructive", reason: "Junior engineers cannot deploy to production directly" },
+  ];
+
+  return (
+    <div className="rounded-xl border border-border bg-card/50 overflow-hidden">
+      <div className="px-5 py-3 border-b border-border flex items-center gap-2">
+        <Users className="h-4 w-4 text-muted-foreground" />
+        <span className="text-xs font-mono font-bold tracking-[0.1em] text-muted-foreground">SAME ACTION, DIFFERENT CONTEXT</span>
+      </div>
+      <div className="divide-y divide-border/50">
+        {scenarios.map((s, i) => (
+          <div key={i} className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-foreground">{s.requester}</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-border bg-secondary/30 text-muted-foreground">{s.seniority}</span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">Action: {s.action}</p>
+            </div>
+            <div className="text-right">
+              <p className={`text-sm font-semibold ${s.resultColor}`}>{s.result}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{s.reason}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Secondary Use Case Card ────────────────────────────────────
 
 function SecondaryCard({ icon: Icon, title, desc, accentColor }: { icon: any; title: string; desc: string; accentColor: string }) {
@@ -191,6 +258,23 @@ function SecondaryCard({ icon: Icon, title, desc, accentColor }: { icon: any; ti
         <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       </div>
       <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+    </div>
+  );
+}
+
+// ── Pillar Divider ─────────────────────────────────────────────
+
+function PillarDivider({ label, icon: Icon }: { label: string; icon: any }) {
+  return (
+    <div className="max-w-7xl mx-auto px-6 py-16">
+      <div className="flex items-center gap-4">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+        <div className="flex items-center gap-2 px-6 py-2 rounded-full border border-border bg-card/80">
+          <Icon className="h-4 w-4 text-primary" />
+          <span className="text-xs font-mono font-bold tracking-[0.2em] text-primary">{label}</span>
+        </div>
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+      </div>
     </div>
   );
 }
@@ -206,7 +290,7 @@ export default function UseCases() {
       <MarketingNav />
       <RequestAccessModal open={ctaOpen} onOpenChange={setCtaOpen} />
 
-      {/* ═══ SECTION 1: HERO ═══ */}
+      {/* ═══ HERO ═══ */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full bg-primary/5 blur-[120px]" />
@@ -214,22 +298,39 @@ export default function UseCases() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              You already have the problem.{" "}
+              Control what agents can do.{" "}
               <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                Here's what solving it looks like.
+                Shape how they do it.
               </span>
             </h1>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Nzube is deployed by infrastructure teams, compliance organizations, and engineering leaders
-              who need to govern autonomous AI at enterprise scale. Here's how they use it.
+              Two failure modes. One platform. Nzube prevents unauthorized agent actions <em>and</em> culturally
+              misaligned behavior — so your AI workforce operates with both guardrails and judgment.
             </p>
+          </FadeIn>
+          <FadeIn delay={200}>
+            <div className="flex flex-wrap justify-center gap-6 mt-12">
+              <div className="flex items-center gap-2 px-5 py-3 rounded-lg border border-border bg-card/50">
+                <Shield className="h-4 w-4 text-primary" />
+                <span className="text-sm font-semibold text-foreground">Permissions</span>
+                <span className="text-xs text-muted-foreground">— The Guardrails</span>
+              </div>
+              <div className="flex items-center gap-2 px-5 py-3 rounded-lg border border-border bg-card/50">
+                <BookOpen className="h-4 w-4 text-info" />
+                <span className="text-sm font-semibold text-foreground">Culture</span>
+                <span className="text-xs text-muted-foreground">— The Playbook</span>
+              </div>
+            </div>
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ USE CASE 1 ═══ */}
+      {/* ═══ PERMISSIONS PILLAR ═══ */}
+      <PillarDivider label="PERMISSIONS — THE GUARDRAILS" icon={Shield} />
+
+      {/* ═══ USE CASE 1: Infrastructure Provisioning ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -238,15 +339,14 @@ export default function UseCases() {
               Govern AI-assisted infrastructure provisioning
             </h2>
           </FadeIn>
-
           <div className="grid lg:grid-cols-2 gap-12 mt-12">
             <FadeIn delay={100}>
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Your team uses AI agents or copilots to provision cloud infrastructure — spinning up EC2 instances,
-                  configuring security groups, creating databases. The agents are fast. But without governance, they
-                  create public-facing resources, skip encryption, miss tagging requirements, and blow past cost limits.
+                  Your team uses AI agents to provision cloud infrastructure — spinning up EC2 instances,
+                  configuring security groups, creating databases. Without governance, they create public-facing
+                  resources, skip encryption, miss tagging requirements, and blow past cost limits.
                   You find out after the damage is done.
                 </p>
               </div>
@@ -256,14 +356,12 @@ export default function UseCases() {
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
                   Every AI-initiated infrastructure change passes through Nzube before execution. Policies like
-                  "all production databases must be encrypted" and "no security group allows unrestricted ingress"
-                  are enforced automatically. Violations are blocked in real-time. Your team gets speed without
-                  sacrificing compliance.
+                  "all production databases must be encrypted" are enforced automatically. Violations are blocked
+                  in real-time. Your team gets speed without sacrificing compliance.
                 </p>
               </div>
             </FadeIn>
           </div>
-
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT THIS LOOKS LIKE IN PRACTICE</p>
@@ -276,14 +374,13 @@ export default function UseCases() {
               </div>
             </div>
           </FadeIn>
-
           <FadeIn delay={400}>
             <MetricBox items={["75% faster provisioning", "100% pre-execution policy evaluation", "Zero unreviewed production changes"]} accentClass="text-primary" />
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ USE CASE 2 ═══ */}
+      {/* ═══ USE CASE 2: SOC2/ISO Evidence ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -292,16 +389,14 @@ export default function UseCases() {
               Generate SOC2 and ISO 27001 evidence automatically
             </h2>
           </FadeIn>
-
           <div className="grid lg:grid-cols-2 gap-12 mt-12">
             <FadeIn delay={100}>
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
                 <p className="text-muted-foreground leading-relaxed">
                   Every quarter, your compliance team scrambles to compile audit evidence. They chase down change logs,
-                  screenshot approval emails, manually document who approved what and when. Half the evidence is
-                  incomplete. The auditor flags gaps. Your team spends 200+ hours per quarter on evidence collection
-                  — time that should go toward actually improving security.
+                  screenshot approval emails, manually document who approved what. Your team spends 200+ hours per
+                  quarter on evidence collection — time that should go toward improving security.
                 </p>
               </div>
             </FadeIn>
@@ -310,13 +405,12 @@ export default function UseCases() {
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
                   Nzube generates compliance-grade audit evidence as a byproduct of normal operations. Every change
-                  request, policy evaluation, approval decision, and reasoning trace is captured in an immutable ledger.
-                  When audit time comes, generate a formatted SOC2 report in one click. Hand it to your auditor. Done.
+                  request, policy evaluation, and reasoning trace is captured in an immutable ledger. Generate a
+                  formatted SOC2 report in one click. Hand it to your auditor. Done.
                 </p>
               </div>
             </FadeIn>
           </div>
-
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT YOUR AUDITOR SEES</p>
@@ -325,14 +419,13 @@ export default function UseCases() {
               </div>
             </div>
           </FadeIn>
-
           <FadeIn delay={400}>
             <MetricBox items={["200+ hours saved per quarter", "100% of actions traceable", "One-click audit reports"]} accentClass="text-info" />
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ USE CASE 3 ═══ */}
+      {/* ═══ USE CASE 3: Agent Fleet ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -341,16 +434,14 @@ export default function UseCases() {
               Control 50 AI agents like one aligned workforce
             </h2>
           </FadeIn>
-
           <div className="grid lg:grid-cols-2 gap-12 mt-12">
             <FadeIn delay={100}>
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Your organization has deployed AI agents across infrastructure, security scanning, cost optimization,
-                  and developer tooling. Each team built their own. No one has a unified view of what they're all doing.
-                  When one agent conflicts with another — the cost optimizer downsizes an instance the reliability agent
-                  just scaled up — you find out from a production incident, not a dashboard.
+                  Your organization has deployed AI agents across infrastructure, security, cost optimization, and
+                  developer tooling. No one has a unified view. When one agent conflicts with another — the cost
+                  optimizer downsizes what the reliability agent just scaled up — you find out from a production incident.
                 </p>
               </div>
             </FadeIn>
@@ -358,29 +449,26 @@ export default function UseCases() {
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Nzube provides a single registry for every AI agent in your organization. Each agent is
-                  authenticated, authorized for specific resources and environments, and assigned a dynamic trust
-                  score based on behavior. Agents that consistently comply earn broader autonomy. Agents that
-                  violate policies get restricted automatically. You see everything in one dashboard.
+                  Nzube provides a single registry for every AI agent. Each is authenticated, authorized for specific
+                  resources, and assigned a dynamic trust score. Agents that comply earn broader autonomy. Agents that
+                  violate get restricted automatically. You see everything in one dashboard.
                 </p>
               </div>
             </FadeIn>
           </div>
-
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">YOUR AGENT FLEET AT A GLANCE</p>
               <AgentFleetTable />
             </div>
           </FadeIn>
-
           <FadeIn delay={400}>
             <MetricBox items={["100% agent visibility", "Automatic trust-based governance", "Zero shadow AI"]} accentClass="text-success" />
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ USE CASE 4: CROSS-ENVIRONMENT AGENT LOANS ═══ */}
+      {/* ═══ USE CASE 4: Cross-Environment Loans ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -389,16 +477,14 @@ export default function UseCases() {
               Loan agents across teams without losing governance
             </h2>
           </FadeIn>
-
           <div className="grid lg:grid-cols-2 gap-12 mt-12">
             <FadeIn delay={100}>
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Marketing built a great content-optimization agent. Sales wants to borrow it for outbound campaigns.
-                  But how do you verify the agent's compliance history without exposing its private training data?
-                  How do you enforce Sales' budget constraints on an agent that was built for Marketing's environment?
-                  Today, you either rebuild the agent from scratch or accept the risk of running it ungoverned.
+                  Marketing built a great content agent. Sales wants to borrow it. But how do you verify compliance
+                  history without exposing private training data? How do you enforce Sales' budget constraints on
+                  Marketing's agent? Today, you rebuild from scratch or accept the risk.
                 </p>
               </div>
             </FadeIn>
@@ -407,14 +493,13 @@ export default function UseCases() {
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
                   Every agent has a Sovereign Identity — a W3C-compliant DID document carrying trust score, compliance
-                  certifications, and policy lineage. When Marketing loans an agent to Sales, Nzube issues a Verifiable
-                  Credential that proves the agent's governance history without exposing private configuration. The
-                  receiving environment applies its own policies via the Policy Mesh. Zero-knowledge. Full accountability.
+                  certs, and policy lineage. Nzube issues a Verifiable Credential that proves governance history
+                  without exposing private config. The receiving environment applies its own policies. Zero-knowledge.
+                  Full accountability.
                 </p>
               </div>
             </FadeIn>
           </div>
-
           <FadeIn delay={300}>
             <div className="mt-16">
               <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">WHAT THIS LOOKS LIKE IN PRACTICE</p>
@@ -427,9 +512,172 @@ export default function UseCases() {
               </div>
             </div>
           </FadeIn>
-
           <FadeIn delay={400}>
             <MetricBox items={["Zero private data exposed", "Full governance in receiving environment", "Cryptographically verifiable trust"]} accentClass="text-primary" />
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══ CULTURE PILLAR ═══ */}
+      <PillarDivider label="CULTURE — THE PLAYBOOK" icon={BookOpen} />
+
+      {/* ═══ USE CASE 5: Brand Voice & SCL ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-info mb-6">USE CASE 05</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
+              Enforce brand voice and "ways of working" across every agent
+            </h2>
+          </FadeIn>
+          <div className="grid lg:grid-cols-2 gap-12 mt-12">
+            <FadeIn delay={100}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Your support agent responds casually with emojis. Your legal agent uses dense jargon with customers.
+                  Your sales agent sends follow-ups at 2 AM on Sundays. None are "wrong" — they're just not <em>your
+                  company</em>. Every unwritten rule and cultural norm lives in people's heads. Agents can't read minds.
+                </p>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Nzube's Soft-Constraint Language (SCL) lets you write cultural rules in plain English: "Customer
+                  emails should be warm but professional." The SCL compiler transforms these into machine-enforceable
+                  constraints scoped to specific skills, teams, and seniority levels. Your agents don't just do the
+                  right things — they do them <em>your way</em>.
+                </p>
+              </div>
+            </FadeIn>
+          </div>
+          <FadeIn delay={300}>
+            <div className="mt-16">
+              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">NATURAL LANGUAGE → MACHINE-ENFORCEABLE CONSTRAINTS</p>
+              <div className="max-w-2xl">
+                <SCLRulePreview />
+              </div>
+            </div>
+          </FadeIn>
+          <FadeIn delay={400}>
+            <MetricBox items={["100% cultural consistency", "Zero code to write rules", "Scoped by team, skill, and tier"]} accentClass="text-info" />
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══ USE CASE 6: Seniority-Aware Routing ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-warning mb-6">USE CASE 06</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
+              Context-aware governance: same action, different rules
+            </h2>
+          </FadeIn>
+          <div className="grid lg:grid-cols-2 gap-12 mt-12">
+            <FadeIn delay={100}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  A VP deploying a feature flag to production is not the same as an intern doing it. But your
+                  governance treats them identically — either blocking everyone (frustrating executives) or allowing
+                  everyone (terrifying security). Real organizations have nuance. Flat permission models don't.
+                </p>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Nzube's Social Graph maps your org hierarchy — seniority, departments, reporting chains. Skills
+                  and constraints evaluate against this context. A senior engineer gets a lighter approval chain
+                  than a junior one. An executive can override in emergencies with full audit logging. The same
+                  policy adapts to <em>who's asking</em>, not just what they're doing.
+                </p>
+              </div>
+            </FadeIn>
+          </div>
+          <FadeIn delay={300}>
+            <div className="mt-16">
+              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">HOW CONTEXT CHANGES THE OUTCOME</p>
+              <div className="max-w-2xl">
+                <SeniorityRoutingPreview />
+              </div>
+            </div>
+          </FadeIn>
+          <FadeIn delay={400}>
+            <MetricBox items={["7 seniority levels supported", "Per-department rule scoping", "Executive override with audit trail"]} accentClass="text-warning" />
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══ USE CASE 7: Skill Certification ═══ */}
+      <section className="py-24 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <FadeIn>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-success mb-6">USE CASE 07</p>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
+              Certify agent capabilities before they can act
+            </h2>
+          </FadeIn>
+          <div className="grid lg:grid-cols-2 gap-12 mt-12">
+            <FadeIn delay={100}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  You deployed a new onboarding agent with CRM, billing, and email access. Nobody tested whether it
+                  knows your refund policy, data retention rules, or escalation procedures. It's technically capable
+                  but operationally uncertified. And the first customer it serves is a Fortune 500 prospect.
+                </p>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Nzube's three-tier Skill framework treats capabilities as permissioned behaviors. Org-level skills
+                  cascade to every agent. Methodology skills apply per-team. Personal skills are agent-specific. An
+                  agent can only act if it holds an active certification — with evidence, expiration dates, and
+                  revocation support.
+                </p>
+              </div>
+            </FadeIn>
+          </div>
+          <FadeIn delay={300}>
+            <div className="mt-16">
+              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">THREE-TIER SKILL HIERARCHY</p>
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div className="p-5 rounded-xl border border-border bg-card/50">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-2 w-2 rounded-full bg-destructive" />
+                    <span className="text-[10px] font-mono font-bold tracking-wider text-muted-foreground">TIER 1 — ORG</span>
+                  </div>
+                  <p className="text-sm font-semibold text-foreground mb-2">Universal Guardrails</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">Data privacy, regulatory compliance, financial controls. Apply to every agent, no exceptions.</p>
+                </div>
+                <div className="p-5 rounded-xl border border-border bg-card/50">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-2 w-2 rounded-full bg-warning" />
+                    <span className="text-[10px] font-mono font-bold tracking-wider text-muted-foreground">TIER 2 — METHODOLOGY</span>
+                  </div>
+                  <p className="text-sm font-semibold text-foreground mb-2">Team Playbooks</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">Deployment procedures, code review standards, communication norms. Scoped per department.</p>
+                </div>
+                <div className="p-5 rounded-xl border border-border bg-card/50">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-2 w-2 rounded-full bg-info" />
+                    <span className="text-[10px] font-mono font-bold tracking-wider text-muted-foreground">TIER 3 — PERSONAL</span>
+                  </div>
+                  <p className="text-sm font-semibold text-foreground mb-2">Agent-Specific</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">Custom capabilities, learned preferences, specialized integrations. Unique to each agent.</p>
+                </div>
+              </div>
+            </div>
+          </FadeIn>
+          <FadeIn delay={400}>
+            <MetricBox items={["Certification with evidence", "Automatic expiration & renewal", "Tier-based inheritance"]} accentClass="text-success" />
           </FadeIn>
         </div>
       </section>
@@ -443,15 +691,17 @@ export default function UseCases() {
               Wherever AI makes decisions, Nzube provides governance.
             </h2>
           </FadeIn>
-
           <FadeIn delay={200}>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-16">
               <SecondaryCard icon={Layers} title="Hierarchical Policy Mesh" desc="Global safety rules propagate automatically. Compliance tightens locally. Culture policies override freely. One governance tree, zero duplication." accentColor="#D4AF37" />
-              <SecondaryCard icon={ShieldAlert} title="Automated Incident Prevention" desc="When an agent's trust score drops below threshold, Nzube automatically restricts its permissions and escalates pending requests. Incidents prevented, not responded to." accentColor="#F87171" />
-              <SecondaryCard icon={Fingerprint} title="Sovereign Agent Identity" desc="W3C-compliant DID documents carry trust scores, compliance certs, and policy lineage across organizational boundaries. Every agent has a cryptographic passport." accentColor="#818CF8" />
-              <SecondaryCard icon={GitBranch} title="Cross-Team Approval Workflows" desc="High-risk changes in production require sign-off from both the requesting team's lead and a security reviewer. Approval chains are configurable per environment and risk level." accentColor="#60A5FA" />
-              <SecondaryCard icon={Webhook} title="Webhook-Driven Alerting" desc="Pipe every governance event into Slack, PagerDuty, or Datadog via outbound webhooks. Get notified the moment an agent is blocked or a policy is violated." accentColor="#FBBF24" />
-              <SecondaryCard icon={Send} title="Tamper-Evident Proof of Intent" desc="Every decision generates a SHA-256 chained block with context hash, PII redaction manifest, and HMAC-signed intent. Immutable. HIPAA-ready. SOC2-compliant." accentColor="#34D399" />
+              <SecondaryCard icon={ShieldAlert} title="Automated Incident Prevention" desc="When trust scores drop below threshold, Nzube restricts permissions and escalates pending requests automatically. Incidents prevented, not responded to." accentColor="#F87171" />
+              <SecondaryCard icon={Fingerprint} title="Sovereign Agent Identity" desc="W3C-compliant DID documents carry trust scores, compliance certs, and policy lineage. Every agent has a cryptographic passport." accentColor="#818CF8" />
+              <SecondaryCard icon={GitBranch} title="Cross-Team Approval Workflows" desc="High-risk production changes require multi-party sign-off. Approval chains are configurable per environment and risk level." accentColor="#60A5FA" />
+              <SecondaryCard icon={MessageSquare} title="Natural Language Governance" desc="Write rules like 'Never contact churned customers without manager approval.' SCL compiles them into enforceable constraints — no YAML, no Rego, no code." accentColor="#A78BFA" />
+              <SecondaryCard icon={Gauge} title="KPI-Driven Behavior" desc="Connect live metrics (churn, NPS, burn rate) to skill parameters. When NPS drops below 40, automatically tighten customer-facing agent constraints." accentColor="#FB923C" />
+              <SecondaryCard icon={Webhook} title="Webhook-Driven Alerting" desc="Pipe every governance event into Slack, PagerDuty, or Datadog. Get notified the moment an agent is blocked or a policy is violated." accentColor="#FBBF24" />
+              <SecondaryCard icon={Send} title="Tamper-Evident Proof of Intent" desc="Every decision generates a SHA-256 chained block with context hash, PII redaction manifest, and HMAC-signed intent. Immutable. SOC2-compliant." accentColor="#34D399" />
+              <SecondaryCard icon={Brain} title="Cultural Translation Layer" desc="The same Methodology Skill behaves differently based on requester seniority and team context. VP vs. Intern — same skill, different guardrails." accentColor="#F472B6" />
             </div>
           </FadeIn>
         </div>

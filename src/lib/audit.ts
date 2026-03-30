@@ -27,34 +27,19 @@ export async function logAuditEvent({
   previousState = null,
   newState = null,
   actorType,
-  actorId,
 }: AuditEventParams): Promise<void> {
   try {
-    // Determine actor
-    let finalActorType: AuditActorType = actorType || "user";
-    let finalActorId = actorId || "system";
-
-    if (!actorId) {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        finalActorId = user.email || user.id;
-        finalActorType = "user";
-      } else {
-        finalActorType = "system";
-        finalActorId = "system";
-      }
-    }
-
-    await supabase.from("audit_log").insert({
-      actor_type: finalActorType,
-      actor_id: finalActorId,
-      action,
-      resource_type: resourceType || null,
-      resource_id: resourceId || null,
-      details: details as any,
-      previous_state: previousState as any,
-      new_state: newState as any,
-    } as any);
+    await supabase.functions.invoke("log-audit", {
+      body: {
+        action,
+        resourceType: resourceType || null,
+        resourceId: resourceId || null,
+        details,
+        previousState,
+        newState,
+        actorType: actorType || "user",
+      },
+    });
   } catch (e) {
     // Silently fail — audit logging should never break the app
     console.error("Audit log error:", e);

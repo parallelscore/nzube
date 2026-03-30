@@ -446,10 +446,10 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR TECHNICAL LEADERS</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR HIGH-STAKES TEAMS</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              You're scaling agents.{" "}
-              <span className="italic text-primary">Nzube makes that safe.</span>
+              When the stakes are high,{" "}
+              <span className="italic text-primary">governance isn't optional.</span>
             </h2>
           </FadeIn>
 
@@ -457,8 +457,8 @@ export default function Landing() {
             {[
               {
                 role: "CTO / Technical Founders",
-                pain: "\"We're deploying 50 agents this quarter. I need to know they're authorized AND culturally aligned.\"",
-                gain: "Single governance layer with permissions guardrails and cultural playbook. Full visibility, full auditability.",
+                pain: "\"We have agents and humans making decisions side by side. I need one governance model for both.\"",
+                gain: "A single accountability layer that applies the same policies, culture, and audit standards to your entire workforce.",
               },
               {
                 role: "Security & Compliance",
@@ -467,8 +467,8 @@ export default function Landing() {
               },
               {
                 role: "Engineering Leadership",
-                pain: "\"Agents are fast but they don't follow our team's methodology or escalation norms.\"",
-                gain: "SCL encodes your unwritten rules. Social Graph routes decisions based on seniority. Skill Certification validates capabilities.",
+                pain: "\"Agents should follow the same team norms as everyone else. Right now, they don't.\"",
+                gain: "SCL encodes your unwritten rules into enforceable constraints. Social Graph routes decisions by seniority. Skill Certification gates capabilities.",
               },
             ].map((item, i) => (
               <FadeIn key={i} delay={i * 150}>

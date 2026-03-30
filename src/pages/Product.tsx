@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import {
   Shield, ArrowRight, Lock, FileText, TrendingUp, Terminal, Bot, GitBranch,
   CheckCircle, AlertTriangle, XCircle, ChevronRight, Zap, Eye, Database,
-  Server, Cloud, MessageSquare, Bell, BarChart3, Search
+  Server, Cloud, MessageSquare, Bell, BarChart3, Search, BookOpen, Users,
+  Award, Sparkles, Layers, Network, GraduationCap, Palette, Brain
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrustScoreGauge } from "@/components/TrustScoreGauge";
@@ -37,91 +38,71 @@ function FadeIn({ children, delay = 0, className = "" }: { children: ReactNode; 
   );
 }
 
-// ── Architecture Diagram ───────────────────────────────────────
+// ── Pillar Divider ─────────────────────────────────────────────
 
-function ArchitectureDiagram() {
-  const sources = [
-    { label: "Platform Engineer", icon: Terminal },
-    { label: "AI Agent (API)", icon: Bot },
-    { label: "CI/CD Pipeline", icon: GitBranch },
-  ];
-
-  const modules = [
-    { label: "Semantic Intake", desc: "Parses natural language into structured goals" },
-    { label: "Policy Engine", desc: "Evaluates against constitutional hierarchy" },
-    { label: "Risk Classifier", desc: "Scores risk level, routes decision" },
-    { label: "Reasoning Generator", desc: "Produces full audit trace" },
-  ];
-
-  const outcomes = [
-    { label: "Auto-Approved", icon: CheckCircle, color: "text-success", borderColor: "border-success/30", bgColor: "bg-success/5" },
-    { label: "Escalated for Review", icon: AlertTriangle, color: "text-warning", borderColor: "border-warning/30", bgColor: "bg-warning/5" },
-    { label: "Blocked", icon: XCircle, color: "text-destructive", borderColor: "border-destructive/30", bgColor: "bg-destructive/5" },
-  ];
-
+function PillarDivider({ label, icon: Icon, color }: { label: string; icon: React.ElementType; color: string }) {
   return (
-    <div className="relative">
-      {/* Mobile: stack vertically. Desktop: 3 columns */}
-      <div className="grid lg:grid-cols-[200px_1fr_200px] gap-6 lg:gap-4 items-stretch">
-        {/* Column 1: Sources */}
-        <div className="space-y-3 flex flex-col justify-center">
-          <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground text-center mb-2">INTENT SOURCES</p>
-          {sources.map((s) => (
-            <div
-              key={s.label}
-              className="group p-4 rounded-lg border border-border bg-card/50 hover:border-primary/40 hover:shadow-[0_0_20px_-6px_hsl(var(--primary)/0.3)] transition-all duration-300 flex items-center gap-3"
-            >
-              <s.icon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              <span className="text-xs font-medium text-foreground">{s.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Column 2: IntentOS Core */}
-        <div className="relative rounded-xl border border-primary/20 bg-card/30 p-6 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.15)]">
-          <div className="flex items-center gap-2 mb-6">
-            <Shield className="h-4 w-4 text-primary" />
-            <span className="text-xs font-mono font-bold tracking-[0.15em] text-primary">NZUBE GOVERNANCE LAYER</span>
-          </div>
-          <div className="space-y-3">
-            {modules.map((m, i) => (
-              <div key={m.label}>
-                <div className="p-3 rounded-lg border border-border bg-secondary/50">
-                  <p className="text-sm font-semibold text-foreground">{m.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{m.desc}</p>
-                </div>
-                {i < modules.length - 1 && (
-                  <div className="flex justify-center py-1">
-                    <div className="w-px h-3 bg-primary/30" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Animated flow lines - left side */}
-          <svg className="absolute left-0 top-0 w-full h-full pointer-events-none hidden lg:block" style={{ overflow: "visible" }}>
-            <line x1="-20" y1="33%" x2="0" y2="33%" stroke="hsl(var(--primary))" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse-glow" opacity="0.4" />
-            <line x1="-20" y1="50%" x2="0" y2="50%" stroke="hsl(var(--primary))" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse-glow" opacity="0.4" />
-            <line x1="-20" y1="67%" x2="0" y2="67%" stroke="hsl(var(--primary))" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse-glow" opacity="0.4" />
-            {/* Right side */}
-            <line x1="100%" y1="33%" x2="calc(100% + 20px)" y2="33%" stroke="hsl(var(--success))" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse-glow" opacity="0.4" />
-            <line x1="100%" y1="50%" x2="calc(100% + 20px)" y2="50%" stroke="hsl(var(--warning))" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse-glow" opacity="0.4" />
-            <line x1="100%" y1="67%" x2="calc(100% + 20px)" y2="67%" stroke="hsl(var(--destructive))" strokeWidth="1" strokeDasharray="4 4" className="animate-pulse-glow" opacity="0.4" />
-          </svg>
-        </div>
-
-        {/* Column 3: Outcomes */}
-        <div className="space-y-3 flex flex-col justify-center">
-          <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground text-center mb-2">OUTCOMES</p>
-          {outcomes.map((o) => (
-            <div key={o.label} className={`p-4 rounded-lg border ${o.borderColor} ${o.bgColor} flex items-center gap-3`}>
-              <o.icon className={`h-4 w-4 ${o.color}`} />
-              <span className={`text-xs font-medium ${o.color}`}>{o.label}</span>
-            </div>
-          ))}
-        </div>
+    <div className="flex items-center gap-4 py-12">
+      <div className="flex-1 h-px bg-border" />
+      <div className={`flex items-center gap-2 px-5 py-2.5 rounded-full border border-border bg-card/80`}>
+        <Icon className={`h-4 w-4 ${color}`} />
+        <span className={`text-xs font-mono font-bold tracking-[0.2em] ${color}`}>{label}</span>
       </div>
+      <div className="flex-1 h-px bg-border" />
+    </div>
+  );
+}
+
+// ── Feature Bullet ─────────────────────────────────────────────
+
+function FeatureBullet({ text }: { text: string }) {
+  return (
+    <div className="flex items-start gap-3 py-2 border-l-2 border-primary/30 pl-4">
+      <span className="text-sm text-muted-foreground leading-relaxed">{text}</span>
+    </div>
+  );
+}
+
+// ── Code Block Visual ──────────────────────────────────────────
+
+function JsonVisual({ label, status, data }: { label: string; status?: { color: string; text: string }; data: string }) {
+  return (
+    <div className="rounded-lg border border-border bg-secondary/50 overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-border">
+        <span className="text-[10px] font-mono font-bold tracking-[0.15em] text-muted-foreground">{label}</span>
+        {status && <span className={`text-[10px] font-mono font-bold ${status.color}`}>{status.text}</span>}
+      </div>
+      <pre className="p-4 text-xs font-mono text-muted-foreground overflow-x-auto leading-relaxed">{data}</pre>
+    </div>
+  );
+}
+
+// ── Policy Create Visual ───────────────────────────────────────
+
+function PolicyCreateVisual() {
+  return (
+    <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+      <p className="text-xs font-mono text-muted-foreground">CREATE WITH AI</p>
+      <div className="p-4 rounded-lg bg-secondary border border-border">
+        <p className="text-sm italic text-foreground leading-relaxed">
+          "All production databases must be encrypted at rest and have automated backups enabled"
+        </p>
+      </div>
+      <div className="flex items-center gap-2 text-xs text-primary font-mono">
+        <ArrowRight className="h-3 w-3" /> Generated Policy
+      </div>
+      <div className="rounded-lg border border-border bg-secondary/50 p-4 space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono text-muted-foreground">name:</span>
+          <span className="text-xs font-mono text-foreground">Enforce RDS Encryption & Backups</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">safety</span>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">critical</span>
+        </div>
+        <pre className="text-xs font-mono text-muted-foreground mt-2">{`rule: encrypted=true AND backups=true`}</pre>
+      </div>
+      <Button size="sm" variant="outline" className="w-full text-xs">Save Policy</Button>
     </div>
   );
 }
@@ -148,7 +129,6 @@ function AgentScorecard() {
       <div className="flex items-center justify-center relative">
         <TrustScoreGauge score={87} size={120} />
       </div>
-      {/* Mini trend */}
       <div className="h-12 flex items-end gap-1 justify-center">
         {[62, 65, 68, 70, 72, 75, 78, 80, 82, 84, 85, 87].map((v, i) => (
           <div key={i} className="w-2 bg-success/40 rounded-t transition-all" style={{ height: `${(v / 100) * 100}%` }} />
@@ -198,60 +178,108 @@ function ReasoningTraceVisual() {
   );
 }
 
-// ── Code Block Visual ──────────────────────────────────────────
+// ── SCL Compiler Visual ────────────────────────────────────────
 
-function JsonVisual({ label, status, data }: { label: string; status?: { color: string; text: string }; data: string }) {
-  return (
-    <div className="rounded-lg border border-border bg-secondary/50 overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-        <span className="text-[10px] font-mono font-bold tracking-[0.15em] text-muted-foreground">{label}</span>
-        {status && <span className={`text-[10px] font-mono font-bold ${status.color}`}>{status.text}</span>}
-      </div>
-      <pre className="p-4 text-xs font-mono text-muted-foreground overflow-x-auto leading-relaxed">{data}</pre>
-    </div>
-  );
-}
-
-// ── Policy Create Visual ───────────────────────────────────────
-
-function PolicyCreateVisual() {
+function SCLVisual() {
   return (
     <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
-      <p className="text-xs font-mono text-muted-foreground">CREATE WITH AI</p>
+      <p className="text-xs font-mono text-muted-foreground">SOFT-CONSTRAINT LANGUAGE</p>
       <div className="p-4 rounded-lg bg-secondary border border-border">
         <p className="text-sm italic text-foreground leading-relaxed">
-          "All production databases must be encrypted at rest and have automated backups enabled"
+          "On our team, we never push to production on Fridays."
         </p>
       </div>
-      <div className="flex items-center gap-2 text-xs text-primary font-mono">
-        <ArrowRight className="h-3 w-3" /> Generated Policy
+      <div className="flex items-center gap-2 text-xs text-accent-foreground font-mono">
+        <ArrowRight className="h-3 w-3 text-accent-foreground" /> Compiled Constraint
       </div>
-      <div className="rounded-lg border border-border bg-secondary/50 p-4 space-y-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-muted-foreground">name:</span>
-          <span className="text-xs font-mono text-foreground">Enforce RDS Encryption & Backups</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">safety</span>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">critical</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-mono text-muted-foreground">resource:</span>
-          <span className="text-xs font-mono text-foreground">rds_instance</span>
-        </div>
-        <pre className="text-xs font-mono text-muted-foreground mt-2">{`rule: encrypted=true AND backups=true`}</pre>
+      <pre className="p-4 rounded-lg border border-border bg-secondary/50 text-xs font-mono text-muted-foreground leading-relaxed overflow-x-auto">{`{
+  "action": "block",
+  "enforcement": "soft",
+  "temporal": { "day_of_week": ["friday"] },
+  "environment_filter": ["production"],
+  "escalation": "warn_and_require_override"
+}`}</pre>
+      <div className="flex gap-2">
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">soft constraint</span>
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">temporal</span>
       </div>
-      <Button size="sm" variant="outline" className="w-full text-xs">Save Policy</Button>
     </div>
   );
 }
 
-// ── Feature Bullet ─────────────────────────────────────────────
+// ── Skill Tier Visual ──────────────────────────────────────────
 
-function FeatureBullet({ text }: { text: string }) {
+function SkillTierVisual() {
+  const tiers = [
+    {
+      tier: "TIER 1 — ORG DNA",
+      color: "border-destructive/30 bg-destructive/5",
+      labelColor: "text-destructive",
+      skills: ["Brand Voice Standards", "Legal Compliance", "Data Classification"],
+      desc: "Universal. Auto-injected. Cannot be overridden.",
+    },
+    {
+      tier: "TIER 2 — TEAM PLAYBOOK",
+      color: "border-warning/30 bg-warning/5",
+      labelColor: "text-warning",
+      skills: ["Engineering PR Process", "Support Tone Guidelines", "Deploy Methodology"],
+      desc: "Department-scoped. RBAC-controlled.",
+    },
+    {
+      tier: "TIER 3 — PERSONAL EDGE",
+      color: "border-info/30 bg-info/5",
+      labelColor: "text-info",
+      skills: ["My Meeting Summaries", "Personal Code Style", "Draft Preferences"],
+      desc: "Individual sandbox. Private & sovereign.",
+    },
+  ];
+
   return (
-    <div className="flex items-start gap-3 py-2 border-l-2 border-primary/30 pl-4">
-      <span className="text-sm text-muted-foreground leading-relaxed">{text}</span>
+    <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+      <p className="text-xs font-mono text-muted-foreground">SKILL GOVERNANCE HIERARCHY</p>
+      {tiers.map((t) => (
+        <div key={t.tier} className={`p-4 rounded-lg border ${t.color}`}>
+          <p className={`text-[10px] font-mono font-bold tracking-[0.15em] ${t.labelColor} mb-2`}>{t.tier}</p>
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {t.skills.map((s) => (
+              <span key={s} className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-background/50 text-foreground border border-border">{s}</span>
+            ))}
+          </div>
+          <p className="text-[10px] text-muted-foreground">{t.desc}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Seniority Routing Visual ───────────────────────────────────
+
+function SeniorityRoutingVisual() {
+  const scenarios = [
+    { requester: "VP of Product", seniority: "executive", result: "Auto-approved", resultColor: "text-success", badge: "bg-success/10 border-success/20 text-success" },
+    { requester: "Senior Engineer", seniority: "senior", result: "1 approval required", resultColor: "text-warning", badge: "bg-warning/10 border-warning/20 text-warning" },
+    { requester: "Intern", seniority: "intern", result: "Blocked — requires manager", resultColor: "text-destructive", badge: "bg-destructive/10 border-destructive/20 text-destructive" },
+  ];
+
+  return (
+    <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+      <p className="text-xs font-mono text-muted-foreground">SOCIAL GRAPH — CONTEXT-AWARE ROUTING</p>
+      <div className="p-3 rounded-lg bg-secondary border border-border">
+        <p className="text-xs font-mono text-muted-foreground">ACTION</p>
+        <p className="text-sm font-medium text-foreground mt-1">Deploy to staging</p>
+      </div>
+      <p className="text-[10px] font-mono text-muted-foreground">SAME ACTION, DIFFERENT REQUESTER →</p>
+      <div className="space-y-2">
+        {scenarios.map((s) => (
+          <div key={s.requester} className="flex items-center justify-between p-3 rounded-lg border border-border bg-secondary/30">
+            <div>
+              <p className="text-xs font-medium text-foreground">{s.requester}</p>
+              <p className="text-[10px] font-mono text-muted-foreground">{s.seniority}</p>
+            </div>
+            <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${s.badge}`}>{s.result}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -273,6 +301,93 @@ function IntegrationCard({ name, desc, letter, brandColor }: { name: string; des
   );
 }
 
+// ── Architecture Diagram ───────────────────────────────────────
+
+function ArchitectureDiagram() {
+  const sources = [
+    { label: "Platform Engineer", icon: Terminal },
+    { label: "AI Agent (API)", icon: Bot },
+    { label: "CI/CD Pipeline", icon: GitBranch },
+  ];
+
+  const leftModules = [
+    { label: "Policy Engine", desc: "Evaluates against constitutional hierarchy" },
+    { label: "Environment Scoping", desc: "Context-aware authorization" },
+    { label: "Budget Guardrails", desc: "Cost controls per agent" },
+  ];
+
+  const rightModules = [
+    { label: "Skill Certification", desc: "Validates agent capabilities" },
+    { label: "SCL Compiler", desc: "Soft constraints from natural language" },
+    { label: "Social Graph", desc: "Seniority-aware routing" },
+  ];
+
+  const outcomes = [
+    { label: "Auto-Approved", icon: CheckCircle, color: "text-success", borderColor: "border-success/30", bgColor: "bg-success/5" },
+    { label: "Escalated for Review", icon: AlertTriangle, color: "text-warning", borderColor: "border-warning/30", bgColor: "bg-warning/5" },
+    { label: "Blocked", icon: XCircle, color: "text-destructive", borderColor: "border-destructive/30", bgColor: "bg-destructive/5" },
+  ];
+
+  return (
+    <div className="relative">
+      <div className="grid lg:grid-cols-[200px_1fr_200px] gap-6 lg:gap-4 items-stretch">
+        {/* Column 1: Sources */}
+        <div className="space-y-3 flex flex-col justify-center">
+          <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground text-center mb-2">INTENT SOURCES</p>
+          {sources.map((s) => (
+            <div key={s.label} className="group p-4 rounded-lg border border-border bg-card/50 hover:border-primary/40 hover:shadow-[0_0_20px_-6px_hsl(var(--primary)/0.3)] transition-all duration-300 flex items-center gap-3">
+              <s.icon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              <span className="text-xs font-medium text-foreground">{s.label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Column 2: Governance OS Core */}
+        <div className="relative rounded-xl border border-primary/20 bg-card/30 p-6 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.15)]">
+          <div className="flex items-center gap-2 mb-6">
+            <Shield className="h-4 w-4 text-primary" />
+            <span className="text-xs font-mono font-bold tracking-[0.15em] text-primary">NZUBE GOVERNANCE OS</span>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <p className="text-[10px] font-mono font-bold tracking-[0.15em] text-muted-foreground mb-2">PERMISSIONS</p>
+              {leftModules.map((m) => (
+                <div key={m.label} className="p-3 rounded-lg border border-border bg-secondary/50 mb-2">
+                  <p className="text-sm font-semibold text-foreground">{m.label}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{m.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div>
+              <p className="text-[10px] font-mono font-bold tracking-[0.15em] text-muted-foreground mb-2">CULTURE</p>
+              {rightModules.map((m) => (
+                <div key={m.label} className="p-3 rounded-lg border border-border bg-secondary/50 mb-2">
+                  <p className="text-sm font-semibold text-foreground">{m.label}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">{m.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-3 p-2 rounded-lg border border-primary/10 bg-primary/5 text-center">
+            <p className="text-[10px] font-mono text-primary tracking-wider">SHARED: SOVEREIGN IDENTITY · REASONING LEDGER · AUDIT</p>
+          </div>
+        </div>
+
+        {/* Column 3: Outcomes */}
+        <div className="space-y-3 flex flex-col justify-center">
+          <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground text-center mb-2">OUTCOMES</p>
+          {outcomes.map((o) => (
+            <div key={o.label} className={`p-4 rounded-lg border ${o.borderColor} ${o.bgColor} flex items-center gap-3`}>
+              <o.icon className={`h-4 w-4 ${o.color}`} />
+              <span className={`text-xs font-medium ${o.color}`}>{o.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Main Product Page ──────────────────────────────────────────
 
 export default function Product() {
@@ -288,7 +403,7 @@ export default function Product() {
       <MarketingNav />
       <RequestAccessModal open={ctaOpen} onOpenChange={setCtaOpen} />
 
-      {/* ═══ SECTION 1: HERO ═══ */}
+      {/* ═══ HERO ═══ */}
       <section className="relative pt-32 pb-24 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "linear-gradient(hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)) 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full bg-primary/5 blur-[120px]" />
@@ -296,91 +411,110 @@ export default function Product() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              The governance layer your AI agents are{" "}
-              <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">missing</em>.
+              Control what your agents{" "}
+              <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">can do</em>.
+              <br />
+              Shape how they{" "}
+              <em className="not-italic bg-gradient-to-r from-info to-success bg-clip-text text-transparent">do it</em>.
             </h1>
           </FadeIn>
 
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Nzube is a centralized operating system for enterprise intent. It translates human governance into
-              machine-enforceable rules, evaluates every autonomous action before execution, and generates
-              compliance-grade audit trails — automatically.
+              Nzube is a Governance OS with two pillars: <strong className="text-foreground">Permissions</strong> to enforce what agents are allowed to do,
+              and <strong className="text-foreground">Culture</strong> to shape how they act when they're allowed. Both are evaluated before
+              any action touches your infrastructure.
             </p>
           </FadeIn>
 
-          {/* Mini badges */}
+          {/* Dual-pillar badges */}
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-3 mt-10">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/5">
+                <Shield className="h-3.5 w-3.5 text-primary" />
+                <span className="text-[10px] font-mono font-bold tracking-[0.15em] text-primary">PERMISSIONS</span>
+              </div>
               {[
-                { label: "POLICY MESH", icon: Shield, anchor: "policy-registry" },
-                { label: "AGENT GATEWAY", icon: Lock, anchor: "agent-gateway" },
-                { label: "SOVEREIGN IDENTITY", icon: Bot, anchor: "sovereign-identity" },
-                { label: "REASONING LEDGER", icon: FileText, anchor: "reasoning-ledger" },
-                { label: "TRUST SCORING", icon: TrendingUp, anchor: "trust-scoring" },
+                { label: "POLICY MESH", anchor: "policy-mesh" },
+                { label: "AGENT GATEWAY", anchor: "agent-gateway" },
+                { label: "TRUST SCORING", anchor: "trust-scoring" },
               ].map(b => (
-                <button
-                  key={b.label}
-                  onClick={() => scrollTo(b.anchor)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card/50 hover:border-primary/30 transition-colors group"
-                >
-                  <b.icon className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  <span className="text-[10px] font-mono font-bold tracking-[0.15em] text-muted-foreground group-hover:text-foreground transition-colors">{b.label}</span>
+                <button key={b.label} onClick={() => scrollTo(b.anchor)} className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-card/50 hover:border-primary/30 transition-colors">
+                  <span className="text-[10px] font-mono tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors">{b.label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 mt-3">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full border border-info/20 bg-info/5">
+                <BookOpen className="h-3.5 w-3.5 text-info" />
+                <span className="text-[10px] font-mono font-bold tracking-[0.15em] text-info">CULTURE</span>
+              </div>
+              {[
+                { label: "SKILL CERTIFICATION", anchor: "skill-certification" },
+                { label: "SCL COMPILER", anchor: "scl-compiler" },
+                { label: "SOCIAL GRAPH", anchor: "social-graph" },
+              ].map(b => (
+                <button key={b.label} onClick={() => scrollTo(b.anchor)} className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-border bg-card/50 hover:border-info/30 transition-colors">
+                  <span className="text-[10px] font-mono tracking-[0.1em] text-muted-foreground hover:text-foreground transition-colors">{b.label}</span>
                 </button>
               ))}
             </div>
           </FadeIn>
 
-          {/* CTAs */}
           <FadeIn delay={300}>
             <div className="flex flex-wrap justify-center gap-3 mt-10">
               <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request Access <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/docs")}>
-                Read the Docs <ChevronRight className="h-4 w-4" />
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/sandbox")}>
+                Try the Sandbox <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </FadeIn>
         </div>
       </section>
 
-      {/* ═══ SECTION 2: PLATFORM ARCHITECTURE ═══ */}
+      {/* ═══ ARCHITECTURE ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-6xl mx-auto px-6">
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">PLATFORM OVERVIEW</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              One layer between intent and infrastructure
+              Two pillars. One governance layer.
             </h2>
+            <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
+              Every autonomous action — whether from an AI agent, a human, or a CI/CD pipeline — is evaluated
+              against both permissions (can they?) and culture (should they, this way?).
+            </p>
           </FadeIn>
-
           <FadeIn delay={200}>
             <div className="mt-16">
               <ArchitectureDiagram />
             </div>
           </FadeIn>
-
-          <FadeIn delay={300}>
-            <p className="text-muted-foreground mt-12 max-w-2xl leading-relaxed">
-              Every infrastructure change — whether initiated by a human, an AI agent, or an automated pipeline
-              — passes through the same governance layer. No exceptions. No bypass.
-            </p>
-          </FadeIn>
         </div>
       </section>
 
-      {/* ═══ SECTION 3: CORE MODULES ═══ */}
+      {/* ═══ PILLAR 1: PERMISSIONS ═══ */}
       <section className="border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6 pt-24">
+          <PillarDivider label="PERMISSIONS — THE GUARDRAILS" icon={Shield} color="text-primary" />
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground mb-6">CORE MODULES</p>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Five systems working as one</h2>
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+                Control what agents are{" "}
+                <em className="not-italic text-primary">allowed to do</em>
+              </h2>
+              <p className="text-muted-foreground mt-4 leading-relaxed">
+                Hierarchical policies, environment scoping, budget controls, and dynamic trust scoring
+                ensure no agent exceeds its authorization — ever.
+              </p>
+            </div>
           </FadeIn>
         </div>
 
-        {/* Module 1: Policy Registry */}
-        <div id="policy-registry" className="py-24 border-t border-border/50 mt-16">
+        {/* Module: Policy Mesh */}
+        <div id="policy-mesh" className="py-24 border-t border-border/50 mt-16">
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn>
               <div className="space-y-6">
@@ -392,12 +526,11 @@ export default function Product() {
                 <p className="text-muted-foreground leading-relaxed">
                   Traditional policy-as-code tools force flat, duplicated rules across environments. Nzube's Policy Mesh
                   introduces hierarchical inheritance: global safety policies propagate to every child environment automatically.
-                  Compliance rules can be tightened locally but never loosened. Culture policies — like brand voice or team conventions
-                  — can be freely overridden by child environments. Write governance once, enforce it everywhere.
+                  Compliance rules can be tightened locally but never loosened. Culture policies can be freely overridden.
                 </p>
                 <div className="space-y-1 pt-2">
                   <FeatureBullet text="Parent → child environment inheritance with conflict resolution" />
-                  <FeatureBullet text="Safety: Global always wins · Compliance: Can tighten, never loosen · Culture: Local overrides" />
+                  <FeatureBullet text="Safety: Global always wins · Compliance: Tighten only · Culture: Local overrides" />
                   <FeatureBullet text="Natural language to structured rule via LLM" />
                   <FeatureBullet text="23+ pre-built Day-Zero governance packs" />
                 </div>
@@ -409,7 +542,7 @@ export default function Product() {
           </div>
         </div>
 
-        {/* Module 2: Agent Gateway (swapped) */}
+        {/* Module: Agent Gateway */}
         <div id="agent-gateway" className="py-24 border-t border-border/50">
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn className="order-2 lg:order-1">
@@ -447,113 +580,27 @@ export default function Product() {
                   <em className="not-italic text-info">Evaluated in under 2 seconds.</em>
                 </h3>
                 <p className="text-muted-foreground leading-relaxed">
-                  AI agents submit proposed infrastructure changes via a REST API. The Gateway authenticates the
-                  agent, validates authorization, evaluates the change against every applicable policy, classifies
-                  risk, and routes the decision — all before anything touches your infrastructure. Agents earn
-                  trust over time through a dynamic scoring system that tightens or relaxes oversight based on behavior.
+                  AI agents submit proposed changes via a REST API. The Gateway authenticates,
+                  validates authorization, evaluates against every applicable policy, classifies
+                  risk, and routes the decision — all before anything touches your infrastructure.
                 </p>
                 <div className="space-y-1 pt-2">
                   <FeatureBullet text="REST API with full auth and RBAC" />
-                  <FeatureBullet text="Dynamic trust scoring (0-100) per agent" />
+                  <FeatureBullet text="Environment-scoped authorization" />
+                  <FeatureBullet text="Budget guardrails with per-agent cost limits" />
                   <FeatureBullet text="Automatic risk escalation for new or restricted agents" />
-                  <FeatureBullet text="Real-time performance tracking per agent" />
                 </div>
               </div>
             </FadeIn>
           </div>
         </div>
 
-        {/* Module 3: Reasoning Ledger */}
-        <div id="reasoning-ledger" className="py-24 border-t border-border/50">
+        {/* Module: Trust Scoring */}
+        <div id="trust-scoring" className="py-24 border-t border-border/50">
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
             <FadeIn>
               <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success">03 — REASONING LEDGER</p>
-                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
-                  Tamper-evident audit chain with{" "}
-                  <em className="not-italic text-success">cryptographic proof.</em>
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  Every decision generates a Proof of Intent block — a SHA-256 hash of the full context window,
-                  linked to the previous block in a tamper-evident chain. PII is automatically detected and recorded
-                  in a redaction manifest for HIPAA/SOC2 compliance. Intent payloads are HMAC-signed by the submitting
-                  agent, creating mathematically verifiable proof of origin. Exportable as JSON for your SIEM, formatted
-                  as PDF for your auditor.
-                </p>
-                <div className="space-y-1 pt-2">
-                  <FeatureBullet text="Tamper-evident block chain with SHA-256 hashing" />
-                  <FeatureBullet text="Automatic PII detection and redaction manifest" />
-                  <FeatureBullet text="HMAC-signed intent payloads per agent" />
-                  <FeatureBullet text="One-click SOC2 and ISO 27001 report generation" />
-                </div>
-              </div>
-            </FadeIn>
-            <FadeIn delay={200}>
-              <ReasoningTraceVisual />
-            </FadeIn>
-          </div>
-        </div>
-
-        {/* Module 4: Sovereign Identity */}
-        <div id="sovereign-identity" className="py-24 border-t border-border/50">
-          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-            <FadeIn className="order-2 lg:order-1">
-              <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
-                <p className="text-xs font-mono text-muted-foreground">AGENT SOVEREIGN PASSPORT</p>
-                <div className="p-4 rounded-lg bg-secondary border border-border space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Lock className="h-3.5 w-3.5 text-success" />
-                    <code className="text-xs font-mono text-foreground">did:nzube:agent:infra-prod-01</code>
-                  </div>
-                  <div className="flex gap-1 flex-wrap mt-2">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">SOC2-Type-II</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">ISO-27001</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Trust: 87</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-primary font-mono">
-                  <ArrowRight className="h-3 w-3" /> Verifiable Credential Issued
-                </div>
-                <div className="p-4 rounded-lg bg-secondary border border-border">
-                  <p className="text-xs font-mono text-muted-foreground">Marketing → Sales loan</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">Trust score and compliance certs shared.</p>
-                  <p className="text-[10px] text-muted-foreground">Private training weights: <span className="text-destructive font-bold">NEVER EXPOSED</span></p>
-                </div>
-              </div>
-            </FadeIn>
-            <FadeIn delay={200} className="order-1 lg:order-2">
-              <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">04 — SOVEREIGN IDENTITY</p>
-                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
-                  Every agent carries a{" "}
-                  <em className="not-italic text-primary">cryptographic passport.</em>
-                </h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  Moving from ephemeral agents to persistent, sovereign entities. Each agent gets a W3C-compliant
-                  Decentralized Identifier (DID) document — a portable identity that carries trust score, compliance
-                  certifications, and policy lineage across organizational boundaries. Loan agents between teams
-                  using Verifiable Credentials that expose governance metadata without revealing private configuration.
-                </p>
-                <div className="space-y-1 pt-2">
-                  <FeatureBullet text="W3C DID-compliant agent identity documents" />
-                  <FeatureBullet text="Verifiable Credentials for cross-environment agent loans" />
-                  <FeatureBullet text="Compliance certs and trust score travel with the agent" />
-                  <FeatureBullet text="Zero-knowledge: training weights never exposed" />
-                </div>
-              </div>
-            </FadeIn>
-          </div>
-        </div>
-
-        {/* Module 5: Trust Scoring (swapped) */}
-        <div id="trust-scoring" className="py-24 border-t border-border/50">
-          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
-            <FadeIn className="order-2 lg:order-1">
-              <AgentScorecard />
-            </FadeIn>
-            <FadeIn delay={200} className="order-1 lg:order-2">
-              <div className="space-y-6">
-                <p className="text-xs font-mono font-bold tracking-[0.15em] text-warning">05 — TRUST SCORING</p>
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-warning">03 — TRUST SCORING</p>
                 <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
                   Agents earn autonomy.{" "}
                   <em className="not-italic text-warning">They don't just get it.</em>
@@ -561,14 +608,123 @@ export default function Product() {
                 <p className="text-muted-foreground leading-relaxed">
                   Every agent starts with a trust score of 50. Clean compliance history increases the score,
                   policy violations decrease it. High-trust agents get wider auto-approval authority. Low-trust
-                  agents get restricted and require human review for everything. The system adapts automatically
-                  — no manual configuration required.
+                  agents require human review for everything. The system adapts automatically.
                 </p>
                 <div className="space-y-1 pt-2">
                   <FeatureBullet text="Dynamic 0-100 trust scoring per agent" />
-                  <FeatureBullet text="Automatic trust level adjustment" />
+                  <FeatureBullet text="Automatic trust level adjustment (new → trusted → restricted)" />
                   <FeatureBullet text="Behavioral trend detection and alerting" />
                   <FeatureBullet text="Manual override with full audit trail" />
+                </div>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <AgentScorecard />
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ PILLAR 2: CULTURE ═══ */}
+      <section className="border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6 pt-24">
+          <PillarDivider label="CULTURE — THE PLAYBOOK" icon={BookOpen} color="text-info" />
+          <FadeIn>
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+                Shape how agents{" "}
+                <em className="not-italic text-info">act when they're allowed</em>
+              </h2>
+              <p className="text-muted-foreground mt-4 leading-relaxed">
+                Permission alone isn't enough. When an agent <em>can</em> act, it should act the way your team would —
+                following your brand voice, your methodology, your "ways of working."
+              </p>
+            </div>
+          </FadeIn>
+        </div>
+
+        {/* Module: Skill Certification */}
+        <div id="skill-certification" className="py-24 border-t border-border/50 mt-16">
+          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <FadeIn className="order-2 lg:order-1">
+              <SkillTierVisual />
+            </FadeIn>
+            <FadeIn delay={200} className="order-1 lg:order-2">
+              <div className="space-y-6">
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-info">04 — SKILL CERTIFICATION</p>
+                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+                  Three tiers of{" "}
+                  <em className="not-italic text-info">permissioned behavior.</em>
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Skills are the unit of cultural governance. Org-level skills (brand voice, legal compliance)
+                  are auto-injected and immutable. Team-level skills encode department methodology. Personal skills
+                  give individuals sovereign control. Every agent must be <em>certified</em> before executing any skill.
+                </p>
+                <div className="space-y-1 pt-2">
+                  <FeatureBullet text="Tier 1: Org DNA — universal, immutable, auto-injected" />
+                  <FeatureBullet text="Tier 2: Team Playbook — department-scoped with RBAC" />
+                  <FeatureBullet text="Tier 3: Personal Edge — individual sovereign sandbox" />
+                  <FeatureBullet text="Certification registry validates agent × skill authorization" />
+                </div>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+
+        {/* Module: SCL Compiler */}
+        <div id="scl-compiler" className="py-24 border-t border-border/50">
+          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <FadeIn>
+              <div className="space-y-6">
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-success">05 — SOFT-CONSTRAINT LANGUAGE</p>
+                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+                  Your "ways of working",{" "}
+                  <em className="not-italic text-success">machine-enforceable.</em>
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  Every team has unwritten rules. "We don't push on Fridays." "Junior devs need sign-off on
+                  production changes." SCL turns these cultural norms into soft constraints that are dynamically
+                  compiled, scoped to the right teams, and enforced at the governance layer.
+                </p>
+                <div className="space-y-1 pt-2">
+                  <FeatureBullet text="Natural language → structured constraint compilation" />
+                  <FeatureBullet text="Temporal, seniority, cost, and environment-aware" />
+                  <FeatureBullet text="Soft enforcement: warn-and-override vs. hard block" />
+                  <FeatureBullet text="Scoped by department, team, or individual" />
+                </div>
+              </div>
+            </FadeIn>
+            <FadeIn delay={200}>
+              <SCLVisual />
+            </FadeIn>
+          </div>
+        </div>
+
+        {/* Module: Social Graph */}
+        <div id="social-graph" className="py-24 border-t border-border/50">
+          <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <FadeIn className="order-2 lg:order-1">
+              <SeniorityRoutingVisual />
+            </FadeIn>
+            <FadeIn delay={200} className="order-1 lg:order-2">
+              <div className="space-y-6">
+                <p className="text-xs font-mono font-bold tracking-[0.15em] text-primary">06 — SOCIAL GRAPH</p>
+                <h3 className="text-2xl sm:text-3xl font-bold leading-tight">
+                  Context-aware governance that{" "}
+                  <em className="not-italic text-primary">knows who's asking.</em>
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  The same action can have different governance paths depending on who requested it.
+                  Nzube's Social Graph maps your organizational hierarchy — seniority, departments,
+                  reporting lines — and uses it to adapt approval chains, escalation paths, and
+                  constraint enforcement dynamically.
+                </p>
+                <div className="space-y-1 pt-2">
+                  <FeatureBullet text="Seniority-aware approval routing" />
+                  <FeatureBullet text="Department-scoped constraint enforcement" />
+                  <FeatureBullet text="Reporting-line escalation paths" />
+                  <FeatureBullet text="Adapts governance without rewriting policies" />
                 </div>
               </div>
             </FadeIn>
@@ -576,7 +732,81 @@ export default function Product() {
         </div>
       </section>
 
-      {/* ═══ SECTION 4: INTEGRATIONS ═══ */}
+      {/* ═══ SHARED FOUNDATION ═══ */}
+      <section className="border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-6 pt-24">
+          <PillarDivider label="SHARED FOUNDATION" icon={Layers} color="text-foreground" />
+          <FadeIn>
+            <div className="text-center max-w-2xl mx-auto mb-16">
+              <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+                The infrastructure both pillars{" "}
+                <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">share</em>
+              </h2>
+              <p className="text-muted-foreground mt-4 leading-relaxed">
+                Sovereign Identity, Reasoning Ledger, and immutable audit trails power both Permissions
+                and Culture — creating a single source of truth for every governance decision.
+              </p>
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={100}>
+            <div className="grid md:grid-cols-3 gap-6 pb-24">
+              {/* Sovereign Identity */}
+              <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <Bot className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Sovereign Identity</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Every agent carries a W3C DID-compliant cryptographic passport. Trust scores, compliance certs,
+                  and skill certifications travel with the agent across environments.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">W3C DID</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">Verifiable Credentials</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Zero-Knowledge</span>
+                </div>
+              </div>
+
+              {/* Reasoning Ledger */}
+              <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+                <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
+                  <FileText className="h-5 w-5 text-success" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Reasoning Ledger</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Every decision generates a tamper-evident Proof of Intent block — SHA-256 hashed,
+                  HMAC-signed, with automatic PII redaction. Your auditor's dream.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">SHA-256</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">PII Redaction</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">HMAC-Signed</span>
+                </div>
+              </div>
+
+              {/* Audit & Compliance */}
+              <div className="rounded-xl border border-border bg-card/50 p-6 space-y-4">
+                <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center">
+                  <Shield className="h-5 w-5 text-warning" />
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Audit & Compliance</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  One-click SOC2 and ISO 27001 report generation. Immutable append-only logs.
+                  Export as JSON for your SIEM or PDF for your auditor.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">SOC2 Type II</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-info/10 text-info border border-info/20">ISO 27001</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">Immutable</span>
+                </div>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══ INTEGRATIONS ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -585,7 +815,6 @@ export default function Product() {
               Plugs into the stack you already run
             </h2>
           </FadeIn>
-
           <FadeIn delay={200}>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-16">
               <IntegrationCard name="Terraform" desc="Evaluate Terraform plans before apply" letter="T" brandColor="#7B42BC" />
@@ -598,7 +827,6 @@ export default function Product() {
               <IntegrationCard name="Splunk" desc="SIEM integration for audit events" letter="S" brandColor="#65A637" />
             </div>
           </FadeIn>
-
           <FadeIn delay={300}>
             <p className="text-muted-foreground mt-8">
               Don't see your stack? Nzube exposes a REST API and outbound webhooks. Integrate with anything.{" "}
@@ -608,7 +836,7 @@ export default function Product() {
         </div>
       </section>
 
-      {/* ═══ SECTION 5: SECURITY & COMPLIANCE ═══ */}
+      {/* ═══ SECURITY & COMPLIANCE ═══ */}
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
@@ -650,7 +878,7 @@ export default function Product() {
         </div>
       </section>
 
-      {/* ═══ SECTION 6: CTA ═══ */}
+      {/* ═══ CTA ═══ */}
       <section className="py-24 border-t border-border/50 relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-primary/5 blur-[100px]" />
         <div className="relative max-w-3xl mx-auto px-6 text-center">
@@ -670,8 +898,8 @@ export default function Product() {
               <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request Access <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
-                Talk to Engineering <ChevronRight className="h-4 w-4" />
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/sandbox")}>
+                Try the Sandbox <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </FadeIn>

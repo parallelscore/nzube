@@ -268,13 +268,13 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE SOLUTION</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">TWO PILLARS</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              One governance layer.<br />Every agent. Every action.
+              Permissions + Culture.<br />One governance OS.
             </h2>
             <p className="text-muted-foreground mt-4 max-w-xl">
-              Nzube sits between your AI agents and your infrastructure.
-              Nothing executes without being evaluated, traced, and governed.
+              Nzube sits between your AI agents and your operations.
+              The Guardrails control access. The Playbook shapes behavior. Together, they close the Alignment Gap.
             </p>
           </FadeIn>
 

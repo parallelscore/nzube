@@ -57,14 +57,14 @@ export default function Skills() {
 
   const createSkill = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("skills").insert({
+      const { error } = await supabase.from("skills").insert([{
         name: form.name,
         description: form.description,
-        tier: form.tier,
+        tier: form.tier as any,
         category: form.category,
-        status: form.status,
+        status: form.status as any,
         created_by: user?.id,
-      });
+      }]);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -247,17 +247,17 @@ export default function Landing() {
             </p>
           </FadeIn>
 
-          <div className="grid sm:grid-cols-3 gap-6 mt-16">
+          <div className="grid sm:grid-cols-2 gap-6 mt-16">
             {[
-              { num: "73%", label: "of enterprises have autonomous agents they can't fully audit", icon: "🔓" },
-              { num: "2.4x", label: "increase in shadow AI incidents in the last 12 months", icon: "📈" },
-              { num: "$4.1M", label: "average cost of a compliance failure triggered by automation", icon: "💰" },
+              { num: "Permissions Gap", label: "Agents provision resources, modify configs, and spend budgets without proper authorization checks", icon: "🔓", sub: "73% of enterprises can't fully audit their autonomous agents" },
+              { num: "Culture Gap", label: "Agents execute correctly but ignore brand voice, team methodology, seniority protocols, and unwritten rules", icon: "🎭", sub: "The Alignment Gap — where efficiency meets cultural blindness" },
             ].map((item, i) => (
               <FadeIn key={i} delay={300 + i * 100}>
                 <div className="p-6 rounded-xl border border-border bg-card/50 hover:border-primary/30 transition-colors">
                   <span className="text-2xl mb-3 block">{item.icon}</span>
-                  <p className="text-3xl font-bold text-foreground">{item.num}</p>
+                  <p className="text-xl font-bold text-foreground">{item.num}</p>
                   <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.label}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-3 italic">{item.sub}</p>
                 </div>
               </FadeIn>
             ))}

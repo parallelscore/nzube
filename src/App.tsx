@@ -38,6 +38,9 @@ import ShadowDigest from "./pages/ShadowDigest";
 import Recipes from "./pages/Recipes";
 import Waitlist from "./pages/Waitlist";
 import Sandbox from "./pages/Sandbox";
+import Skills from "./pages/Skills";
+import SCLCompiler from "./pages/SCLCompiler";
+import SocialGraph from "./pages/SocialGraph";
 
 const queryClient = new QueryClient();
 

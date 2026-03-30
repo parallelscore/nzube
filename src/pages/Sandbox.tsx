@@ -6,8 +6,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
-import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shield, Zap, Eye, ArrowRight } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, Play, RotateCcw, ChevronRight, Shield, Zap, Eye, ArrowRight, UserCheck, Server } from "lucide-react";
 import { evaluatePolicy, classifyRisk, recommendRouting, type EvaluationResult } from "@/lib/policy-evaluator";
+import { AgentTrustDemo } from "@/components/sandbox/AgentTrustDemo";
+import { EnvironmentEscalationDemo } from "@/components/sandbox/EnvironmentEscalationDemo";
 
 // ── Demo policies (no auth required) ──
 const DEMO_POLICIES = [
@@ -322,12 +324,16 @@ export default function Sandbox() {
 
         {/* Tabs */}
         <Tabs defaultValue="guided" className="space-y-6">
-          <TabsList className="bg-secondary">
+          <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1">
             <TabsTrigger value="guided" className="gap-1.5"><Eye className="h-3.5 w-3.5" /> Guided Walkthrough</TabsTrigger>
             <TabsTrigger value="freeform" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Free-Form Sandbox</TabsTrigger>
+            <TabsTrigger value="trust" className="gap-1.5"><UserCheck className="h-3.5 w-3.5" /> Agent Trust</TabsTrigger>
+            <TabsTrigger value="environments" className="gap-1.5"><Server className="h-3.5 w-3.5" /> Environment Escalation</TabsTrigger>
           </TabsList>
           <TabsContent value="guided"><GuidedMode /></TabsContent>
           <TabsContent value="freeform"><FreeformMode /></TabsContent>
+          <TabsContent value="trust"><AgentTrustDemo /></TabsContent>
+          <TabsContent value="environments"><EnvironmentEscalationDemo /></TabsContent>
         </Tabs>
 
         {/* CTA */}

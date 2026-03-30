@@ -230,20 +230,19 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE PROBLEM</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE ALIGNMENT GAP</p>
           </FadeIn>
           <FadeIn delay={100}>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Your AI agents are getting{" "}
-              <span className="italic text-primary">extraordinarily efficient</span>{" "}
-              at doing the wrong things.
+              Two failure modes.{" "}
+              <span className="italic text-primary">One governance OS.</span>
             </h2>
           </FadeIn>
           <FadeIn delay={200}>
             <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
-              Models are getting smarter every quarter. But smarter doesn't mean aligned.
-              Without a governance layer, autonomous agents optimize for speed while
-              quietly eroding your security, compliance, and strategic intent.
+              Agents fail in two ways: they do things they shouldn't (unauthorized actions),
+              or they do things wrong (culturally misaligned). Most tools address one side.
+              Nzube addresses both.
             </p>
           </FadeIn>
 

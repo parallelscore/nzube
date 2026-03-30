@@ -228,13 +228,14 @@ export default function Landing() {
           </FadeIn>
           <FadeIn delay={100}>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Your agents are fast. But are they{" "}
-              <span className="italic text-primary">governed</span>?
+              The{" "}
+              <span className="italic text-primary">accountability gap</span>{" "}
+              is growing.
             </h2>
           </FadeIn>
           <FadeIn delay={200}>
             <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
-              Agents fail in two ways. Most governance tools only address one.
+              Humans and agents are making decisions side by side. But only one side has guardrails, audit trails, and cultural norms.
             </p>
           </FadeIn>
 
@@ -245,18 +246,18 @@ export default function Landing() {
                 iconColor: "text-primary",
                 bgColor: "bg-primary/5",
                 borderColor: "border-primary/20",
-                title: "The Permissions Gap",
-                desc: "Agents provision resources, modify configs, and burn through budgets without proper authorization. You can't audit what you can't see.",
-                stat: "73% of enterprises can't fully audit autonomous agent actions",
+                title: "No shared rules",
+                desc: "Humans follow policies, norms, and escalation paths. Agents don't. The result is two workforces operating under different standards.",
+                stat: "Same org. Different rules. No accountability.",
               },
               {
                 icon: BookOpen,
                 iconColor: "text-info",
                 bgColor: "bg-info/5",
                 borderColor: "border-info/20",
-                title: "The Culture Gap",
-                desc: "Agents execute correctly but ignore brand voice, team methodology, seniority protocols, and the unwritten rules that make your company yours.",
-                stat: "The Alignment Gap — where speed meets cultural blindness",
+                title: "No shared visibility",
+                desc: "When agents act, there's no audit trail, no reasoning trace, no proof of intent. Stakeholders, auditors, and regulators can't see what happened or why.",
+                stat: "If you can't trace it, you can't trust it.",
               },
             ].map((item, i) => (
               <FadeIn key={i} delay={300 + i * 100}>

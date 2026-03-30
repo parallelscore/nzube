@@ -331,15 +331,24 @@ export default function Sandbox() {
 
         {/* Tabs */}
         <Tabs defaultValue="guided" className="space-y-6">
-          <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1">
-            <TabsTrigger value="guided" className="gap-1.5"><Eye className="h-3.5 w-3.5" /> Guided Tour</TabsTrigger>
-            <TabsTrigger value="freeform" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Free-Form</TabsTrigger>
-            <TabsTrigger value="trust" className="gap-1.5"><UserCheck className="h-3.5 w-3.5" /> Agent Trust</TabsTrigger>
-            <TabsTrigger value="environments" className="gap-1.5"><Server className="h-3.5 w-3.5" /> Env Escalation</TabsTrigger>
-            <TabsTrigger value="cost" className="gap-1.5"><DollarSign className="h-3.5 w-3.5" /> Cost Guardrails</TabsTrigger>
-            <TabsTrigger value="conflicts" className="gap-1.5"><GitBranch className="h-3.5 w-3.5" /> Policy Inheritance</TabsTrigger>
-            <TabsTrigger value="approvals" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Approval Chain</TabsTrigger>
-          </TabsList>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">Permissions — The Guardrails</p>
+            <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1 mb-2">
+              <TabsTrigger value="guided" className="gap-1.5"><Eye className="h-3.5 w-3.5" /> Guided Tour</TabsTrigger>
+              <TabsTrigger value="freeform" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Free-Form</TabsTrigger>
+              <TabsTrigger value="trust" className="gap-1.5"><UserCheck className="h-3.5 w-3.5" /> Agent Trust</TabsTrigger>
+              <TabsTrigger value="environments" className="gap-1.5"><Server className="h-3.5 w-3.5" /> Env Escalation</TabsTrigger>
+              <TabsTrigger value="cost" className="gap-1.5"><DollarSign className="h-3.5 w-3.5" /> Cost Guardrails</TabsTrigger>
+              <TabsTrigger value="conflicts" className="gap-1.5"><GitBranch className="h-3.5 w-3.5" /> Policy Inheritance</TabsTrigger>
+              <TabsTrigger value="approvals" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Approval Chain</TabsTrigger>
+            </TabsList>
+            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">Culture — The Playbook</p>
+            <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1">
+              <TabsTrigger value="skills" className="gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Skill Certification</TabsTrigger>
+              <TabsTrigger value="cultural" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Cultural Translation</TabsTrigger>
+              <TabsTrigger value="scl" className="gap-1.5"><Brain className="h-3.5 w-3.5" /> SCL Compiler</TabsTrigger>
+            </TabsList>
+          </div>
           <TabsContent value="guided"><GuidedMode /></TabsContent>
           <TabsContent value="freeform"><FreeformMode /></TabsContent>
           <TabsContent value="trust"><AgentTrustDemo /></TabsContent>
@@ -347,6 +356,9 @@ export default function Sandbox() {
           <TabsContent value="cost"><CostGuardrailDemo /></TabsContent>
           <TabsContent value="conflicts"><PolicyConflictDemo /></TabsContent>
           <TabsContent value="approvals"><ApprovalChainDemo /></TabsContent>
+          <TabsContent value="skills"><SkillCertificationDemo /></TabsContent>
+          <TabsContent value="cultural"><CulturalTranslationDemo /></TabsContent>
+          <TabsContent value="scl"><SCLCompilerDemo /></TabsContent>
         </Tabs>
 
         {/* CTA */}

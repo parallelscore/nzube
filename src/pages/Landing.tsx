@@ -143,19 +143,19 @@ export default function Landing() {
 
   const features = [
     {
-      tag: "POLICY MESH",
-      title: "Hierarchical governance that inherits and adapts",
-      desc: "Define global security policies that propagate to every environment. Child environments inherit safety rules automatically, tighten compliance locally, and override culture policies as needed — no duplication, no gaps.",
+      tag: "PERMISSIONS",
+      title: "Control what your agents can do",
+      desc: "Policy Mesh, environment scoping, budget guardrails, and approval chains ensure agents never exceed their authority. Every action is evaluated against hierarchical rules before it executes — unauthorized actions are blocked instantly.",
     },
     {
-      tag: "SOVEREIGN IDENTITY",
-      title: "Every agent carries a cryptographic passport",
-      desc: "Each AI agent gets a W3C-compliant Decentralized Identifier (DID) with verifiable trust scores, compliance certifications, and policy lineage. Loan agents across teams without exposing private configuration.",
+      tag: "CULTURE",
+      title: "Shape how they do it",
+      desc: "Skill certification, soft-constraint language (SCL), and social graph context ensure agents act the way your team would. Brand voice, methodology, seniority-aware routing — your unwritten rules, enforced at machine speed.",
     },
     {
-      tag: "PROOF OF INTENT",
-      title: "Tamper-evident audit chain for every decision",
-      desc: "Every governance decision generates a cryptographically chained block — context window hash, PII redaction manifest, and a link to the previous block. Immutable. HIPAA-ready. SOC2-compliant by design.",
+      tag: "FOUNDATION",
+      title: "Tamper-evident audit for every decision",
+      desc: "Sovereign identity, reasoning ledger, and cryptographic proof-of-intent ensure every governance decision is traceable, immutable, and compliance-ready. SOC2, HIPAA, ISO 27001 — evidence generated automatically.",
     },
   ];
 

@@ -73,11 +73,11 @@ export default function SCLCompiler() {
   const saveRule = useMutation({
     mutationFn: async () => {
       if (!compiled) return;
-      const { error } = await supabase.from("scl_rules").insert({
+      const { error } = await supabase.from("scl_rules").insert([{
         natural_language: input,
-        compiled_constraint: compiled,
+        compiled_constraint: compiled as any,
         created_by: user?.id,
-      });
+      }]);
       if (error) throw error;
     },
     onSuccess: () => {

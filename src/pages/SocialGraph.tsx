@@ -45,13 +45,13 @@ export default function SocialGraph() {
 
   const createMember = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("social_graph_context").insert({
+      const { error } = await supabase.from("social_graph_context").insert([{
         display_name: form.display_name,
         title: form.title,
         department: form.department,
-        seniority_level: form.seniority_level,
+        seniority_level: form.seniority_level as any,
         user_id: user?.id || crypto.randomUUID(),
-      });
+      }]);
       if (error) throw error;
     },
     onSuccess: () => {

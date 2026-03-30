@@ -180,18 +180,18 @@ export default function Landing() {
 
             <FadeIn delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-                Your AI agents{" "}
+                Control what agents can do.{" "}
                 <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                  answer to you
+                  Shape how they do it.
                 </span>
-                .
               </h1>
             </FadeIn>
 
             <FadeIn delay={200}>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                Nzube is the governance layer for autonomous infrastructure.
-                Define what should happen. Every agent action is evaluated, traced, and controlled
+                Nzube is the governance OS for autonomous agents.
+                Two pillars — Permissions and Culture — ensure every agent action is
+                authorized, culturally aligned, and fully traceable
                 — <span className="text-foreground font-medium">before it executes</span>.
               </p>
             </FadeIn>

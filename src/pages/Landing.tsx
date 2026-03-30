@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
-import { Shield, ArrowRight, CheckCircle, XCircle, AlertTriangle, ChevronRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Shield, ArrowRight, CheckCircle, XCircle, AlertTriangle, ChevronRight, BookOpen, Lock, Sparkles, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
@@ -66,15 +67,16 @@ function TraceVisualization() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => setStep(s => (s + 1) % 4), 2200);
+    const timer = setInterval(() => setStep(s => (s + 1) % 5), 2000);
     return () => clearInterval(timer);
   }, []);
 
   const steps = [
-    { label: "INTENT", desc: "Deploy SOC2-compliant database", color: "hsl(var(--primary))" },
-    { label: "EVALUATE", desc: "14 policies checked in 1.2s", color: "hsl(var(--info))" },
-    { label: "DECIDE", desc: "1 violation blocked, 13 passed", color: "hsl(var(--destructive))" },
-    { label: "TRACE", desc: "Full reasoning artifact generated", color: "hsl(var(--success))" },
+    { label: "INTENT", desc: "Deploy SOC2-compliant database to prod", color: "hsl(var(--primary))" },
+    { label: "PERMISSIONS", desc: "14 policies evaluated — 13 pass, 1 blocked", color: "hsl(var(--destructive))" },
+    { label: "CULTURE", desc: "Brand voice ✓ · No-Friday-deploy ✓ · Seniority OK", color: "hsl(var(--info))" },
+    { label: "DECISION", desc: "Escalated — requires senior engineer override", color: "hsl(var(--warning))" },
+    { label: "TRACE", desc: "Proof of Intent block generated — SHA-256 signed", color: "hsl(var(--success))" },
   ];
 
   return (
@@ -100,40 +102,10 @@ function TraceVisualization() {
   );
 }
 
-// ── Policy Eval Card ──────────────────────────────────────────
-
-function PolicyEvalCard({ name, result, delay }: { name: string; result: "pass" | "fail" | "warning"; delay: number }) {
-  const [visible, setVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
-      { threshold: 0.3 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  const Icon = result === "pass" ? CheckCircle : result === "fail" ? XCircle : AlertTriangle;
-  const colorClass = result === "pass" ? "text-success" : result === "fail" ? "text-destructive" : "text-warning";
-
-  return (
-    <div
-      ref={ref}
-      className={`flex items-center gap-3 p-3 rounded-lg bg-card border border-border transition-all duration-500 ${visible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      <Icon className={`h-4 w-4 shrink-0 ${colorClass}`} />
-      <span className="text-sm text-foreground flex-1 truncate">{name}</span>
-      <span className={`text-xs font-mono font-medium ${colorClass}`}>{result}</span>
-    </div>
-  );
-}
-
 // ── Main Landing Page ──────────────────────────────────────────
 
 export default function Landing() {
+  const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState(0);
   const [ctaOpen, setCtaOpen] = useState(false);
 
@@ -144,18 +116,24 @@ export default function Landing() {
   const features = [
     {
       tag: "PERMISSIONS",
-      title: "Control what your agents can do",
-      desc: "Policy Mesh, environment scoping, budget guardrails, and approval chains ensure agents never exceed their authority. Every action is evaluated against hierarchical rules before it executes — unauthorized actions are blocked instantly.",
+      icon: Shield,
+      tagColor: "text-primary",
+      title: "Lock down what agents can touch",
+      desc: "Policy Mesh enforces hierarchical rules across every environment. Budget guardrails cap spend per agent. Approval chains route high-risk changes to the right humans. Trust scoring adapts oversight dynamically based on agent behavior.",
     },
     {
       tag: "CULTURE",
-      title: "Shape how they do it",
-      desc: "Skill certification, soft-constraint language (SCL), and social graph context ensure agents act the way your team would. Brand voice, methodology, seniority-aware routing — your unwritten rules, enforced at machine speed.",
+      icon: BookOpen,
+      tagColor: "text-info",
+      title: "Encode your team's DNA into every action",
+      desc: "Skill Certification gates agent capabilities across three tiers: Org DNA (brand voice, legal), Team Playbook (department methodology), and Personal Edge (individual workflows). SCL compiles your unwritten rules into machine-enforceable constraints. Social Graph makes governance seniority-aware.",
     },
     {
       tag: "FOUNDATION",
-      title: "Tamper-evident audit for every decision",
-      desc: "Sovereign identity, reasoning ledger, and cryptographic proof-of-intent ensure every governance decision is traceable, immutable, and compliance-ready. SOC2, HIPAA, ISO 27001 — evidence generated automatically.",
+      icon: Lock,
+      tagColor: "text-success",
+      title: "Every decision is tamper-evident and auditable",
+      desc: "Sovereign Identity gives each agent a W3C DID-compliant cryptographic passport. The Reasoning Ledger generates SHA-256 hashed Proof of Intent blocks with automatic PII redaction. One-click SOC2 and ISO 27001 report generation.",
     },
   ];
 
@@ -180,9 +158,9 @@ export default function Landing() {
 
             <FadeIn delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-                Control what agents can do.{" "}
+                Ship 50 autonomous agents.{" "}
                 <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                  Shape how they do it.
+                  Sleep at night.
                 </span>
               </h1>
             </FadeIn>
@@ -196,13 +174,29 @@ export default function Landing() {
               </p>
             </FadeIn>
 
+            <FadeIn delay={250}>
+              <div className="flex flex-wrap gap-4 items-center">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/20 bg-primary/5">
+                  <Shield className="h-3 w-3 text-primary" />
+                  <span className="text-[10px] font-mono font-bold tracking-wider text-primary">PERMISSIONS</span>
+                </div>
+                <span className="text-muted-foreground text-xs">+</span>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-info/20 bg-info/5">
+                  <BookOpen className="h-3 w-3 text-info" />
+                  <span className="text-[10px] font-mono font-bold tracking-wider text-info">CULTURE</span>
+                </div>
+                <span className="text-muted-foreground text-xs">=</span>
+                <span className="text-xs font-medium text-foreground">Complete Governance</span>
+              </div>
+            </FadeIn>
+
             <FadeIn delay={300}>
               <div className="flex flex-wrap gap-3">
                 <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                   Request Early Access <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
-                  Watch the Demo <ChevronRight className="h-4 w-4" />
+                <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/sandbox")}>
+                  Try the Sandbox <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </FadeIn>
@@ -230,33 +224,47 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE ALIGNMENT GAP</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE PROBLEM</p>
           </FadeIn>
           <FadeIn delay={100}>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Two failure modes.{" "}
-              <span className="italic text-primary">One governance OS.</span>
+              Your agents are fast. But are they{" "}
+              <span className="italic text-primary">governed</span>?
             </h2>
           </FadeIn>
           <FadeIn delay={200}>
             <p className="text-muted-foreground mt-6 max-w-2xl leading-relaxed">
-              Agents fail in two ways: they do things they shouldn't (unauthorized actions),
-              or they do things wrong (culturally misaligned). Most tools address one side.
-              Nzube addresses both.
+              Agents fail in two ways. Most governance tools only address one.
             </p>
           </FadeIn>
 
           <div className="grid sm:grid-cols-2 gap-6 mt-16">
             {[
-              { num: "Permissions Gap", label: "Agents provision resources, modify configs, and spend budgets without proper authorization checks", icon: "🔓", sub: "73% of enterprises can't fully audit their autonomous agents" },
-              { num: "Culture Gap", label: "Agents execute correctly but ignore brand voice, team methodology, seniority protocols, and unwritten rules", icon: "🎭", sub: "The Alignment Gap — where efficiency meets cultural blindness" },
+              {
+                icon: Shield,
+                iconColor: "text-primary",
+                bgColor: "bg-primary/5",
+                borderColor: "border-primary/20",
+                title: "The Permissions Gap",
+                desc: "Agents provision resources, modify configs, and burn through budgets without proper authorization. You can't audit what you can't see.",
+                stat: "73% of enterprises can't fully audit autonomous agent actions",
+              },
+              {
+                icon: BookOpen,
+                iconColor: "text-info",
+                bgColor: "bg-info/5",
+                borderColor: "border-info/20",
+                title: "The Culture Gap",
+                desc: "Agents execute correctly but ignore brand voice, team methodology, seniority protocols, and the unwritten rules that make your company yours.",
+                stat: "The Alignment Gap — where speed meets cultural blindness",
+              },
             ].map((item, i) => (
               <FadeIn key={i} delay={300 + i * 100}>
-                <div className="p-6 rounded-xl border border-border bg-card/50 hover:border-primary/30 transition-colors">
-                  <span className="text-2xl mb-3 block">{item.icon}</span>
-                  <p className="text-xl font-bold text-foreground">{item.num}</p>
-                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.label}</p>
-                  <p className="text-xs text-muted-foreground/70 mt-3 italic">{item.sub}</p>
+                <div className={`p-6 rounded-xl border ${item.borderColor} ${item.bgColor} hover:shadow-md transition-all`}>
+                  <item.icon className={`h-6 w-6 ${item.iconColor} mb-4`} />
+                  <p className="text-xl font-bold text-foreground">{item.title}</p>
+                  <p className="text-sm text-muted-foreground mt-3 leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-4 italic border-t border-border pt-3">{item.stat}</p>
                 </div>
               </FadeIn>
             ))}
@@ -268,13 +276,14 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">TWO PILLARS</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">THE SOLUTION</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              Permissions + Culture.<br />One governance OS.
+              One governance layer.{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">Two superpowers.</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-xl">
-              Nzube sits between your AI agents and your operations.
-              The Guardrails control access. The Playbook shapes behavior. Together, they close the Alignment Gap.
+              Nzube sits between your agents and your operations. Permissions control access.
+              Culture shapes behavior. Every decision generates tamper-evident proof.
             </p>
           </FadeIn>
 
@@ -290,7 +299,10 @@ export default function Landing() {
                       : "border-transparent hover:bg-accent/50"
                   }`}
                 >
-                  <p className={`text-xs font-mono font-bold tracking-wider ${activeFeature === i ? "text-primary" : "text-muted-foreground"}`}>{f.tag}</p>
+                  <div className="flex items-center gap-2">
+                    <f.icon className={`h-3.5 w-3.5 ${activeFeature === i ? f.tagColor : "text-muted-foreground"}`} />
+                    <p className={`text-xs font-mono font-bold tracking-wider ${activeFeature === i ? f.tagColor : "text-muted-foreground"}`}>{f.tag}</p>
+                  </div>
                   <p className={`text-sm mt-1 ${activeFeature === i ? "text-foreground font-medium" : "text-muted-foreground"}`}>{f.title}</p>
                 </button>
               ))}
@@ -301,7 +313,7 @@ export default function Landing() {
 
               {activeFeature === 0 && (
                 <div className="space-y-4">
-                  <p className="text-xs font-mono text-muted-foreground">Policy Mesh — Hierarchical Inheritance</p>
+                  <p className="text-xs font-mono text-muted-foreground">POLICY MESH — HIERARCHICAL INHERITANCE</p>
                   <div className="space-y-2">
                     <div className="p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-destructive">
                       <p className="text-xs font-mono text-destructive font-bold">🔒 GLOBAL (SAFETY)</p>
@@ -322,29 +334,28 @@ export default function Landing() {
 
               {activeFeature === 1 && (
                 <div className="space-y-4">
-                  <p className="text-xs font-mono text-muted-foreground">Agent Sovereign Identity (DID)</p>
-                  <pre className="p-4 rounded-lg bg-secondary border border-border text-xs font-mono text-muted-foreground overflow-x-auto">
-{`{
-  "id": "did:nzube:agent:infra-prod-01",
-  "nzube:trustScore": 87,
-  "nzube:trustLevel": "trusted",
-  "nzube:complianceCerts": ["SOC2-Type-II"],
-  "nzube:policyLineage": {
-    "lastGovernedBy": "did:nzube:org:acme",
-    "governanceMode": "enforce"
-  },
-  "nzube:authorizedScopes": {
-    "resources": ["ec2_instance", "rds_instance"],
-    "environments": ["did:nzube:env:production"]
-  }
-}`}
-                  </pre>
-                  <div className="flex items-center gap-2 p-3 rounded-lg bg-success/10 border border-success/30">
-                    <CheckCircle className="h-4 w-4 text-success" />
-                    <div>
-                      <p className="text-xs font-medium text-success">Loan Credential Verified</p>
-                      <p className="text-[10px] text-muted-foreground">Trust score and compliance certs shared. Training weights remain private.</p>
+                  <p className="text-xs font-mono text-muted-foreground">SKILL GOVERNANCE — THREE-TIER HIERARCHY</p>
+                  <div className="space-y-2">
+                    <div className="p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-destructive">
+                      <p className="text-xs font-mono text-destructive font-bold">TIER 1 — ORG DNA</p>
+                      <p className="text-sm text-muted-foreground mt-1">Brand voice · Legal compliance · Data classification</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Universal. Auto-injected. Immutable.</p>
                     </div>
+                    <div className="p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-warning">
+                      <p className="text-xs font-mono text-warning font-bold">TIER 2 — TEAM PLAYBOOK</p>
+                      <p className="text-sm text-muted-foreground mt-1">Engineering PR process · Support tone · Deploy methodology</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Department-scoped. RBAC-controlled.</p>
+                    </div>
+                    <div className="p-3 rounded-lg bg-secondary border border-border border-l-2 border-l-info">
+                      <p className="text-xs font-mono text-info font-bold">TIER 3 — PERSONAL EDGE</p>
+                      <p className="text-sm text-muted-foreground mt-1">Meeting summaries · Code style · Draft preferences</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">Individual sandbox. Private & sovereign.</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 p-3 rounded-lg bg-info/5 border border-info/20">
+                    <p className="text-xs font-mono text-info mb-1">SCL EXAMPLE</p>
+                    <p className="text-sm italic text-foreground">"We never push to production on Fridays"</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">→ Compiled to: block · soft · temporal: friday · env: production</p>
                   </div>
                 </div>
               )}
@@ -383,15 +394,15 @@ export default function Landing() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">HOW IT WORKS</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              Three steps between intent and infrastructure
+              From intent to execution in three steps
             </h2>
           </FadeIn>
 
           <div className="grid sm:grid-cols-3 gap-8 mt-16">
             {[
-              { step: "01", title: "Define your governance", desc: "Write policies in plain language or choose from pre-built templates. Scope them to environments, teams, and resource types.", color: "text-primary" },
-              { step: "02", title: "Agents submit through Nzube", desc: "Every AI-initiated infrastructure change passes through the governance layer via API. Evaluation happens in under 2 seconds.", color: "text-info" },
-              { step: "03", title: "Approve, block, or escalate", desc: "Low-risk changes auto-approve. High-risk changes route to human reviewers. Every decision generates a full audit trace.", color: "text-success" },
+              { step: "01", title: "Define your governance", desc: "Write policies in plain language or choose from pre-built templates. Encode your team's culture with SCL. Scope everything to environments, teams, and resource types.", color: "text-primary" },
+              { step: "02", title: "Agents submit through Nzube", desc: "Every AI-initiated action passes through the governance layer via API. Permissions and culture are evaluated in under 2 seconds. Skills are validated against the certification registry.", color: "text-info" },
+              { step: "03", title: "Approve, block, or escalate", desc: "Low-risk, culturally aligned changes auto-approve. High-risk or misaligned actions route to the right humans via seniority-aware escalation. Every decision generates a full audit trace.", color: "text-success" },
             ].map((item, i) => (
               <FadeIn key={i} delay={i * 150}>
                 <div className="p-6 rounded-xl border border-border hover:border-primary/20 transition-colors bg-card/30">
@@ -417,9 +428,9 @@ export default function Landing() {
 
           <div className="grid sm:grid-cols-3 gap-8 mt-16">
             {[
-              { ref: stat1.ref, count: stat1.count, suffix: "%", label: "of agent actions fully evaluated and traced before execution", color: "text-success" },
-              { ref: stat2.ref, count: stat2.count, suffix: "%", label: "reduction in manual infrastructure ticket latency", color: "text-primary" },
-              { ref: stat3.ref, count: stat3.count, suffix: "%", label: "policy adherence rate in shadow-mode testing", color: "text-info" },
+              { ref: stat1.ref, count: stat1.count, suffix: "%", label: "of agent actions fully evaluated against both permissions and culture before execution", color: "text-success" },
+              { ref: stat2.ref, count: stat2.count, suffix: "%", label: "reduction in culturally misaligned agent outputs after SCL deployment", color: "text-primary" },
+              { ref: stat3.ref, count: stat3.count, suffix: "%", label: "policy adherence rate across permissions and culture in shadow-mode testing", color: "text-info" },
             ].map((s, i) => (
               <div key={i} ref={s.ref} className="p-6 rounded-xl border border-border bg-card/30">
                 <p className={`text-5xl font-bold ${s.color}`}>{s.count}{s.suffix}</p>
@@ -434,29 +445,29 @@ export default function Landing() {
       <section className="py-24 border-t border-border/50">
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
-            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR</p>
+            <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">BUILT FOR TECHNICAL LEADERS</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Everyone who loses sleep over{" "}
-              <span className="italic text-primary">what the agents are doing</span>
+              You're scaling agents.{" "}
+              <span className="italic text-primary">Nzube makes that safe.</span>
             </h2>
           </FadeIn>
 
           <div className="grid sm:grid-cols-3 gap-6 mt-16">
             {[
               {
-                role: "Platform Engineering",
-                pain: "\"We have 40 Terraform pipelines and no idea which ones AI agents are modifying.\"",
-                gain: "Every agent-initiated change evaluated against your policies before it touches infrastructure.",
+                role: "CTO / Technical Founders",
+                pain: "\"We're deploying 50 agents this quarter. I need to know they're authorized AND culturally aligned.\"",
+                gain: "Single governance layer with permissions guardrails and cultural playbook. Full visibility, full auditability.",
               },
               {
                 role: "Security & Compliance",
                 pain: "\"Our auditor asked for evidence that AI actions are governed. We had nothing.\"",
-                gain: "Immutable reasoning traces for every decision. Export SOC2-ready reports in one click.",
+                gain: "Tamper-evident reasoning traces for every decision. One-click SOC2 and ISO 27001 report generation.",
               },
               {
                 role: "Engineering Leadership",
-                pain: "\"We're moving fast with AI agents but I can't tell you what they've actually done.\"",
-                gain: "Real-time dashboard showing every agent, every action, every decision — with trust scores that adapt.",
+                pain: "\"Agents are fast but they don't follow our team's methodology or escalation norms.\"",
+                gain: "SCL encodes your unwritten rules. Social Graph routes decisions based on seniority. Skill Certification validates capabilities.",
               },
             ].map((item, i) => (
               <FadeIn key={i} delay={i * 150}>
@@ -484,8 +495,8 @@ export default function Landing() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Nzube is in private beta with select infrastructure teams.
-              Request access to see how governance-first AI actually works.
+              Nzube is in private beta with select technical teams scaling autonomous agents.
+              See what governance-first AI looks like.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
@@ -493,8 +504,8 @@ export default function Landing() {
               <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
                 Request Early Access <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
-                Talk to Our Team
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/sandbox")}>
+                Try the Sandbox <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </FadeIn>

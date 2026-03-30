@@ -189,10 +189,10 @@ export default function Landing() {
 
             <FadeIn delay={200}>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                Nzube is the governance OS for autonomous agents.
-                Two pillars — Permissions and Culture — ensure every agent action is
-                authorized, culturally aligned, and fully traceable
-                — <span className="text-foreground font-medium">before it executes</span>.
+                You're scaling autonomous agents across your org. Nzube gives you
+                a single governance layer to enforce permissions, embed your team's culture,
+                and generate a complete audit trail for every action{" "}
+                <span className="text-foreground font-medium">before it executes</span>.
               </p>
             </FadeIn>
 

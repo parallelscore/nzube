@@ -328,15 +328,21 @@ export default function Sandbox() {
         {/* Tabs */}
         <Tabs defaultValue="guided" className="space-y-6">
           <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1">
-            <TabsTrigger value="guided" className="gap-1.5"><Eye className="h-3.5 w-3.5" /> Guided Walkthrough</TabsTrigger>
-            <TabsTrigger value="freeform" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Free-Form Sandbox</TabsTrigger>
+            <TabsTrigger value="guided" className="gap-1.5"><Eye className="h-3.5 w-3.5" /> Guided Tour</TabsTrigger>
+            <TabsTrigger value="freeform" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Free-Form</TabsTrigger>
             <TabsTrigger value="trust" className="gap-1.5"><UserCheck className="h-3.5 w-3.5" /> Agent Trust</TabsTrigger>
-            <TabsTrigger value="environments" className="gap-1.5"><Server className="h-3.5 w-3.5" /> Environment Escalation</TabsTrigger>
+            <TabsTrigger value="environments" className="gap-1.5"><Server className="h-3.5 w-3.5" /> Env Escalation</TabsTrigger>
+            <TabsTrigger value="cost" className="gap-1.5"><DollarSign className="h-3.5 w-3.5" /> Cost Guardrails</TabsTrigger>
+            <TabsTrigger value="conflicts" className="gap-1.5"><GitBranch className="h-3.5 w-3.5" /> Policy Inheritance</TabsTrigger>
+            <TabsTrigger value="approvals" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Approval Chain</TabsTrigger>
           </TabsList>
           <TabsContent value="guided"><GuidedMode /></TabsContent>
           <TabsContent value="freeform"><FreeformMode /></TabsContent>
           <TabsContent value="trust"><AgentTrustDemo /></TabsContent>
           <TabsContent value="environments"><EnvironmentEscalationDemo /></TabsContent>
+          <TabsContent value="cost"><CostGuardrailDemo /></TabsContent>
+          <TabsContent value="conflicts"><PolicyConflictDemo /></TabsContent>
+          <TabsContent value="approvals"><ApprovalChainDemo /></TabsContent>
         </Tabs>
 
         {/* CTA */}

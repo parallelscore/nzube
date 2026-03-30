@@ -167,10 +167,10 @@ export default function Landing() {
 
             <FadeIn delay={200}>
               <p className="text-lg text-muted-foreground leading-relaxed max-w-lg">
-                You're scaling autonomous agents across your org. Nzube gives you
-                a single governance layer to enforce permissions, embed your team's culture,
-                and generate a complete audit trail for every action{" "}
-                <span className="text-foreground font-medium">before it executes</span>.
+                When agents act alongside your team, every action needs the same
+                accountability, transparency, and cultural alignment you expect from people.
+                Nzube makes that possible{" "}
+                <span className="text-foreground font-medium">before anything executes</span>.
               </p>
             </FadeIn>
 

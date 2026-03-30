@@ -331,23 +331,40 @@ export default function Sandbox() {
 
         {/* Tabs */}
         <Tabs defaultValue="guided" className="space-y-6">
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">Permissions — The Guardrails</p>
-            <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1 mb-2">
-              <TabsTrigger value="guided" className="gap-1.5"><Eye className="h-3.5 w-3.5" /> Guided Tour</TabsTrigger>
-              <TabsTrigger value="freeform" className="gap-1.5"><Zap className="h-3.5 w-3.5" /> Free-Form</TabsTrigger>
-              <TabsTrigger value="trust" className="gap-1.5"><UserCheck className="h-3.5 w-3.5" /> Agent Trust</TabsTrigger>
-              <TabsTrigger value="environments" className="gap-1.5"><Server className="h-3.5 w-3.5" /> Env Escalation</TabsTrigger>
-              <TabsTrigger value="cost" className="gap-1.5"><DollarSign className="h-3.5 w-3.5" /> Cost Guardrails</TabsTrigger>
-              <TabsTrigger value="conflicts" className="gap-1.5"><GitBranch className="h-3.5 w-3.5" /> Policy Inheritance</TabsTrigger>
-              <TabsTrigger value="approvals" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Approval Chain</TabsTrigger>
-            </TabsList>
-            <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">Culture — The Playbook</p>
-            <TabsList className="bg-secondary flex-wrap h-auto gap-1 p-1">
-              <TabsTrigger value="skills" className="gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Skill Certification</TabsTrigger>
-              <TabsTrigger value="cultural" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Cultural Translation</TabsTrigger>
-              <TabsTrigger value="scl" className="gap-1.5"><Brain className="h-3.5 w-3.5" /> SCL Compiler</TabsTrigger>
-            </TabsList>
+          <div className="space-y-4">
+            {/* Permissions Pillar */}
+            <div className="rounded-xl border border-border bg-card/50 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="h-5 w-1 rounded-full bg-primary" />
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wider">Permissions</p>
+                <span className="text-[10px] text-muted-foreground font-medium ml-1">The Guardrails</span>
+              </div>
+              <div className="overflow-x-auto scrollbar-hide -mx-1 px-1">
+                <TabsList className="bg-secondary/60 h-auto gap-0.5 p-1 w-max min-w-full">
+                  <TabsTrigger value="guided" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Eye className="h-3.5 w-3.5 shrink-0" /> Guided Tour</TabsTrigger>
+                  <TabsTrigger value="freeform" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Zap className="h-3.5 w-3.5 shrink-0" /> Free-Form</TabsTrigger>
+                  <TabsTrigger value="trust" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><UserCheck className="h-3.5 w-3.5 shrink-0" /> Trust</TabsTrigger>
+                  <TabsTrigger value="environments" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Server className="h-3.5 w-3.5 shrink-0" /> Escalation</TabsTrigger>
+                  <TabsTrigger value="cost" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><DollarSign className="h-3.5 w-3.5 shrink-0" /> Cost</TabsTrigger>
+                  <TabsTrigger value="conflicts" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><GitBranch className="h-3.5 w-3.5 shrink-0" /> Inheritance</TabsTrigger>
+                  <TabsTrigger value="approvals" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Users className="h-3.5 w-3.5 shrink-0" /> Approvals</TabsTrigger>
+                </TabsList>
+              </div>
+            </div>
+
+            {/* Culture Pillar */}
+            <div className="rounded-xl border border-border bg-card/50 p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="h-5 w-1 rounded-full bg-accent-foreground/60" />
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wider">Culture</p>
+                <span className="text-[10px] text-muted-foreground font-medium ml-1">The Playbook</span>
+              </div>
+              <TabsList className="bg-secondary/60 h-auto gap-0.5 p-1">
+                <TabsTrigger value="skills" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Sparkles className="h-3.5 w-3.5 shrink-0" /> Skills</TabsTrigger>
+                <TabsTrigger value="cultural" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Users className="h-3.5 w-3.5 shrink-0" /> Translation</TabsTrigger>
+                <TabsTrigger value="scl" className="gap-1.5 text-xs px-3 py-2 whitespace-nowrap"><Brain className="h-3.5 w-3.5 shrink-0" /> SCL Compiler</TabsTrigger>
+              </TabsList>
+            </div>
           </div>
           <TabsContent value="guided"><GuidedMode /></TabsContent>
           <TabsContent value="freeform"><FreeformMode /></TabsContent>

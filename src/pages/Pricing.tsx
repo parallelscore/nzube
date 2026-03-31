@@ -370,13 +370,14 @@ export default function Pricing() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              Not sure which plan{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">fits</span>?
+              Ready to bring accountability to your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>?
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Book a 20-minute call. We'll map Nzube to your agent footprint and recommend the right starting point.
+              Book a 20-minute call. We'll map Nzube to your workforce and recommend the right starting point
+              for shared governance.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

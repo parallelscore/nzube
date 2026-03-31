@@ -842,7 +842,7 @@ export default function Product() {
           <FadeIn>
             <div className="rounded-xl border border-primary/20 bg-card/30 p-8 sm:p-12 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.15)]">
               <h2 className="text-2xl sm:text-3xl font-bold leading-tight text-center mb-12">
-                Built for enterprises that can't afford to guess.
+                Built for organizations where the stakes are high.
               </h2>
               <div className="grid sm:grid-cols-3 gap-8">
                 {[

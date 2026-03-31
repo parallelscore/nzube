@@ -293,7 +293,7 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
             <FadeIn delay={0}>
-              <TierCard name="Launch" subtitle="For teams starting with AI governance" priceLabel="Contact us for pricing" features={["Up to 5 governed agents", "1 environment (production)", "15 pre-built policy templates", "Natural language policy authoring", "Full reasoning ledger", "Basic compliance reports (SOC2)", "Email support", "API access"]} ctaLabel="Request Access" onCta={() => setCtaOpen(true)} />
+              <TierCard name="Launch" subtitle="For teams establishing shared governance" priceLabel="Contact us for pricing" features={["Up to 5 governed agents", "1 environment (production)", "15 pre-built policy templates", "Natural language policy authoring", "Full reasoning ledger", "Basic compliance reports (SOC2)", "Email support", "API access"]} ctaLabel="Request Access" onCta={() => setCtaOpen(true)} />
             </FadeIn>
             <FadeIn delay={100}>
               <TierCard name="Scale" badge="MOST POPULAR" subtitle="For growing infrastructure teams" priceLabel="Contact us for pricing" highlighted inheritLabel="Launch" features={["Up to 25 governed agents", "3 environments", "Unlimited custom policies", "AI-powered policy conflict detection", "Dynamic agent trust scoring", "Multi-step approval chains", "Webhook integrations (Slack, PagerDuty, Datadog)", "SOC2 + ISO 27001 report templates", "Priority support", "Dedicated onboarding"]} ctaLabel="Talk to Sales" ctaGold onCta={() => setCtaOpen(true)} />

@@ -432,7 +432,7 @@ export default function UseCases() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-success mb-6">USE CASE 03</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Control 50 AI agents like one aligned workforce
+              One governance model for every actor in your workforce
             </h2>
           </FadeIn>
           <div className="grid lg:grid-cols-2 gap-12 mt-12">

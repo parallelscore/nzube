@@ -411,19 +411,19 @@ export default function Product() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              Control what your agents{" "}
-              <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">can do</em>.
-              <br />
-              Shape how they{" "}
-              <em className="not-italic bg-gradient-to-r from-info to-success bg-clip-text text-transparent">do it</em>.
+              The same accountability for{" "}
+              <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">every actor</em>{" "}
+              in your{" "}
+              <em className="not-italic bg-gradient-to-r from-info to-success bg-clip-text text-transparent">workforce</em>.
             </h1>
           </FadeIn>
 
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Nzube is a Governance OS with two pillars: <strong className="text-foreground">Permissions</strong> to enforce what agents are allowed to do,
-              and <strong className="text-foreground">Culture</strong> to shape how they act when they're allowed. Both are evaluated before
-              any action touches your infrastructure.
+              Humans follow policies, escalation paths, and cultural norms. Your agents should too.
+              Nzube gives you <strong className="text-foreground">Permissions</strong> to enforce shared authorization
+              and <strong className="text-foreground">Culture</strong> to encode shared ways of working. Every decision
+              is traceable, every action is governed.
             </p>
           </FadeIn>
 

@@ -298,16 +298,17 @@ export default function UseCases() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              Control what agents can do.{" "}
+              When agents and humans share decisions,{" "}
               <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                Shape how they do it.
+                they need shared governance.
               </span>
             </h1>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Two failure modes. One platform. Nzube prevents unauthorized agent actions <em>and</em> culturally
-              misaligned behavior — so your AI workforce operates with both guardrails and judgment.
+              High-stakes organizations need one accountability model for every actor — human and AI.
+              See how Nzube creates shared rules, shared visibility, and shared cultural norms across
+              the hybrid workforce.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

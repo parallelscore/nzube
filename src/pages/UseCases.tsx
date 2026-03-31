@@ -715,11 +715,15 @@ export default function UseCases() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-primary/5 blur-[100px]" />
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Find your use case?</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
+            </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Let's walk through how Nzube fits your specific stack and team structure.
+              See how unified governance works when humans and agents share the same rules, the same
+              playbook, and the same audit trail.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

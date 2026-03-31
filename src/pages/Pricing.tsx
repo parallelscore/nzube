@@ -216,11 +216,11 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 const faqs = [
-  { q: "Why price per agent instead of per seat?", a: "Because the number of humans on your team doesn't change your governance complexity — the number of AI agents does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the governance surface area that matters." },
+  { q: "Why price per agent instead of per seat?", a: "Because the number of humans on your team doesn't change your governance complexity — the number of actors that need accountability does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the accountability surface area that matters." },
   { q: "What counts as a 'governed agent'?", a: "Any AI agent, bot, or automated pipeline registered in Nzube that submits change requests through the governance API. Each unique agent identity counts as one governed agent. Internal tools that don't submit changes through Nzube don't count." },
   { q: "Do read-only users cost extra?", a: "No. Compliance officers, auditors, executives, and anyone who needs to view dashboards, reports, and audit trails gets access at no additional cost. You only pay for agents and governance capacity — never for viewers." },
   { q: "What happens if I exceed my agent limit?", a: "We'll notify you when you're approaching your limit. You can upgrade your plan anytime. We'll never cut off governance for existing agents — that would defeat the purpose. We'll work with you to right-size your plan." },
-  { q: "Is there a free trial?", a: "We offer a 30-day proof-of-value pilot with full Scale-tier access. You'll work with our team to configure policies, register agents, and run governance in shadow mode — evaluating everything without blocking anything — so you can see the value before committing." },
+  { q: "Is there a free trial?", a: "We offer a 30-day proof-of-value pilot with full Scale-tier access. You'll work with our team to configure shared governance policies, register agents, and run in shadow mode — evaluating everything without blocking anything — so you can see the accountability layer in action before committing." },
   { q: "Can I start with Launch and upgrade later?", a: "Absolutely. Most customers start with Launch to validate the approach, then upgrade to Scale once they're governing more than 5 agents. Your policies, audit trails, and agent history all carry over." },
   { q: "Do you offer annual discounts?", a: "Yes. Annual contracts include a meaningful discount over monthly billing. Enterprise plans are annual by default. Talk to our team for details." },
 ];
@@ -243,14 +243,14 @@ export default function Pricing() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              Pricing that scales with your{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">agent fleet</span>.
+              Governance that scales with your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h1>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Nzube is priced per governed agent — not per seat. As your AI footprint grows,
-              your governance grows with it. No per-user fees. No surprises.
+              Priced per governed agent — not per seat. As your human-agent workforce grows,
+              accountability grows with it. Unlimited read-only access for auditors, compliance, and leadership.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
@@ -267,22 +267,22 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">HOW PRICING WORKS</p>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">Pay for what you govern</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">Pay for the accountability you need</h2>
           </FadeIn>
 
           <FadeIn delay={100}>
             <div className="flex flex-wrap gap-6 mt-12">
-              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of AI agents registered in Nzube. Each agent gets full governance: policy evaluation, trust scoring, reasoning traces, and audit logging." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
-              <ModelCard icon={ShieldCheck} title="Policy Evaluations" desc="Each time an agent submits a change request, IntentOS evaluates it against your active policy set. High-volume teams get volume pricing on evaluations." tag="USAGE-BASED COMPONENT" />
-              <ModelCard icon={Layers} title="Environments & Teams" desc="Add environments (production, staging, dev) and configure team-based approval chains. Core environments included — additional environments available as your org scales." tag="SCALES WITH COMPLEXITY" />
+              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of actors under governance. Each agent gets the same accountability as your human workforce: shared policies, trust scoring, reasoning traces, and full audit trails." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
+              <ModelCard icon={ShieldCheck} title="Policy Evaluations" desc="Every action — from any actor — is evaluated against your shared governance rules. High-volume organizations get volume pricing on evaluations." tag="USAGE-BASED COMPONENT" />
+              <ModelCard icon={Layers} title="Environments & Teams" desc="Add environments and configure team-based approval chains. The same governance model extends across your entire organizational structure." tag="SCALES WITH COMPLEXITY" />
             </div>
           </FadeIn>
 
           <FadeIn delay={200}>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mt-10">
-              This model means you never pay for unused seats. A 5-person platform team governing 30 agents
-              pays based on the 30 agents — not on headcount. And your compliance team, auditors, and leadership
-              get read-only access at no additional cost.
+              Governance complexity is driven by how many actors need accountability — not how many humans
+              are on your team. Your compliance officers, auditors, and leadership get full visibility at
+              no additional cost.
             </p>
           </FadeIn>
         </div>
@@ -293,13 +293,13 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-6 lg:gap-8">
             <FadeIn delay={0}>
-              <TierCard name="Launch" subtitle="For teams starting with AI governance" priceLabel="Contact us for pricing" features={["Up to 5 governed agents", "1 environment (production)", "15 pre-built policy templates", "Natural language policy authoring", "Full reasoning ledger", "Basic compliance reports (SOC2)", "Email support", "API access"]} ctaLabel="Request Access" onCta={() => setCtaOpen(true)} />
+              <TierCard name="Launch" subtitle="For teams establishing shared governance" priceLabel="Contact us for pricing" features={["Up to 5 governed agents", "1 environment (production)", "15 pre-built policy templates", "Natural language policy authoring", "Full reasoning ledger", "Basic compliance reports (SOC2)", "Email support", "API access"]} ctaLabel="Request Access" onCta={() => setCtaOpen(true)} />
             </FadeIn>
             <FadeIn delay={100}>
-              <TierCard name="Scale" badge="MOST POPULAR" subtitle="For growing infrastructure teams" priceLabel="Contact us for pricing" highlighted inheritLabel="Launch" features={["Up to 25 governed agents", "3 environments", "Unlimited custom policies", "AI-powered policy conflict detection", "Dynamic agent trust scoring", "Multi-step approval chains", "Webhook integrations (Slack, PagerDuty, Datadog)", "SOC2 + ISO 27001 report templates", "Priority support", "Dedicated onboarding"]} ctaLabel="Talk to Sales" ctaGold onCta={() => setCtaOpen(true)} />
+              <TierCard name="Scale" badge="MOST POPULAR" subtitle="For organizations with high-stakes accountability needs" priceLabel="Contact us for pricing" highlighted inheritLabel="Launch" features={["Up to 25 governed agents", "3 environments", "Unlimited custom policies", "AI-powered policy conflict detection", "Dynamic agent trust scoring", "Multi-step approval chains", "Webhook integrations (Slack, PagerDuty, Datadog)", "SOC2 + ISO 27001 report templates", "Priority support", "Dedicated onboarding"]} ctaLabel="Talk to Sales" ctaGold onCta={() => setCtaOpen(true)} />
             </FadeIn>
             <FadeIn delay={200}>
-              <TierCard name="Enterprise" subtitle="For organizations governing at scale" priceLabel="Annual contract" inheritLabel="Scale" features={["Unlimited governed agents", "Unlimited environments", "Custom compliance report templates", "Custom dashboard configurations", "Intent templates library", "SSO / SAML integration", "Dedicated customer success manager", "SLA guarantees (99.9% uptime)", "Custom integrations", "On-premise deployment option"]} ctaLabel="Contact Enterprise Sales" onCta={() => setCtaOpen(true)} />
+              <TierCard name="Enterprise" subtitle="For organizations governing the full hybrid workforce" priceLabel="Annual contract" inheritLabel="Scale" features={["Unlimited governed agents", "Unlimited environments", "Custom compliance report templates", "Custom dashboard configurations", "Intent templates library", "SSO / SAML integration", "Dedicated customer success manager", "SLA guarantees (99.9% uptime)", "Custom integrations", "On-premise deployment option"]} ctaLabel="Contact Enterprise Sales" onCta={() => setCtaOpen(true)} />
             </FadeIn>
           </div>
         </div>
@@ -370,13 +370,14 @@ export default function Pricing() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              Not sure which plan{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">fits</span>?
+              Ready to bring accountability to your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>?
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Book a 20-minute call. We'll map Nzube to your agent footprint and recommend the right starting point.
+              Book a 20-minute call. We'll map Nzube to your workforce and recommend the right starting point
+              for shared governance.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

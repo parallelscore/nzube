@@ -691,7 +691,7 @@ export default function UseCases() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground mb-6">MORE USE CASES</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Wherever AI makes decisions, Nzube provides governance.
+              Wherever humans and agents share decisions, Nzube provides accountability.
             </h2>
           </FadeIn>
           <FadeIn delay={200}>

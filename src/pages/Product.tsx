@@ -502,12 +502,12 @@ export default function Product() {
           <FadeIn>
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                Control what agents are{" "}
-                <em className="not-italic text-primary">allowed to do</em>
+                Shared authorization for{" "}
+                <em className="not-italic text-primary">every actor</em>
               </h2>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                Hierarchical policies, environment scoping, budget controls, and dynamic trust scoring
-                ensure no agent exceeds its authorization — ever.
+                The same policies, environment boundaries, budget controls, and trust scoring
+                apply to agents and humans alike. One standard. No exceptions.
               </p>
             </div>
           </FadeIn>

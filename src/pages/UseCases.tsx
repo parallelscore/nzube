@@ -451,10 +451,11 @@ export default function UseCases() {
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Nzube provides a single registry for every AI agent. Each is authenticated, authorized for specific
-                  resources, and assigned a dynamic trust score. Agents that comply earn broader autonomy. Agents that
-                  violate get restricted automatically. You see everything in one dashboard.
-                </p>
+                   Nzube provides a single governance layer where every actor — human or AI — is authenticated,
+                   authorized for specific resources, and held to the same policies. Trust scores track behavioral
+                   history. Cultural norms apply universally. Every decision is traceable to an actor and timestamp.
+                   One workforce. One standard.
+                 </p>
               </div>
             </FadeIn>
           </div>

@@ -884,13 +884,14 @@ export default function Product() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              See Nzube{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">in action</span>.
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Request access to a live demo environment. No slides. No sales pitch. Just the product.
+              See what unified governance looks like when humans and agents share the same rules,
+              the same playbook, and the same audit trail.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

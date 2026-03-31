@@ -440,10 +440,11 @@ export default function UseCases() {
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Your organization has deployed AI agents across infrastructure, security, cost optimization, and
-                  developer tooling. No one has a unified view. When one agent conflicts with another — the cost
-                  optimizer downsizes what the reliability agent just scaled up — you find out from a production incident.
-                </p>
+                   Humans follow escalation paths, approval chains, and cultural norms. Agents don't. When both
+                   are making decisions side by side — provisioning infrastructure, responding to customers, managing
+                   costs — the lack of a shared governance model creates blind spots, conflicting actions, and
+                   unaccountable outcomes.
+                 </p>
               </div>
             </FadeIn>
             <FadeIn delay={200}>

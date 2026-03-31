@@ -272,9 +272,9 @@ export default function Pricing() {
 
           <FadeIn delay={100}>
             <div className="flex flex-wrap gap-6 mt-12">
-              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of AI agents registered in Nzube. Each agent gets full governance: policy evaluation, trust scoring, reasoning traces, and audit logging." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
-              <ModelCard icon={ShieldCheck} title="Policy Evaluations" desc="Each time an agent submits a change request, IntentOS evaluates it against your active policy set. High-volume teams get volume pricing on evaluations." tag="USAGE-BASED COMPONENT" />
-              <ModelCard icon={Layers} title="Environments & Teams" desc="Add environments (production, staging, dev) and configure team-based approval chains. Core environments included — additional environments available as your org scales." tag="SCALES WITH COMPLEXITY" />
+              <ModelCard icon={Bot} title="Governed Agents" desc="Your base cost scales with the number of actors under governance. Each agent gets the same accountability as your human workforce: shared policies, trust scoring, reasoning traces, and full audit trails." tag="YOUR PRIMARY PRICING VECTOR" tagGold />
+              <ModelCard icon={ShieldCheck} title="Policy Evaluations" desc="Every action — from any actor — is evaluated against your shared governance rules. High-volume organizations get volume pricing on evaluations." tag="USAGE-BASED COMPONENT" />
+              <ModelCard icon={Layers} title="Environments & Teams" desc="Add environments and configure team-based approval chains. The same governance model extends across your entire organizational structure." tag="SCALES WITH COMPLEXITY" />
             </div>
           </FadeIn>
 

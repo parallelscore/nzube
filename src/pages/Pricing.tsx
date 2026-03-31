@@ -267,7 +267,7 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto px-6">
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">HOW PRICING WORKS</p>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">Pay for what you govern</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">Pay for the accountability you need</h2>
           </FadeIn>
 
           <FadeIn delay={100}>

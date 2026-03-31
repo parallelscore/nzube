@@ -298,16 +298,17 @@ export default function UseCases() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              Control what agents can do.{" "}
+              When agents and humans share decisions,{" "}
               <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-                Shape how they do it.
+                they need shared governance.
               </span>
             </h1>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Two failure modes. One platform. Nzube prevents unauthorized agent actions <em>and</em> culturally
-              misaligned behavior — so your AI workforce operates with both guardrails and judgment.
+              High-stakes organizations need one accountability model for every actor — human and AI.
+              See how Nzube creates shared rules, shared visibility, and shared cultural norms across
+              the hybrid workforce.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
@@ -431,7 +432,7 @@ export default function UseCases() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-success mb-6">USE CASE 03</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Control 50 AI agents like one aligned workforce
+              One governance model for every actor in your workforce
             </h2>
           </FadeIn>
           <div className="grid lg:grid-cols-2 gap-12 mt-12">
@@ -439,31 +440,33 @@ export default function UseCases() {
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-destructive mb-4">THE PROBLEM</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Your organization has deployed AI agents across infrastructure, security, cost optimization, and
-                  developer tooling. No one has a unified view. When one agent conflicts with another — the cost
-                  optimizer downsizes what the reliability agent just scaled up — you find out from a production incident.
-                </p>
+                   Humans follow escalation paths, approval chains, and cultural norms. Agents don't. When both
+                   are making decisions side by side — provisioning infrastructure, responding to customers, managing
+                   costs — the lack of a shared governance model creates blind spots, conflicting actions, and
+                   unaccountable outcomes.
+                 </p>
               </div>
             </FadeIn>
             <FadeIn delay={200}>
               <div>
                 <p className="text-xs font-mono font-bold tracking-[0.15em] text-success mb-4">WITH NZUBE</p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Nzube provides a single registry for every AI agent. Each is authenticated, authorized for specific
-                  resources, and assigned a dynamic trust score. Agents that comply earn broader autonomy. Agents that
-                  violate get restricted automatically. You see everything in one dashboard.
-                </p>
+                   Nzube provides a single governance layer where every actor — human or AI — is authenticated,
+                   authorized for specific resources, and held to the same policies. Trust scores track behavioral
+                   history. Cultural norms apply universally. Every decision is traceable to an actor and timestamp.
+                   One workforce. One standard.
+                 </p>
               </div>
             </FadeIn>
           </div>
           <FadeIn delay={300}>
             <div className="mt-16">
-              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">YOUR AGENT FLEET AT A GLANCE</p>
+              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">YOUR HYBRID WORKFORCE AT A GLANCE</p>
               <AgentFleetTable />
             </div>
           </FadeIn>
           <FadeIn delay={400}>
-            <MetricBox items={["100% agent visibility", "Automatic trust-based governance", "Zero shadow AI"]} accentClass="text-success" />
+            <MetricBox items={["100% shared visibility", "Same rules for every actor", "Zero unaccountable decisions"]} accentClass="text-success" />
           </FadeIn>
         </div>
       </section>
@@ -688,7 +691,7 @@ export default function UseCases() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-muted-foreground mb-6">MORE USE CASES</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-3xl">
-              Wherever AI makes decisions, Nzube provides governance.
+              Wherever humans and agents share decisions, Nzube provides accountability.
             </h2>
           </FadeIn>
           <FadeIn delay={200}>
@@ -712,11 +715,15 @@ export default function UseCases() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full bg-primary/5 blur-[100px]" />
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
-            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">Find your use case?</h2>
+            <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
+            </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Let's walk through how Nzube fits your specific stack and team structure.
+              See how unified governance works when humans and agents share the same rules, the same
+              playbook, and the same audit trail.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

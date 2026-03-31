@@ -280,9 +280,9 @@ export default function Pricing() {
 
           <FadeIn delay={200}>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mt-10">
-              This model means you never pay for unused seats. A 5-person platform team governing 30 agents
-              pays based on the 30 agents — not on headcount. And your compliance team, auditors, and leadership
-              get read-only access at no additional cost.
+              Governance complexity is driven by how many actors need accountability — not how many humans
+              are on your team. Your compliance officers, auditors, and leadership get full visibility at
+              no additional cost.
             </p>
           </FadeIn>
         </div>

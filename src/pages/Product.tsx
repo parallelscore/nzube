@@ -480,11 +480,11 @@ export default function Product() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">PLATFORM OVERVIEW</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              Two pillars. One governance layer.
+              Unified governance for the hybrid workforce.
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
-              Every autonomous action — whether from an AI agent, a human, or a CI/CD pipeline — is evaluated
-              against both permissions (can they?) and culture (should they, this way?).
+              Every action — whether from an AI agent, a human, or a CI/CD pipeline — passes through the same
+              governance layer. Same rules. Same visibility. Same audit trail.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

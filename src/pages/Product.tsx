@@ -411,19 +411,19 @@ export default function Product() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              Control what your agents{" "}
-              <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">can do</em>.
-              <br />
-              Shape how they{" "}
-              <em className="not-italic bg-gradient-to-r from-info to-success bg-clip-text text-transparent">do it</em>.
+              The same accountability for{" "}
+              <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">every actor</em>{" "}
+              in your{" "}
+              <em className="not-italic bg-gradient-to-r from-info to-success bg-clip-text text-transparent">workforce</em>.
             </h1>
           </FadeIn>
 
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Nzube is a Governance OS with two pillars: <strong className="text-foreground">Permissions</strong> to enforce what agents are allowed to do,
-              and <strong className="text-foreground">Culture</strong> to shape how they act when they're allowed. Both are evaluated before
-              any action touches your infrastructure.
+              Humans follow policies, escalation paths, and cultural norms. Your agents should too.
+              Nzube gives you <strong className="text-foreground">Permissions</strong> to enforce shared authorization
+              and <strong className="text-foreground">Culture</strong> to encode shared ways of working. Every decision
+              is traceable, every action is governed.
             </p>
           </FadeIn>
 
@@ -480,11 +480,11 @@ export default function Product() {
           <FadeIn>
             <p className="text-xs font-mono font-bold tracking-[0.2em] text-primary mb-6">PLATFORM OVERVIEW</p>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight max-w-2xl">
-              Two pillars. One governance layer.
+              Unified governance for the hybrid workforce.
             </h2>
             <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
-              Every autonomous action — whether from an AI agent, a human, or a CI/CD pipeline — is evaluated
-              against both permissions (can they?) and culture (should they, this way?).
+              Every action — whether from an AI agent, a human, or a CI/CD pipeline — passes through the same
+              governance layer. Same rules. Same visibility. Same audit trail.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
@@ -502,12 +502,12 @@ export default function Product() {
           <FadeIn>
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                Control what agents are{" "}
-                <em className="not-italic text-primary">allowed to do</em>
+                Shared authorization for{" "}
+                <em className="not-italic text-primary">every actor</em>
               </h2>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                Hierarchical policies, environment scoping, budget controls, and dynamic trust scoring
-                ensure no agent exceeds its authorization — ever.
+                The same policies, environment boundaries, budget controls, and trust scoring
+                apply to agents and humans alike. One standard. No exceptions.
               </p>
             </div>
           </FadeIn>
@@ -632,12 +632,12 @@ export default function Product() {
           <FadeIn>
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                Shape how agents{" "}
-                <em className="not-italic text-info">act when they're allowed</em>
+                A shared playbook for{" "}
+                <em className="not-italic text-info">how work gets done</em>
               </h2>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                Permission alone isn't enough. When an agent <em>can</em> act, it should act the way your team would —
-                following your brand voice, your methodology, your "ways of working."
+                Authorization alone isn't enough. When any actor <em>can</em> act, they should act the way your
+                organization expects — following the same brand voice, methodology, and cultural norms.
               </p>
             </div>
           </FadeIn>
@@ -739,12 +739,12 @@ export default function Product() {
           <FadeIn>
             <div className="text-center max-w-2xl mx-auto mb-16">
               <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                The infrastructure both pillars{" "}
-                <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">share</em>
+                Shared visibility across{" "}
+                <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">every decision</em>
               </h2>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                Sovereign Identity, Reasoning Ledger, and immutable audit trails power both Permissions
-                and Culture — creating a single source of truth for every governance decision.
+                Every governance decision — by any actor — generates a traceable, tamper-evident record.
+                Stakeholders, auditors, and regulators see what happened, who decided, and why.
               </p>
             </div>
           </FadeIn>
@@ -842,7 +842,7 @@ export default function Product() {
           <FadeIn>
             <div className="rounded-xl border border-primary/20 bg-card/30 p-8 sm:p-12 shadow-[0_0_40px_-10px_hsl(var(--primary)/0.15)]">
               <h2 className="text-2xl sm:text-3xl font-bold leading-tight text-center mb-12">
-                Built for enterprises that can't afford to guess.
+                Built for organizations where the stakes are high.
               </h2>
               <div className="grid sm:grid-cols-3 gap-8">
                 {[
@@ -884,13 +884,14 @@ export default function Product() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              See Nzube{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">in action</span>.
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Request access to a live demo environment. No slides. No sales pitch. Just the product.
+              See what unified governance looks like when humans and agents share the same rules,
+              the same playbook, and the same audit trail.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

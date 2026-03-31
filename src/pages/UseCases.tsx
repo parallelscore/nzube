@@ -461,7 +461,7 @@ export default function UseCases() {
           </div>
           <FadeIn delay={300}>
             <div className="mt-16">
-              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">YOUR AGENT FLEET AT A GLANCE</p>
+              <p className="text-[10px] font-mono font-bold tracking-[0.2em] text-muted-foreground mb-8">YOUR HYBRID WORKFORCE AT A GLANCE</p>
               <AgentFleetTable />
             </div>
           </FadeIn>

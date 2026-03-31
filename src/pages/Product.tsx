@@ -632,12 +632,12 @@ export default function Product() {
           <FadeIn>
             <div className="text-center max-w-2xl mx-auto">
               <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                Shape how agents{" "}
-                <em className="not-italic text-info">act when they're allowed</em>
+                A shared playbook for{" "}
+                <em className="not-italic text-info">how work gets done</em>
               </h2>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                Permission alone isn't enough. When an agent <em>can</em> act, it should act the way your team would —
-                following your brand voice, your methodology, your "ways of working."
+                Authorization alone isn't enough. When any actor <em>can</em> act, they should act the way your
+                organization expects — following the same brand voice, methodology, and cultural norms.
               </p>
             </div>
           </FadeIn>

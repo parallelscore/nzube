@@ -243,14 +243,14 @@ export default function Pricing() {
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <FadeIn>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight">
-              Pricing that scales with your{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">agent fleet</span>.
+              Governance that scales with your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h1>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto mt-8">
-              Nzube is priced per governed agent — not per seat. As your AI footprint grows,
-              your governance grows with it. No per-user fees. No surprises.
+              Priced per governed agent — not per seat. As your human-agent workforce grows,
+              accountability grows with it. Unlimited read-only access for auditors, compliance, and leadership.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

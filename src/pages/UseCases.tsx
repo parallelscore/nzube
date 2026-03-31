@@ -466,7 +466,7 @@ export default function UseCases() {
             </div>
           </FadeIn>
           <FadeIn delay={400}>
-            <MetricBox items={["100% agent visibility", "Automatic trust-based governance", "Zero shadow AI"]} accentClass="text-success" />
+            <MetricBox items={["100% shared visibility", "Same rules for every actor", "Zero unaccountable decisions"]} accentClass="text-success" />
           </FadeIn>
         </div>
       </section>

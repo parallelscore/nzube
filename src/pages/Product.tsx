@@ -739,12 +739,12 @@ export default function Product() {
           <FadeIn>
             <div className="text-center max-w-2xl mx-auto mb-16">
               <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-                The infrastructure both pillars{" "}
-                <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">share</em>
+                Shared visibility across{" "}
+                <em className="not-italic bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">every decision</em>
               </h2>
               <p className="text-muted-foreground mt-4 leading-relaxed">
-                Sovereign Identity, Reasoning Ledger, and immutable audit trails power both Permissions
-                and Culture — creating a single source of truth for every governance decision.
+                Every governance decision — by any actor — generates a traceable, tamper-evident record.
+                Stakeholders, auditors, and regulators see what happened, who decided, and why.
               </p>
             </div>
           </FadeIn>

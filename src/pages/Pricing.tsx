@@ -216,7 +216,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 const faqs = [
-  { q: "Why price per agent instead of per seat?", a: "Because the number of humans on your team doesn't change your governance complexity — the number of AI agents does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the governance surface area that matters." },
+  { q: "Why price per agent instead of per seat?", a: "Because the number of humans on your team doesn't change your governance complexity — the number of actors that need accountability does. A 5-person team with 30 agents needs more governance than a 50-person team with 2 agents. Per-agent pricing means you pay for the accountability surface area that matters." },
   { q: "What counts as a 'governed agent'?", a: "Any AI agent, bot, or automated pipeline registered in Nzube that submits change requests through the governance API. Each unique agent identity counts as one governed agent. Internal tools that don't submit changes through Nzube don't count." },
   { q: "Do read-only users cost extra?", a: "No. Compliance officers, auditors, executives, and anyone who needs to view dashboards, reports, and audit trails gets access at no additional cost. You only pay for agents and governance capacity — never for viewers." },
   { q: "What happens if I exceed my agent limit?", a: "We'll notify you when you're approaching your limit. You can upgrade your plan anytime. We'll never cut off governance for existing agents — that would defeat the purpose. We'll work with you to right-size your plan." },

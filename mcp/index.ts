@@ -131,6 +131,19 @@ server.tool(
       };
     }
 
+    // ── Validate manifesto hash ──
+    if (!MANIFESTO_HASH) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text" as const,
+            text: "[NZUBE AUTH ERROR] NZUBE_MANIFESTO_HASH is not configured. Generate your .nzuberules.md from the Nzube dashboard and set this environment variable before proposing changes.",
+          },
+        ],
+      };
+    }
+
     // ── Build payload for submit-change edge function ──
     const payload = {
       title: `[MCP] ${resource_type} change: ${intent_reasoning.slice(0, 80)}`,
@@ -139,6 +152,7 @@ server.tool(
       proposed_config: parsedProposed,
       current_config: parsedCurrent,
       environment_id: ENVIRONMENT_ID,
+      manifesto_hash: MANIFESTO_HASH,
       intent: {
         trigger_source: "MCP Client (Cursor/Claude Desktop/LangChain)",
         objective: intent_reasoning,

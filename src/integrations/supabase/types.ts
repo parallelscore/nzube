@@ -1525,6 +1525,7 @@ export type Database = {
         | "report_exported"
         | "user_login"
         | "user_logout"
+        | "shadow_breach"
       audit_actor_type: "user" | "agent" | "system"
       certification_status: "active" | "revoked" | "expired"
       change_request_source: "agent" | "manual"
@@ -1728,6 +1729,7 @@ export const Constants = {
         "report_exported",
         "user_login",
         "user_logout",
+        "shadow_breach",
       ],
       audit_actor_type: ["user", "agent", "system"],
       certification_status: ["active", "revoked", "expired"],

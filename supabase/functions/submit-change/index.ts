@@ -370,6 +370,95 @@ serve(async (req) => {
       });
     }
 
+    // ── 2c. HONEYTOKEN TRIPWIRE DETECTION ──
+    // Generate the same honeytokens that were embedded in the manifesto
+    const { data: htPolicies } = await supabase
+      .from("policies")
+      .select("id")
+      .eq("status", "active");
+    const currentTokens = generateHoneytokens((htPolicies || []).length).tokens;
+    
+    // Scan the entire request payload for honeytoken strings
+    const trippedTokens = detectHoneytokens(
+      { ...body.proposed_config, ...body.current_config, title: body.title, description: body.description },
+      currentTokens
+    );
+
+    if (trippedTokens.length > 0) {
+      // Log shadow_breach to audit log
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/log-audit`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            action: "shadow_breach",
+            actor_id: agent.id,
+            actor_type: "agent",
+            resource_type: body.resource_type,
+            resource_id: null,
+            details: {
+              breach_type: "honeytoken_triggered",
+              tripped_tokens: trippedTokens,
+              agent_name: agent.name,
+              agent_trust_level: agent.trust_level,
+              source_ip: req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown",
+              user_agent: req.headers.get("user-agent") || "unknown",
+              full_payload: body,
+              severity: "critical",
+              message: `Agent "${agent.name}" submitted a request containing honeytoken values from the governance manifesto. This indicates adversarial scraping or prompt injection.`,
+            },
+          }),
+        });
+      } catch (e) {
+        console.error("Failed to log shadow_breach:", e);
+      }
+
+      // Dispatch webhook for real-time alerting
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/dispatch-webhooks`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${serviceRoleKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            event_type: "security.shadow_breach",
+            environment_id: body.environment_id || null,
+            risk_level: "high",
+            data: {
+              breach_type: "honeytoken_triggered",
+              agent_id: agent.id,
+              agent_name: agent.name,
+              tripped_tokens: trippedTokens,
+              source_ip: req.headers.get("x-forwarded-for") || "unknown",
+              timestamp: new Date().toISOString(),
+            },
+          }),
+        });
+      } catch (e) {
+        console.error("Failed to dispatch shadow_breach webhook:", e);
+      }
+
+      // Immediately suspend the agent
+      await supabase.from("agents").update({
+        status: "suspended",
+        trust_score: 0,
+        trust_level: "restricted",
+      }).eq("id", agent.id);
+
+      // Return a deliberately vague error — do NOT reveal the tripwire mechanism
+      return new Response(JSON.stringify({
+        error: "unauthorized",
+        message: "Request rejected by governance engine.",
+      }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // ── 3. AUTHORIZE RESOURCE ──
     const authorizedResources: string[] = agent.authorized_resources || [];
     if (!authorizedResources.includes(body.resource_type)) {

@@ -223,6 +223,46 @@ serve(async (req) => {
       });
     }
 
+    // ── 2b. VERIFY MANIFESTO HASH (Cryptographic Handshake) ──
+    if (body.manifesto_hash) {
+      // Rebuild current manifesto body from active policies and compute hash
+      const { data: manifestoPolicies } = await supabase
+        .from("policies")
+        .select("*")
+        .eq("status", "active")
+        .order("tier")
+        .order("severity")
+        .order("name");
+
+      const manifestoBody = buildManifestoBody(manifestoPolicies || []);
+      const enc = new TextEncoder();
+      const buf = await crypto.subtle.digest("SHA-256", enc.encode(manifestoBody));
+      const currentHash = Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      if (body.manifesto_hash !== currentHash) {
+        return new Response(JSON.stringify({
+          error: "manifesto_hash_mismatch",
+          message: "Your .nzuberules.md is out of date. Policies have changed since your manifesto was generated. Regenerate it from the Nzube dashboard.",
+          expected_hash: currentHash,
+          provided_hash: body.manifesto_hash,
+        }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else if (agent) {
+      // Agent submissions MUST provide a manifesto hash
+      return new Response(JSON.stringify({
+        error: "manifesto_hash_required",
+        message: "Agent submissions require a valid manifesto hash. Set NZUBE_MANIFESTO_HASH in your agent's environment. Generate .nzuberules.md from the Nzube dashboard.",
+      }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // ── 3. AUTHORIZE RESOURCE ──
     const authorizedResources: string[] = agent.authorized_resources || [];
     if (!authorizedResources.includes(body.resource_type)) {

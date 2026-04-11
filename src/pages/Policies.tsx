@@ -16,7 +16,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Search, BookTemplate, Sparkles, Shield } from "lucide-react";
+import { Plus, Search, BookTemplate, Sparkles, Shield, Code, Layers, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
 import { policyTemplates } from "@/lib/seed-data";
 import { AIPolicyDialog } from "@/components/AIPolicyDialog";
@@ -24,6 +24,12 @@ import { EnvironmentMultiSelect } from "@/components/EnvironmentMultiSelect";
 import { EnvironmentChips } from "@/components/EnvironmentBadge";
 import type { Database } from "@/integrations/supabase/types";
 import { format } from "date-fns";
+import {
+  type Expression,
+  type ExpressionOperator,
+  EXPRESSION_OPERATORS,
+  isExpressionRule,
+} from "@/lib/policy-expression-engine";
 
 type Policy = Database["public"]["Tables"]["policies"]["Row"];
 type PolicyInsert = Database["public"]["Tables"]["policies"]["Insert"];
@@ -42,6 +48,59 @@ const CONDITIONS = [
 ];
 const OPERATORS = ["equals", "not_equals", "contains", "greater_than", "less_than"];
 
+function ExpressionRow({
+  expr,
+  onChange,
+  onRemove,
+}: {
+  expr: Expression;
+  onChange: (e: Expression) => void;
+  onRemove: () => void;
+}) {
+  const opDef = EXPRESSION_OPERATORS.find(o => o.value === expr.operator);
+  return (
+    <div className="flex items-start gap-2">
+      <div className="flex-1 space-y-2">
+        <div className="grid grid-cols-3 gap-2">
+          <Input
+            value={expr.field}
+            onChange={(e) => onChange({ ...expr, field: e.target.value })}
+            placeholder="$.tags.Environment"
+            className="bg-secondary text-xs font-mono"
+          />
+          <Select value={expr.operator} onValueChange={(v) => onChange({ ...expr, operator: v as ExpressionOperator })}>
+            <SelectTrigger className="bg-secondary text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {EXPRESSION_OPERATORS.map(o => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {opDef?.needsValue !== false ? (
+            <Input
+              value={typeof expr.value === "string" ? expr.value : JSON.stringify(expr.value ?? "")}
+              onChange={(e) => {
+                let val: unknown = e.target.value;
+                if (val === "true") val = true;
+                else if (val === "false") val = false;
+                else if (!isNaN(Number(val)) && val !== "") val = Number(val);
+                onChange({ ...expr, value: val });
+              }}
+              placeholder="value"
+              className="bg-secondary text-xs font-mono"
+            />
+          ) : (
+            <div />
+          )}
+        </div>
+      </div>
+      <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onRemove}>
+        <Trash2 className="h-3 w-3" />
+      </Button>
+    </div>
+  );
+}
+
 function PolicyForm({
   initial,
   onSave,
@@ -59,11 +118,24 @@ function PolicyForm({
     initial?.status === "active" ? "active" : "draft"
   );
   const [tagsInput, setTagsInput] = useState((initial?.tags || []).join(", "));
-  const rl = initial?.rule_logic as Record<string, string> | null;
+  const rl = initial?.rule_logic as Record<string, any> | null;
+  
+  // Determine if this is an expression-based rule
+  const hasExpressions = rl && isExpressionRule(rl);
+  const [mode, setMode] = useState<"simple" | "expression">(hasExpressions ? "expression" : "simple");
+  
+  // Simple mode state
   const [resourceType, setResourceType] = useState(rl?.resource_type || "ec2_instance");
   const [condition, setCondition] = useState(rl?.condition || "must_have_tag");
   const [operator, setOperator] = useState(rl?.operator || "equals");
   const [ruleValue, setRuleValue] = useState(rl?.value || "");
+  
+  // Expression mode state
+  const [expressions, setExpressions] = useState<Expression[]>(
+    hasExpressions ? (rl as any).expressions : [{ field: "", operator: "equals" as ExpressionOperator, value: "" }]
+  );
+  const [logic, setLogic] = useState<"AND" | "OR">(rl?.logic || "AND");
+  
   const [showTemplates, setShowTemplates] = useState(false);
   const [applicableEnvironments, setApplicableEnvironments] = useState<string[]>(
     (initial as any)?.applicable_environments || []
@@ -82,12 +154,22 @@ function PolicyForm({
     setCondition(tr.condition);
     setOperator(tr.operator);
     setRuleValue(tr.value);
+    setMode("simple");
     setShowTemplates(false);
+  };
+
+  const addExpression = () => {
+    setExpressions([...expressions, { field: "", operator: "equals" as ExpressionOperator, value: "" }]);
   };
 
   const handleSave = () => {
     if (!name.trim()) return;
     if (name.trim().length > 200) return;
+    
+    const ruleLogic = mode === "expression"
+      ? { resource_type: resourceType, expressions, logic }
+      : { resource_type: resourceType, condition, operator, value: ruleValue };
+    
     onSave({
       name: name.trim(),
       description: description.trim(),
@@ -95,7 +177,7 @@ function PolicyForm({
       severity,
       status,
       tags: tagsInput.split(",").map((t) => t.trim()).filter(Boolean),
-      rule_logic: { resource_type: resourceType, condition, operator, value: ruleValue },
+      rule_logic: ruleLogic,
       applicable_environments: applicableEnvironments.length > 0 ? applicableEnvironments : null,
     } as any);
   };

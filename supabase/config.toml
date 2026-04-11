@@ -25,3 +25,7 @@ project_id = "acorrovcxrzgauyosqcc"
     verify_jwt = false
   [functions.waitlist-submit]
     verify_jwt = false
+  [functions.generate-manifesto]
+    verify_jwt = false
+  [functions.verify-manifesto]
+    verify_jwt = false

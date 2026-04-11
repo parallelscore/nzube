@@ -7,6 +7,7 @@ import { z } from "zod";
 const SUPABASE_URL = process.env.NZUBE_SUPABASE_URL;
 const AGENT_API_KEY = process.env.NZUBE_AGENT_API_KEY;
 const ENVIRONMENT_ID = process.env.NZUBE_ENVIRONMENT_ID ?? null;
+const MANIFESTO_HASH = process.env.NZUBE_MANIFESTO_HASH ?? null;
 const REVIEW_BASE_URL = process.env.NZUBE_REVIEW_URL ?? "https://intentos.lovable.app/change-requests";
 
 if (!SUPABASE_URL || !AGENT_API_KEY) {
@@ -14,6 +15,15 @@ if (!SUPABASE_URL || !AGENT_API_KEY) {
     "[NZUBE] Missing required env vars: NZUBE_SUPABASE_URL, NZUBE_AGENT_API_KEY"
   );
   process.exit(1);
+}
+
+if (!MANIFESTO_HASH) {
+  console.error(
+    "[NZUBE] WARNING: NZUBE_MANIFESTO_HASH is not set. Generate your .nzuberules.md from the Nzube dashboard and set this env var."
+  );
+  console.error(
+    "[NZUBE] Requests will be rejected by the governance engine without a valid manifesto hash."
+  );
 }
 
 // ── Types ───────────────────────────────────────────────────
@@ -121,6 +131,19 @@ server.tool(
       };
     }
 
+    // ── Validate manifesto hash ──
+    if (!MANIFESTO_HASH) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text" as const,
+            text: "[NZUBE AUTH ERROR] NZUBE_MANIFESTO_HASH is not configured. Generate your .nzuberules.md from the Nzube dashboard and set this environment variable before proposing changes.",
+          },
+        ],
+      };
+    }
+
     // ── Build payload for submit-change edge function ──
     const payload = {
       title: `[MCP] ${resource_type} change: ${intent_reasoning.slice(0, 80)}`,
@@ -129,6 +152,7 @@ server.tool(
       proposed_config: parsedProposed,
       current_config: parsedCurrent,
       environment_id: ENVIRONMENT_ID,
+      manifesto_hash: MANIFESTO_HASH,
       intent: {
         trigger_source: "MCP Client (Cursor/Claude Desktop/LangChain)",
         objective: intent_reasoning,

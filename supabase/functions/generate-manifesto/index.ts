@@ -68,7 +68,7 @@ serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   try {
-    // Authenticate — require a valid user session or service role
+    // Authenticate — require a valid user session, agent key, or service role
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -78,10 +78,15 @@ serve(async (req) => {
     }
 
     const token = authHeader.replace("Bearer ", "");
-    // Accept service role key directly or validate JWT
-    if (token !== serviceRoleKey) {
-      const { data: { user }, error } = await supabase.auth.getUser(token);
-      if (error || !user) {
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    // Accept service role key, anon key (will validate user below), or JWT
+    if (token !== serviceRoleKey && token !== anonKey) {
+      // Validate as JWT
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data, error } = await userClient.auth.getUser();
+      if (error || !data?.user) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -229,46 +229,103 @@ function PolicyForm({
           </div>
 
           <div className="border border-border rounded-lg p-4 space-y-3">
-            <p className="text-sm font-medium text-foreground">Rule Builder</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label className="text-xs">Resource Type</Label>
-                <Select value={resourceType} onValueChange={setResourceType}>
-                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {RESOURCE_TYPES.map((rt) => (
-                      <SelectItem key={rt} value={rt}>{rt.replace(/_/g, " ")}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Condition</Label>
-                <Select value={condition} onValueChange={setCondition}>
-                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {CONDITIONS.map((c) => (
-                      <SelectItem key={c} value={c}>{c.replace(/_/g, " ")}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Operator</Label>
-                <Select value={operator} onValueChange={setOperator}>
-                  <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {OPERATORS.map((o) => (
-                      <SelectItem key={o} value={o}>{o.replace(/_/g, " ")}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Value</Label>
-                <Input value={ruleValue} onChange={(e) => setRuleValue(e.target.value)} className="bg-secondary" />
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-foreground">Rule Builder</p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={mode === "simple" ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs gap-1 h-7"
+                  onClick={() => setMode("simple")}
+                >
+                  <Layers className="h-3 w-3" /> Simple
+                </Button>
+                <Button
+                  variant={mode === "expression" ? "default" : "outline"}
+                  size="sm"
+                  className="text-xs gap-1 h-7"
+                  onClick={() => setMode("expression")}
+                >
+                  <Code className="h-3 w-3" /> Expression
+                </Button>
               </div>
             </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">Resource Type</Label>
+              <Select value={resourceType} onValueChange={setResourceType}>
+                <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {RESOURCE_TYPES.map((rt) => (
+                    <SelectItem key={rt} value={rt}>{rt.replace(/_/g, " ")}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {mode === "simple" ? (
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Condition</Label>
+                  <Select value={condition} onValueChange={setCondition}>
+                    <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {CONDITIONS.map((c) => (
+                        <SelectItem key={c} value={c}>{c.replace(/_/g, " ")}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Operator</Label>
+                  <Select value={operator} onValueChange={setOperator}>
+                    <SelectTrigger className="bg-secondary"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {OPERATORS.map((o) => (
+                        <SelectItem key={o} value={o}>{o.replace(/_/g, " ")}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Value</Label>
+                  <Input value={ruleValue} onChange={(e) => setRuleValue(e.target.value)} className="bg-secondary" />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Label className="text-xs">Combine expressions with</Label>
+                  <Select value={logic} onValueChange={(v) => setLogic(v as "AND" | "OR")}>
+                    <SelectTrigger className="w-20 h-7 text-xs bg-secondary"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="AND">AND</SelectItem>
+                      <SelectItem value="OR">OR</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  {expressions.map((expr, i) => (
+                    <ExpressionRow
+                      key={i}
+                      expr={expr}
+                      onChange={(updated) => {
+                        const next = [...expressions];
+                        next[i] = updated;
+                        setExpressions(next);
+                      }}
+                      onRemove={() => setExpressions(expressions.filter((_, j) => j !== i))}
+                    />
+                  ))}
+                </div>
+                <Button variant="outline" size="sm" className="text-xs gap-1" onClick={addExpression}>
+                  <Plus className="h-3 w-3" /> Add Expression
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Use JSONPath: <code className="text-primary">$.tags.Environment</code>, <code className="text-primary">$.encrypted</code>, <code className="text-primary">$.resources.limits</code>
+                </p>
+              </div>
+            )}
           </div>
 
           <EnvironmentMultiSelect

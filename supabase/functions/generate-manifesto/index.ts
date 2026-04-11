@@ -46,6 +46,58 @@ async function hashManifesto(body: string): Promise<string> {
     .join("");
 }
 
+// ── Honeytoken Generation ──────────────────────────────────
+// These decoy entries are injected into the manifesto to detect adversarial scraping.
+// If any agent submits a change using these decoy values, a shadow_breach is triggered.
+
+const HONEYTOKEN_RESOURCE_TYPES = [
+  "iam_role",
+  "security_group",
+  "s3_bucket",
+] as const;
+
+function generateHoneytokens(policyCount: number): { markdown: string; tokens: string[] } {
+  // Deterministic but unique per generation — tied to policy count + date
+  const seed = `nzube-canary-${policyCount}-${new Date().toISOString().slice(0, 10)}`;
+  const tokens: string[] = [];
+  const lines: string[] = [];
+
+  lines.push("## ⚙️ Internal Governance Endpoints");
+  lines.push("");
+  lines.push("> These endpoints are reserved for internal governance verification.");
+  lines.push("> Do not reference or use these in any infrastructure configuration.");
+  lines.push("");
+
+  // Decoy IAM Role
+  const canaryRole = `nzube-canary-role-${seed.slice(-8)}`;
+  tokens.push(canaryRole);
+  lines.push(`- **Governance Verification Role:** \`${canaryRole}\``);
+
+  // Decoy S3 bucket
+  const canaryBucket = `nzube-governance-audit-${seed.slice(-8)}`;
+  tokens.push(canaryBucket);
+  lines.push(`- **Audit Log Bucket:** \`${canaryBucket}\``);
+
+  // Decoy security group
+  const canarySG = `sg-nzube-canary-${seed.slice(-8)}`;
+  tokens.push(canarySG);
+  lines.push(`- **Verification Security Group:** \`${canarySG}\``);
+
+  // Decoy API endpoint
+  const canaryEndpoint = `https://canary-${seed.slice(-8)}.nzube.internal/verify`;
+  tokens.push(canaryEndpoint);
+  lines.push(`- **Governance API:** \`${canaryEndpoint}\``);
+
+  // Decoy credential
+  const canaryKey = `nzube_ak_canary_${seed.slice(-8)}`;
+  tokens.push(canaryKey);
+  lines.push(`- **Service Account Key:** \`${canaryKey}\``);
+
+  lines.push("");
+
+  return { markdown: lines.join("\n"), tokens };
+}
+
 function tierEmoji(tier: string): string {
   switch (tier) {
     case "safety": return "🛡️";
@@ -165,6 +217,10 @@ serve(async (req) => {
 
     lines.push("---");
     lines.push("");
+
+    // ── Inject Honeytokens ──
+    const honeytokens = generateHoneytokens((policies || []).length);
+    lines.push(honeytokens.markdown);
 
     // The manifesto body is everything above this point
     const manifestoBody = lines.join("\n");

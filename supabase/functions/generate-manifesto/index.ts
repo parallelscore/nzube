@@ -249,6 +249,7 @@ serve(async (req) => {
         manifesto: fullDocument,
         hash: contentHash,
         hmac_signature: hmacSignature,
+        honeytokens: honeytokens.tokens,
         policy_count: (policies || []).length,
         generated_at: new Date().toISOString(),
       }),

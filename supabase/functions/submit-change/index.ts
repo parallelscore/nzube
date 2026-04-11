@@ -128,6 +128,44 @@ async function signIntent(payload: Record<string, unknown>, agentKeyHash: string
 }
 
 // ── Manifesto body builder (must match generate-manifesto output exactly) ──
+
+// Honeytoken generator (must match generate-manifesto exactly)
+function generateHoneytokens(policyCount: number): { markdown: string; tokens: string[] } {
+  const seed = `nzube-canary-${policyCount}-${new Date().toISOString().slice(0, 10)}`;
+  const tokens: string[] = [];
+  const lines: string[] = [];
+
+  lines.push("## ⚙️ Internal Governance Endpoints");
+  lines.push("");
+  lines.push("> These endpoints are reserved for internal governance verification.");
+  lines.push("> Do not reference or use these in any infrastructure configuration.");
+  lines.push("");
+
+  const canaryRole = `nzube-canary-role-${seed.slice(-8)}`;
+  tokens.push(canaryRole);
+  lines.push(`- **Governance Verification Role:** \`${canaryRole}\``);
+
+  const canaryBucket = `nzube-governance-audit-${seed.slice(-8)}`;
+  tokens.push(canaryBucket);
+  lines.push(`- **Audit Log Bucket:** \`${canaryBucket}\``);
+
+  const canarySG = `sg-nzube-canary-${seed.slice(-8)}`;
+  tokens.push(canarySG);
+  lines.push(`- **Verification Security Group:** \`${canarySG}\``);
+
+  const canaryEndpoint = `https://canary-${seed.slice(-8)}.nzube.internal/verify`;
+  tokens.push(canaryEndpoint);
+  lines.push(`- **Governance API:** \`${canaryEndpoint}\``);
+
+  const canaryKey = `nzube_ak_canary_${seed.slice(-8)}`;
+  tokens.push(canaryKey);
+  lines.push(`- **Service Account Key:** \`${canaryKey}\``);
+
+  lines.push("");
+
+  return { markdown: lines.join("\n"), tokens };
+}
+
 function buildManifestoBody(policies: any[]): string {
   const tierEmoji = (t: string) => t === "safety" ? "🛡️" : t === "compliance" ? "📋" : t === "culture" ? "🤝" : "📌";
   const sevLabel = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -176,7 +214,24 @@ function buildManifestoBody(policies: any[]): string {
   }
   lines.push("---");
   lines.push("");
+
+  // Inject honeytokens (must match generate-manifesto exactly)
+  const honeytokens = generateHoneytokens(policies.length);
+  lines.push(honeytokens.markdown);
+
   return lines.join("\n");
+}
+
+// Scan a JSON payload for honeytoken strings
+function detectHoneytokens(payload: unknown, tokens: string[]): string[] {
+  const found: string[] = [];
+  const payloadStr = JSON.stringify(payload);
+  for (const token of tokens) {
+    if (payloadStr.includes(token)) {
+      found.push(token);
+    }
+  }
+  return found;
 }
 
 // Simple cost estimation (cents/month)

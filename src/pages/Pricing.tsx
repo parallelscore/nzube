@@ -370,23 +370,20 @@ export default function Pricing() {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <FadeIn>
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight">
-              Ready to bring accountability to your{" "}
-              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>?
+              Take control of accountability across your{" "}
+              <span className="bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">hybrid workforce</span>.
             </h2>
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              Book a 20-minute call. We'll map Nzube to your workforce and recommend the right starting point
-              for shared governance.
+              Nzube is in private beta with teams where humans and agents share high-stakes decisions.
+              See what unified governance looks like.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-4 mt-10">
               <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
-                Schedule a Call <ArrowRight className="h-4 w-4" />
-              </Button>
-              <Button size="lg" variant="outline" className="gap-2" onClick={() => setCtaOpen(true)}>
-                Request Beta Access
+                Request Early Access <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-6">No commitment required. No credit card needed.</p>

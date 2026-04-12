@@ -722,17 +722,17 @@ export default function UseCases() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              See how unified governance works when humans and agents share the same rules, the same
-              playbook, and the same audit trail.
+              Nzube is in private beta with teams where humans and agents share high-stakes decisions.
+              See what unified governance looks like.
             </p>
           </FadeIn>
           <FadeIn delay={200}>
             <div className="flex flex-wrap justify-center gap-4 mt-10">
               <Button size="lg" onClick={() => setCtaOpen(true)} className="gap-2 glow-primary">
-                Request a Demo <ArrowRight className="h-4 w-4" />
+                Request Early Access <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/docs")}>
-                Read the Docs <ChevronRight className="h-4 w-4" />
+              <Button size="lg" variant="outline" className="gap-2" onClick={() => navigate("/sandbox")}>
+                Try the Sandbox <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </FadeIn>

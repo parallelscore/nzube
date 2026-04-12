@@ -890,8 +890,8 @@ export default function Product() {
           </FadeIn>
           <FadeIn delay={100}>
             <p className="text-muted-foreground mt-6 max-w-lg mx-auto leading-relaxed">
-              See what unified governance looks like when humans and agents share the same rules,
-              the same playbook, and the same audit trail.
+              Nzube is in private beta with teams where humans and agents share high-stakes decisions.
+              See what unified governance looks like.
             </p>
           </FadeIn>
           <FadeIn delay={200}>

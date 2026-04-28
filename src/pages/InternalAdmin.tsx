@@ -166,6 +166,31 @@ function StatCard({ title, value, detail, icon: Icon, tone = "info" }: { title: 
   );
 }
 
+function DashboardFilters({ organizations, filterOrgId, setFilterOrgId, startDate, setStartDate, endDate, setEndDate }: { organizations: Organization[]; filterOrgId: string; setFilterOrgId: (value: string) => void; startDate: string; setStartDate: (value: string) => void; endDate: string; setEndDate: (value: string) => void }) {
+  return (
+    <Card className="border-border bg-card shadow-none">
+      <CardContent className="grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end">
+        <label className="space-y-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          Organization
+          <select value={filterOrgId} onChange={(event) => setFilterOrgId(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            <option value="all">All organizations</option>
+            {organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}
+          </select>
+        </label>
+        <label className="space-y-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          Start date
+          <Input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+        </label>
+        <label className="space-y-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          End date
+          <Input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+        </label>
+        <Button variant="outline" onClick={() => { setFilterOrgId("all"); setStartDate(""); setEndDate(""); }}>Reset</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 async function loadTable<T>(table: string, fallback: T[]): Promise<T[]> {
   const { data, error } = await (supabase as any).from(table).select("*");
   if (error || !data?.length) return fallback;

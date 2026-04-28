@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -141,6 +142,15 @@ function statusClass(status: string) {
   return "border-info/40 bg-info/10 text-info";
 }
 
+function inDateRange(value: string | null, startDate: string, endDate: string) {
+  if (!startDate && !endDate) return true;
+  if (!value) return false;
+  const time = new Date(value).getTime();
+  const start = startDate ? new Date(`${startDate}T00:00:00`).getTime() : Number.NEGATIVE_INFINITY;
+  const end = endDate ? new Date(`${endDate}T23:59:59`).getTime() : Number.POSITIVE_INFINITY;
+  return time >= start && time <= end;
+}
+
 function StatCard({ title, value, detail, icon: Icon, tone = "info" }: { title: string; value: string; detail: string; icon: typeof Activity; tone?: "success" | "warning" | "destructive" | "info" }) {
   return (
     <Card className="border-border/80 bg-card/80 shadow-none">
@@ -151,6 +161,31 @@ function StatCard({ title, value, detail, icon: Icon, tone = "info" }: { title: 
       <CardContent>
         <div className="font-mono text-2xl font-semibold text-foreground">{value}</div>
         <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function DashboardFilters({ organizations, filterOrgId, setFilterOrgId, startDate, setStartDate, endDate, setEndDate }: { organizations: Organization[]; filterOrgId: string; setFilterOrgId: (value: string) => void; startDate: string; setStartDate: (value: string) => void; endDate: string; setEndDate: (value: string) => void }) {
+  return (
+    <Card className="border-border bg-card shadow-none">
+      <CardContent className="grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end">
+        <label className="space-y-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          Organization
+          <select value={filterOrgId} onChange={(event) => setFilterOrgId(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+            <option value="all">All organizations</option>
+            {organizations.map((org) => <option key={org.id} value={org.id}>{org.name}</option>)}
+          </select>
+        </label>
+        <label className="space-y-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          Start date
+          <Input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
+        </label>
+        <label className="space-y-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          End date
+          <Input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+        </label>
+        <Button variant="outline" onClick={() => { setFilterOrgId("all"); setStartDate(""); setEndDate(""); }}>Reset</Button>
       </CardContent>
     </Card>
   );
@@ -171,6 +206,9 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
   const [policyTree, setPolicyTree] = useState<PolicyNode[]>(fallbackPolicyTree);
   const [features, setFeatures] = useState<BetaFeature[]>(fallbackFeatures);
   const [selectedOrgId, setSelectedOrgId] = useState(fallbackOrganizations[0].id);
+  const [filterOrgId, setFilterOrgId] = useState("all");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -193,17 +231,27 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
     });
   }, []);
 
-  const selectedOrg = organizations.find((org) => org.id === selectedOrgId) ?? organizations[0];
+  const filteredOrganizations = useMemo(
+    () => organizations.filter((org) => (filterOrgId === "all" || org.id === filterOrgId) && inDateRange(org.last_active_at, startDate, endDate)),
+    [organizations, filterOrgId, startDate, endDate]
+  );
+
+  const filteredLogs = useMemo(
+    () => logs.filter((log) => (filterOrgId === "all" || log.organization_id === filterOrgId) && inDateRange(log.created_at, startDate, endDate)),
+    [logs, filterOrgId, startDate, endDate]
+  );
+
+  const selectedOrg = filteredOrganizations.find((org) => org.id === selectedOrgId) ?? filteredOrganizations[0] ?? organizations[0];
   const orgName = (id: string | null) => organizations.find((org) => org.id === id)?.name ?? "Global";
 
   const metrics = useMemo(() => {
-    const auto = logs.filter((log) => log.escalation_status === "auto_approved").length;
-    const escalated = logs.filter((log) => log.escalation_status === "human_escalated" || log.policy_result === "escalated").length;
-    const blocked = logs.filter((log) => log.policy_result === "blocked" || log.escalation_status === "blocked").length;
-    const cultureTouched = logs.filter((log) => log.culture_corrected || log.culture_blocked).length;
-    const latency = Math.round(logs.reduce((sum, log) => sum + log.evaluation_latency_ms, 0) / Math.max(logs.length, 1));
+    const auto = filteredLogs.filter((log) => log.escalation_status === "auto_approved").length;
+    const escalated = filteredLogs.filter((log) => log.escalation_status === "human_escalated" || log.policy_result === "escalated").length;
+    const blocked = filteredLogs.filter((log) => log.policy_result === "blocked" || log.escalation_status === "blocked").length;
+    const cultureTouched = filteredLogs.filter((log) => log.culture_corrected || log.culture_blocked).length;
+    const latency = Math.round(filteredLogs.reduce((sum, log) => sum + log.evaluation_latency_ms, 0) / Math.max(filteredLogs.length, 1));
     return { auto, escalated, blocked, cultureTouched, latency };
-  }, [logs]);
+  }, [filteredLogs]);
 
   const interventionData = [
     { name: "Auto-approved", value: metrics.auto },
@@ -211,10 +259,10 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
     { name: "Blocked", value: metrics.blocked },
   ];
 
-  const latencyData = logs.slice(0, 12).reverse().map((log, index) => ({ name: `T-${logs.length - index}`, latency: log.evaluation_latency_ms, target: 2000 }));
+  const latencyData = filteredLogs.slice(0, 12).reverse().map((log, index) => ({ name: `T-${filteredLogs.length - index}`, latency: log.evaluation_latency_ms, target: 2000 }));
 
   const violationData = Object.entries(
-    logs.flatMap((log) => log.policies_triggered ?? []).reduce<Record<string, number>>((acc, policy) => {
+    filteredLogs.flatMap((log) => log.policies_triggered ?? []).reduce<Record<string, number>>((acc, policy) => {
       acc[policy] = (acc[policy] ?? 0) + 1;
       return acc;
     }, {})
@@ -248,11 +296,13 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
 
       {mode === "customers" && (
         <div className="space-y-6">
+          <DashboardFilters organizations={organizations} filterOrgId={filterOrgId} setFilterOrgId={setFilterOrgId} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} />
+
           <div className="grid gap-3 md:grid-cols-4">
-            <StatCard title="Private beta tenants" value={`${organizations.length}`} detail="Organizations under active governance" icon={Building2} tone="info" />
-            <StatCard title="At-risk" value={`${organizations.filter((org) => org.lifecycle_status === "at-risk").length}`} detail="Needs success intervention" icon={AlertTriangle} tone="warning" />
-            <StatCard title="Agent seats" value={`${organizations.reduce((sum, org) => sum + org.agent_seats_used, 0)}`} detail="Governed AI workers" icon={Users} tone="success" />
-            <StatCard title="P95 latency" value={`${Math.round(organizations.reduce((sum, org) => sum + org.evaluation_latency_p95_ms, 0) / Math.max(organizations.length, 1))}ms`} detail="Across active tenants" icon={Clock3} tone="success" />
+            <StatCard title="Private beta tenants" value={`${filteredOrganizations.length}`} detail="Organizations under active governance" icon={Building2} tone="info" />
+            <StatCard title="At-risk" value={`${filteredOrganizations.filter((org) => org.lifecycle_status === "at-risk").length}`} detail="Needs success intervention" icon={AlertTriangle} tone="warning" />
+            <StatCard title="Agent seats" value={`${filteredOrganizations.reduce((sum, org) => sum + org.agent_seats_used, 0)}`} detail="Governed AI workers" icon={Users} tone="success" />
+            <StatCard title="P95 latency" value={`${Math.round(filteredOrganizations.reduce((sum, org) => sum + org.evaluation_latency_p95_ms, 0) / Math.max(filteredOrganizations.length, 1))}ms`} detail="Across active tenants" icon={Clock3} tone="success" />
           </div>
 
           <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
@@ -266,7 +316,7 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {organizations.map((org) => (
+                    {filteredOrganizations.map((org) => (
                       <TableRow key={org.id} className="cursor-pointer" onClick={() => setSelectedOrgId(org.id)}>
                         <TableCell><div className="font-medium">{org.name}</div><div className="text-xs text-muted-foreground">{org.owner_email}</div></TableCell>
                         <TableCell><Badge variant="outline" className={statusClass(org.lifecycle_status)}>{org.lifecycle_status}</Badge></TableCell>
@@ -314,9 +364,11 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
 
       {mode === "analytics" && (
         <div className="space-y-6">
+          <DashboardFilters organizations={organizations} filterOrgId={filterOrgId} setFilterOrgId={setFilterOrgId} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} />
+
           <div className="grid gap-3 md:grid-cols-4">
-            <StatCard title="Intervention rate" value={`${Math.round(((metrics.escalated + metrics.blocked) / Math.max(logs.length, 1)) * 100)}%`} detail="Escalated or blocked actions" icon={ShieldAlert} tone="warning" />
-            <StatCard title="Culture alignment" value={`${Math.round((metrics.cultureTouched / Math.max(logs.length, 1)) * 100)}%`} detail="Corrected or blocked by culture layer" icon={GitBranch} tone="info" />
+            <StatCard title="Intervention rate" value={`${Math.round(((metrics.escalated + metrics.blocked) / Math.max(filteredLogs.length, 1)) * 100)}%`} detail="Escalated or blocked actions" icon={ShieldAlert} tone="warning" />
+            <StatCard title="Culture alignment" value={`${Math.round((metrics.cultureTouched / Math.max(filteredLogs.length, 1)) * 100)}%`} detail="Corrected or blocked by culture layer" icon={GitBranch} tone="info" />
             <StatCard title="Avg latency" value={`${metrics.latency}ms`} detail="Governance evaluation time" icon={Clock3} tone={metrics.latency < 2000 ? "success" : "warning"} />
             <StatCard title="Policy triggers" value={`${violationData.reduce((sum, item) => sum + item.count, 0)}`} detail="Global safety rule hits" icon={AlertTriangle} tone="destructive" />
           </div>

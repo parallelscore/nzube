@@ -46,22 +46,35 @@ serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(ADMIN_EMAIL, {
-    redirectTo: `${SITE_URL}/auth`,
-    data: {
-      display_name: "Nzube Admin",
-      title: "Internal Administrator",
-      department: "Governance Operations",
-    },
-  });
-
-  if (inviteError) {
-    return json(req, { error: inviteError.message }, 400);
+  const { data: userList, error: listError } = await admin.auth.admin.listUsers();
+  if (listError) {
+    return json(req, { error: listError.message }, 500);
   }
 
-  const userId = inviteData.user?.id;
+  const existingUser = userList.users.find((user) => user.email?.toLowerCase() === ADMIN_EMAIL);
+  let userId = existingUser?.id;
+  let invited = false;
+
   if (!userId) {
-    return json(req, { error: "Invite did not return a user account" }, 500);
+    const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(ADMIN_EMAIL, {
+      redirectTo: `${SITE_URL}/auth`,
+      data: {
+        display_name: "Nzube Admin",
+        title: "Internal Administrator",
+        department: "Governance Operations",
+      },
+    });
+
+    if (inviteError) {
+      return json(req, { error: inviteError.message }, 400);
+    }
+
+    userId = inviteData.user?.id;
+    invited = true;
+  }
+
+  if (!userId) {
+    return json(req, { error: "Admin account could not be resolved" }, 500);
   }
 
   const { error: roleError } = await admin.from("user_roles").upsert(
@@ -87,5 +100,5 @@ serve(async (req: Request) => {
     return json(req, { error: profileError.message }, 500);
   }
 
-  return json(req, { success: true, email: ADMIN_EMAIL });
+  return json(req, { success: true, email: ADMIN_EMAIL, invited, promotedExistingUser: !invited });
 });

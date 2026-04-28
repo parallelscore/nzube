@@ -23,6 +23,9 @@ import {
   Brain,
   Users,
   BookMarked,
+  Building2,
+  Activity,
+  SlidersHorizontal,
 } from "lucide-react";
 import { NzubeLogo } from "@/components/NzubeLogo";
 import { NavLink } from "@/components/NavLink";
@@ -80,6 +83,13 @@ const settingsItems = [
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
+const internalItems = [
+  { title: "Customers", url: "/internal/customers", icon: Building2 },
+  { title: "System Analytics", url: "/internal/analytics", icon: Activity },
+  { title: "Admin Audit Logs", url: "/internal/audit", icon: BookMarked },
+  { title: "Beta Controls", url: "/internal/beta-controls", icon: SlidersHorizontal },
+];
+
 type NavSection = {
   label: string;
   items: typeof permissionsItems;
@@ -90,6 +100,7 @@ const sections: NavSection[] = [
   { label: "Culture", items: cultureItems },
   { label: "Operations", items: operationsItems },
   { label: "Audit & Evidence", items: auditItems },
+  { label: "Internal Admin", items: internalItems },
   { label: "Settings", items: settingsItems },
 ];
 

@@ -41,6 +41,7 @@ import Sandbox from "./pages/Sandbox";
 import Skills from "./pages/Skills";
 import SCLCompiler from "./pages/SCLCompiler";
 import SocialGraph from "./pages/SocialGraph";
+import InternalAdmin from "./pages/InternalAdmin";
 
 const queryClient = new QueryClient();
 
@@ -86,6 +87,10 @@ function AppRoutes() {
         <Route path="/skills" element={<ProtectedRoute><Skills /></ProtectedRoute>} />
         <Route path="/scl" element={<ProtectedRoute><SCLCompiler /></ProtectedRoute>} />
         <Route path="/social-graph" element={<ProtectedRoute><SocialGraph /></ProtectedRoute>} />
+      <Route path="/internal/customers" element={<ProtectedRoute><InternalAdmin mode="customers" /></ProtectedRoute>} />
+      <Route path="/internal/analytics" element={<ProtectedRoute><InternalAdmin mode="analytics" /></ProtectedRoute>} />
+      <Route path="/internal/audit" element={<ProtectedRoute><InternalAdmin mode="audit" /></ProtectedRoute>} />
+      <Route path="/internal/beta-controls" element={<ProtectedRoute><InternalAdmin mode="controls" /></ProtectedRoute>} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/pricing" element={<Pricing />} />
       <Route path="/privacy" element={<Privacy />} />

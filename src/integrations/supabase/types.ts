@@ -14,6 +14,106 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_logs: {
+        Row: {
+          agent_id: string | null
+          created_at: string
+          culture_blocked: boolean
+          culture_corrected: boolean
+          escalation_status: string
+          evaluation_latency_ms: number
+          id: string
+          intent: string
+          organization_id: string | null
+          policies_triggered: string[]
+          policy_result: string
+          reasoning_trace: Json
+        }
+        Insert: {
+          agent_id?: string | null
+          created_at?: string
+          culture_blocked?: boolean
+          culture_corrected?: boolean
+          escalation_status?: string
+          evaluation_latency_ms?: number
+          id?: string
+          intent: string
+          organization_id?: string | null
+          policies_triggered?: string[]
+          policy_result: string
+          reasoning_trace?: Json
+        }
+        Update: {
+          agent_id?: string | null
+          created_at?: string
+          culture_blocked?: boolean
+          culture_corrected?: boolean
+          escalation_status?: string
+          evaluation_latency_ms?: number
+          id?: string
+          intent?: string
+          organization_id?: string | null
+          policies_triggered?: string[]
+          policy_result?: string
+          reasoning_trace?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_certifications: {
+        Row: {
+          agent_id: string | null
+          agent_name: string
+          certified_at: string
+          certified_by: string | null
+          evidence: Json
+          expires_at: string | null
+          id: string
+          organization_id: string | null
+          skill_name: string
+          status: string
+        }
+        Insert: {
+          agent_id?: string | null
+          agent_name: string
+          certified_at?: string
+          certified_by?: string | null
+          evidence?: Json
+          expires_at?: string | null
+          id?: string
+          organization_id?: string | null
+          skill_name: string
+          status?: string
+        }
+        Update: {
+          agent_id?: string | null
+          agent_name?: string
+          certified_at?: string
+          certified_by?: string | null
+          evidence?: Json
+          expires_at?: string | null
+          id?: string
+          organization_id?: string | null
+          skill_name?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_certifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_did_documents: {
         Row: {
           agent_id: string
@@ -270,6 +370,77 @@ export type Database = {
           resource_type?: string | null
           session_id?: string | null
           timestamp?: string
+        }
+        Relationships: []
+      }
+      audit_trace_exports: {
+        Row: {
+          created_at: string
+          destination: string | null
+          export_type: string
+          exported_by: string | null
+          id: string
+          organization_id: string | null
+          trace_count: number
+        }
+        Insert: {
+          created_at?: string
+          destination?: string | null
+          export_type?: string
+          exported_by?: string | null
+          id?: string
+          organization_id?: string | null
+          trace_count?: number
+        }
+        Update: {
+          created_at?: string
+          destination?: string | null
+          export_type?: string
+          exported_by?: string | null
+          id?: string
+          organization_id?: string | null
+          trace_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_trace_exports_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      beta_features: {
+        Row: {
+          created_at: string
+          description: string | null
+          feature_key: string
+          globally_enabled: boolean
+          id: string
+          name: string
+          risk_level: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          feature_key: string
+          globally_enabled?: boolean
+          id?: string
+          name: string
+          risk_level?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          feature_key?: string
+          globally_enabled?: boolean
+          id?: string
+          name?: string
+          risk_level?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -751,6 +922,63 @@ export type Database = {
           },
         ]
       }
+      organizations: {
+        Row: {
+          agent_seats_limit: number
+          agent_seats_used: number
+          created_at: string
+          current_plan: string
+          evaluation_latency_p95_ms: number
+          health_score: number
+          human_seats_limit: number
+          human_seats_used: number
+          id: string
+          last_active_at: string | null
+          lifecycle_status: string
+          name: string
+          owner_email: string | null
+          owner_name: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          agent_seats_limit?: number
+          agent_seats_used?: number
+          created_at?: string
+          current_plan?: string
+          evaluation_latency_p95_ms?: number
+          health_score?: number
+          human_seats_limit?: number
+          human_seats_used?: number
+          id?: string
+          last_active_at?: string | null
+          lifecycle_status?: string
+          name: string
+          owner_email?: string | null
+          owner_name?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          agent_seats_limit?: number
+          agent_seats_used?: number
+          created_at?: string
+          current_plan?: string
+          evaluation_latency_p95_ms?: number
+          health_score?: number
+          human_seats_limit?: number
+          human_seats_used?: number
+          id?: string
+          last_active_at?: string | null
+          lifecycle_status?: string
+          name?: string
+          owner_email?: string | null
+          owner_name?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       policies: {
         Row: {
           applicable_environments: string[] | null
@@ -834,6 +1062,59 @@ export type Database = {
             columns: ["policy_id"]
             isOneToOne: false
             referencedRelation: "policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      policy_inheritance_tree: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          inheritance_mode: string
+          organization_id: string | null
+          parent_policy_id: string | null
+          policy_id: string | null
+          rule_name: string
+          rule_type: string
+          source_scope: string
+          target_scope: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          inheritance_mode?: string
+          organization_id?: string | null
+          parent_policy_id?: string | null
+          policy_id?: string | null
+          rule_name: string
+          rule_type?: string
+          source_scope?: string
+          target_scope?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          inheritance_mode?: string
+          organization_id?: string | null
+          parent_policy_id?: string | null
+          policy_id?: string | null
+          rule_name?: string
+          rule_type?: string
+          source_scope?: string
+          target_scope?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "policy_inheritance_tree_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -956,6 +1237,44 @@ export type Database = {
             columns: ["skill_id"]
             isOneToOne: false
             referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scl_template_usage: {
+        Row: {
+          adoption_count: number
+          category: string
+          created_at: string
+          id: string
+          last_used_at: string | null
+          organization_id: string | null
+          template_name: string
+        }
+        Insert: {
+          adoption_count?: number
+          category?: string
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          organization_id?: string | null
+          template_name: string
+        }
+        Update: {
+          adoption_count?: number
+          category?: string
+          created_at?: string
+          id?: string
+          last_used_at?: string | null
+          organization_id?: string | null
+          template_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scl_template_usage_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -1249,6 +1568,136 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      tenant_beta_features: {
+        Row: {
+          beta_feature_id: string
+          enabled: boolean
+          enabled_at: string | null
+          enabled_by: string | null
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          beta_feature_id: string
+          enabled?: boolean
+          enabled_at?: string | null
+          enabled_by?: string | null
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          beta_feature_id?: string
+          enabled?: boolean
+          enabled_at?: string | null
+          enabled_by?: string | null
+          id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_beta_features_beta_feature_id_fkey"
+            columns: ["beta_feature_id"]
+            isOneToOne: false
+            referencedRelation: "beta_features"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_beta_features_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_integrations: {
+        Row: {
+          active: boolean
+          created_at: string
+          error_rate: number
+          id: string
+          last_error: string | null
+          last_intent_at: string | null
+          organization_id: string
+          provider: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          error_rate?: number
+          id?: string
+          last_error?: string | null
+          last_intent_at?: string | null
+          organization_id: string
+          provider: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          error_rate?: number
+          id?: string
+          last_error?: string | null
+          last_intent_at?: string | null
+          organization_id?: string
+          provider?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_integrations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_scl_snippets: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          layer: string
+          organization_id: string
+          snippet: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          layer?: string
+          organization_id: string
+          snippet: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          layer?: string
+          organization_id?: string
+          snippet?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_scl_snippets_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

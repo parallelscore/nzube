@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -141,6 +142,15 @@ function statusClass(status: string) {
   return "border-info/40 bg-info/10 text-info";
 }
 
+function inDateRange(value: string | null, startDate: string, endDate: string) {
+  if (!startDate && !endDate) return true;
+  if (!value) return false;
+  const time = new Date(value).getTime();
+  const start = startDate ? new Date(`${startDate}T00:00:00`).getTime() : Number.NEGATIVE_INFINITY;
+  const end = endDate ? new Date(`${endDate}T23:59:59`).getTime() : Number.POSITIVE_INFINITY;
+  return time >= start && time <= end;
+}
+
 function StatCard({ title, value, detail, icon: Icon, tone = "info" }: { title: string; value: string; detail: string; icon: typeof Activity; tone?: "success" | "warning" | "destructive" | "info" }) {
   return (
     <Card className="border-border/80 bg-card/80 shadow-none">
@@ -171,6 +181,9 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
   const [policyTree, setPolicyTree] = useState<PolicyNode[]>(fallbackPolicyTree);
   const [features, setFeatures] = useState<BetaFeature[]>(fallbackFeatures);
   const [selectedOrgId, setSelectedOrgId] = useState(fallbackOrganizations[0].id);
+  const [filterOrgId, setFilterOrgId] = useState("all");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -193,17 +206,27 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
     });
   }, []);
 
-  const selectedOrg = organizations.find((org) => org.id === selectedOrgId) ?? organizations[0];
+  const filteredOrganizations = useMemo(
+    () => organizations.filter((org) => (filterOrgId === "all" || org.id === filterOrgId) && inDateRange(org.last_active_at, startDate, endDate)),
+    [organizations, filterOrgId, startDate, endDate]
+  );
+
+  const filteredLogs = useMemo(
+    () => logs.filter((log) => (filterOrgId === "all" || log.organization_id === filterOrgId) && inDateRange(log.created_at, startDate, endDate)),
+    [logs, filterOrgId, startDate, endDate]
+  );
+
+  const selectedOrg = filteredOrganizations.find((org) => org.id === selectedOrgId) ?? filteredOrganizations[0] ?? organizations[0];
   const orgName = (id: string | null) => organizations.find((org) => org.id === id)?.name ?? "Global";
 
   const metrics = useMemo(() => {
-    const auto = logs.filter((log) => log.escalation_status === "auto_approved").length;
-    const escalated = logs.filter((log) => log.escalation_status === "human_escalated" || log.policy_result === "escalated").length;
-    const blocked = logs.filter((log) => log.policy_result === "blocked" || log.escalation_status === "blocked").length;
-    const cultureTouched = logs.filter((log) => log.culture_corrected || log.culture_blocked).length;
-    const latency = Math.round(logs.reduce((sum, log) => sum + log.evaluation_latency_ms, 0) / Math.max(logs.length, 1));
+    const auto = filteredLogs.filter((log) => log.escalation_status === "auto_approved").length;
+    const escalated = filteredLogs.filter((log) => log.escalation_status === "human_escalated" || log.policy_result === "escalated").length;
+    const blocked = filteredLogs.filter((log) => log.policy_result === "blocked" || log.escalation_status === "blocked").length;
+    const cultureTouched = filteredLogs.filter((log) => log.culture_corrected || log.culture_blocked).length;
+    const latency = Math.round(filteredLogs.reduce((sum, log) => sum + log.evaluation_latency_ms, 0) / Math.max(filteredLogs.length, 1));
     return { auto, escalated, blocked, cultureTouched, latency };
-  }, [logs]);
+  }, [filteredLogs]);
 
   const interventionData = [
     { name: "Auto-approved", value: metrics.auto },
@@ -211,10 +234,10 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
     { name: "Blocked", value: metrics.blocked },
   ];
 
-  const latencyData = logs.slice(0, 12).reverse().map((log, index) => ({ name: `T-${logs.length - index}`, latency: log.evaluation_latency_ms, target: 2000 }));
+  const latencyData = filteredLogs.slice(0, 12).reverse().map((log, index) => ({ name: `T-${filteredLogs.length - index}`, latency: log.evaluation_latency_ms, target: 2000 }));
 
   const violationData = Object.entries(
-    logs.flatMap((log) => log.policies_triggered ?? []).reduce<Record<string, number>>((acc, policy) => {
+    filteredLogs.flatMap((log) => log.policies_triggered ?? []).reduce<Record<string, number>>((acc, policy) => {
       acc[policy] = (acc[policy] ?? 0) + 1;
       return acc;
     }, {})

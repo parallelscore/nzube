@@ -296,11 +296,13 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
 
       {mode === "customers" && (
         <div className="space-y-6">
+          <DashboardFilters organizations={organizations} filterOrgId={filterOrgId} setFilterOrgId={setFilterOrgId} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} />
+
           <div className="grid gap-3 md:grid-cols-4">
-            <StatCard title="Private beta tenants" value={`${organizations.length}`} detail="Organizations under active governance" icon={Building2} tone="info" />
-            <StatCard title="At-risk" value={`${organizations.filter((org) => org.lifecycle_status === "at-risk").length}`} detail="Needs success intervention" icon={AlertTriangle} tone="warning" />
-            <StatCard title="Agent seats" value={`${organizations.reduce((sum, org) => sum + org.agent_seats_used, 0)}`} detail="Governed AI workers" icon={Users} tone="success" />
-            <StatCard title="P95 latency" value={`${Math.round(organizations.reduce((sum, org) => sum + org.evaluation_latency_p95_ms, 0) / Math.max(organizations.length, 1))}ms`} detail="Across active tenants" icon={Clock3} tone="success" />
+            <StatCard title="Private beta tenants" value={`${filteredOrganizations.length}`} detail="Organizations under active governance" icon={Building2} tone="info" />
+            <StatCard title="At-risk" value={`${filteredOrganizations.filter((org) => org.lifecycle_status === "at-risk").length}`} detail="Needs success intervention" icon={AlertTriangle} tone="warning" />
+            <StatCard title="Agent seats" value={`${filteredOrganizations.reduce((sum, org) => sum + org.agent_seats_used, 0)}`} detail="Governed AI workers" icon={Users} tone="success" />
+            <StatCard title="P95 latency" value={`${Math.round(filteredOrganizations.reduce((sum, org) => sum + org.evaluation_latency_p95_ms, 0) / Math.max(filteredOrganizations.length, 1))}ms`} detail="Across active tenants" icon={Clock3} tone="success" />
           </div>
 
           <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
@@ -314,7 +316,7 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {organizations.map((org) => (
+                    {filteredOrganizations.map((org) => (
                       <TableRow key={org.id} className="cursor-pointer" onClick={() => setSelectedOrgId(org.id)}>
                         <TableCell><div className="font-medium">{org.name}</div><div className="text-xs text-muted-foreground">{org.owner_email}</div></TableCell>
                         <TableCell><Badge variant="outline" className={statusClass(org.lifecycle_status)}>{org.lifecycle_status}</Badge></TableCell>
@@ -362,9 +364,11 @@ export default function InternalAdmin({ mode }: { mode: AdminMode }) {
 
       {mode === "analytics" && (
         <div className="space-y-6">
+          <DashboardFilters organizations={organizations} filterOrgId={filterOrgId} setFilterOrgId={setFilterOrgId} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} />
+
           <div className="grid gap-3 md:grid-cols-4">
-            <StatCard title="Intervention rate" value={`${Math.round(((metrics.escalated + metrics.blocked) / Math.max(logs.length, 1)) * 100)}%`} detail="Escalated or blocked actions" icon={ShieldAlert} tone="warning" />
-            <StatCard title="Culture alignment" value={`${Math.round((metrics.cultureTouched / Math.max(logs.length, 1)) * 100)}%`} detail="Corrected or blocked by culture layer" icon={GitBranch} tone="info" />
+            <StatCard title="Intervention rate" value={`${Math.round(((metrics.escalated + metrics.blocked) / Math.max(filteredLogs.length, 1)) * 100)}%`} detail="Escalated or blocked actions" icon={ShieldAlert} tone="warning" />
+            <StatCard title="Culture alignment" value={`${Math.round((metrics.cultureTouched / Math.max(filteredLogs.length, 1)) * 100)}%`} detail="Corrected or blocked by culture layer" icon={GitBranch} tone="info" />
             <StatCard title="Avg latency" value={`${metrics.latency}ms`} detail="Governance evaluation time" icon={Clock3} tone={metrics.latency < 2000 ? "success" : "warning"} />
             <StatCard title="Policy triggers" value={`${violationData.reduce((sum, item) => sum + item.count, 0)}`} detail="Global safety rule hits" icon={AlertTriangle} tone="destructive" />
           </div>

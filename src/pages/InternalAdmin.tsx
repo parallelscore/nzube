@@ -142,13 +142,29 @@ function statusClass(status: string) {
   return "border-info/40 bg-info/10 text-info";
 }
 
+function getLocalDateBoundary(dateValue: string, boundary: "start" | "end") {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  if (!year || !month || !day) return boundary === "start" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY;
+  const localDate = boundary === "start" ? new Date(year, month - 1, day, 0, 0, 0, 0) : new Date(year, month - 1, day, 23, 59, 59, 999);
+  return localDate.getTime();
+}
+
 function inDateRange(value: string | null, startDate: string, endDate: string) {
   if (!startDate && !endDate) return true;
   if (!value) return false;
   const time = new Date(value).getTime();
-  const start = startDate ? new Date(`${startDate}T00:00:00`).getTime() : Number.NEGATIVE_INFINITY;
-  const end = endDate ? new Date(`${endDate}T23:59:59`).getTime() : Number.POSITIVE_INFINITY;
+  if (Number.isNaN(time)) return false;
+  const start = startDate ? getLocalDateBoundary(startDate, "start") : Number.NEGATIVE_INFINITY;
+  const end = endDate ? getLocalDateBoundary(endDate, "end") : Number.POSITIVE_INFINITY;
   return time >= start && time <= end;
+}
+
+function getAdminTimeZoneLabel() {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const offset = new Intl.DateTimeFormat(undefined, { timeZoneName: "shortOffset" })
+    .formatToParts(new Date())
+    .find((part) => part.type === "timeZoneName")?.value;
+  return [timeZone, offset].filter(Boolean).join(" · ");
 }
 
 function StatCard({ title, value, detail, icon: Icon, tone = "info" }: { title: string; value: string; detail: string; icon: typeof Activity; tone?: "success" | "warning" | "destructive" | "info" }) {
@@ -167,6 +183,8 @@ function StatCard({ title, value, detail, icon: Icon, tone = "info" }: { title: 
 }
 
 function DashboardFilters({ organizations, filterOrgId, setFilterOrgId, startDate, setStartDate, endDate, setEndDate }: { organizations: Organization[]; filterOrgId: string; setFilterOrgId: (value: string) => void; startDate: string; setStartDate: (value: string) => void; endDate: string; setEndDate: (value: string) => void }) {
+  const timeZoneLabel = getAdminTimeZoneLabel();
+
   return (
     <Card className="border-border bg-card shadow-none">
       <CardContent className="grid gap-3 p-4 md:grid-cols-[1.4fr_1fr_1fr_auto] md:items-end">
@@ -186,6 +204,7 @@ function DashboardFilters({ organizations, filterOrgId, setFilterOrgId, startDat
           <Input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} />
         </label>
         <Button variant="outline" onClick={() => { setFilterOrgId("all"); setStartDate(""); setEndDate(""); }}>Reset</Button>
+        <div className="text-xs text-muted-foreground md:col-span-4">Date filters use full local admin days in {timeZoneLabel}.</div>
       </CardContent>
     </Card>
   );

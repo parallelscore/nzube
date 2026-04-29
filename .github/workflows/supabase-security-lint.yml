@@ -15,6 +15,12 @@ on:
       - "supabase/config.toml"
       - ".github/workflows/supabase-security-lint.yml"
   workflow_dispatch:
+    inputs:
+      artifact_retention_days:
+        description: "Days to keep failed security linter artifacts"
+        required: false
+        default: 14
+        type: number
 
 permissions:
   contents: read
@@ -91,7 +97,7 @@ jobs:
           name: supabase-security-lint-output
           path: security-linter-output/supabase-security-lint.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: ${{ inputs.artifact_retention_days || 14 }}
 
       - name: Stop local Supabase
         if: always()

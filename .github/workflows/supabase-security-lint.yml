@@ -60,7 +60,38 @@ jobs:
         run: supabase migration up --local
 
       - name: Run security linter
-        run: supabase db lint --local --schema public,storage --fail-on warning
+        id: security-linter
+        shell: bash
+        run: |
+          mkdir -p security-linter-output
+          set +e
+          supabase db lint --local --schema public,storage --fail-on warning 2>&1 | tee security-linter-output/supabase-security-lint.txt
+          lint_status=${PIPESTATUS[0]}
+          set -e
+          exit "$lint_status"
+
+      - name: Add failed linter summary
+        if: failure() && steps.security-linter.outcome == 'failure'
+        run: |
+          {
+            echo "## Supabase security linter failed"
+            echo
+            echo "Security warnings reappeared in the database schema. Download the \\`supabase-security-lint-output\\` artifact for the full output."
+            echo
+            echo "### Linter output"
+            echo '```text'
+            cat security-linter-output/supabase-security-lint.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload failed linter output
+        if: failure() && steps.security-linter.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-security-lint-output
+          path: security-linter-output/supabase-security-lint.txt
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Stop local Supabase
         if: always()
